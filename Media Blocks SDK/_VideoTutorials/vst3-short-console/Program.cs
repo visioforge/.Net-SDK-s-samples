@@ -6,7 +6,8 @@ pipeline.OnError += (_, e) =>
 var mics = await DeviceEnumerator.Shared
     .AudioSourcesAsync();
 var mic = args.Length > 0
-    ? mics.First(d => d.Name.Contains(args[0]))
+    ? mics.First(d => !d.IsLoopback &&
+        d.Name.Contains(args[0]))
     : mics.FirstOrDefault(d => d.IsDefault)
       ?? mics.First(d => !d.IsLoopback);
 var source = new SystemAudioSourceBlock(
