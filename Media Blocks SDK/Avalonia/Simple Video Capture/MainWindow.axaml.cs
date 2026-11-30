@@ -528,8 +528,9 @@ namespace SimpleVideoCaptureAMB
 
                     _audioSource = new SystemAudioSourceBlock(audioSourceSettings);
 
-                    var audioOutputDevice = (await DeviceEnumerator.Shared.AudioOutputsAsync()).Where(device => device.DisplayName == cbAudioOutputDevice.SelectedItem.ToString()).First();
-                    _audioRenderer = new AudioRendererBlock(audioOutputDevice);
+                    // No audio output device: record the sound without playing it.
+                    var audioOutputDevice = (await DeviceEnumerator.Shared.AudioOutputsAsync()).FirstOrDefault(device => device.DisplayName == cbAudioOutputDevice.SelectedItem?.ToString());
+                    _audioRenderer = audioOutputDevice != null ? new AudioRendererBlock(audioOutputDevice) : null;
                 }
 
                 // connect blocks
@@ -548,14 +549,18 @@ namespace SimpleVideoCaptureAMB
                         _pipeline.Connect(_audioSource, _audioTee);
 
                         _pipeline.Connect(_audioTee, _mp4Output);
-                        _pipeline.Connect(_audioTee, _audioRenderer);
+                        if (_audioRenderer != null)
+                        {
+                            _pipeline.Connect(_audioTee, _audioRenderer);
+                        }
                     }
                 }
                 else
                 {
                     _pipeline.Connect(_videoSource, _videoRenderer);
 
-                    if (audioStream)
+                    // Preview without an audio output device leaves the audio source out of the pipeline.
+                    if (audioStream && _audioRenderer != null)
                     {
                         _pipeline.Connect(_audioSource, _audioRenderer);
                     }

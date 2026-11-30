@@ -196,13 +196,13 @@ namespace Audio_Extractor
 
         /// <summary>
         /// Handles the LinkClicked event of the linkLabelDecoders control.
-        /// Opens the download link for LAV decoders.
+        /// Opens the download link for the FFMPEG decoders.
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="LinkLabelLinkClickedEventArgs"/> instance containing the event data.</param>
         private void linkLabelDecoders_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
         {
-            var startInfo = new ProcessStartInfo("explorer.exe", HelpLinks.RedistLAVx64);
+            var startInfo = new ProcessStartInfo("explorer.exe", HelpLinks.RedistFFMPEGx64);
             Process.Start(startInfo);
         }
     }

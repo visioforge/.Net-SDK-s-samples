@@ -368,7 +368,7 @@ namespace VisioForge_SDK_4_IP_Camera_CSharp_Demo
             // 
             cbIPCameraType.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             cbIPCameraType.FormattingEnabled = true;
-            cbIPCameraType.Items.AddRange(new object[] { "Auto (VLC engine)", "Auto (FFMPEG engine)", "Auto (LAV engine)", "Auto (GPU decoding, LAV)", "MMS - WMV", "HTTP MJPEG Low Latency", "RTSP Low Latency TCP", "RTSP Low Latency UDP", "NDI", "NDI (Legacy)" });
+            cbIPCameraType.Items.AddRange(new object[] { "Auto (VLC engine)", "Auto (FFMPEG engine)", "MMS - WMV", "HTTP MJPEG Low Latency", "RTSP Low Latency TCP", "RTSP Low Latency UDP", "NDI", "NDI (Legacy)" });
             cbIPCameraType.Location = new System.Drawing.Point(96, 79);
             cbIPCameraType.Margin = new System.Windows.Forms.Padding(4, 6, 4, 6);
             cbIPCameraType.Name = "cbIPCameraType";

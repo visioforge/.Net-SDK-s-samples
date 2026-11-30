@@ -231,11 +231,16 @@ namespace webcam_preview
             VideoCapture1.Audio_Source = audioSourceSettings;
 
             // audio sink
-            var audioOutputDevice = (await DeviceEnumerator.Shared.AudioOutputsAsync()).ToList().Find(x => x.DisplayName == cbAudioOutputDevice.Text);
-            VideoCapture1.Audio_OutputDevice = new AudioRendererSettings(audioOutputDevice);
+            var audioOutputDevice = (await DeviceEnumerator.Shared.AudioOutputsAsync()).FirstOrDefault(x => x.DisplayName == cbAudioOutputDevice.Text);
+            if (audioOutputDevice != null)
+            {
+                VideoCapture1.Audio_OutputDevice = new AudioRendererSettings(audioOutputDevice);
+            }
 
             VideoCapture1.Audio_Record = false;
-            VideoCapture1.Audio_Play = true;
+
+            // No audio output device: no sound playback.
+            VideoCapture1.Audio_Play = audioOutputDevice != null;
 
             // start
             await VideoCapture1.StartAsync();

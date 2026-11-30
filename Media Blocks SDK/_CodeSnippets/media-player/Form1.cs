@@ -40,13 +40,27 @@ namespace media_player
                     return;
                 }
 
-                // Create MediaBlocks pipeline
-                _pipeline = new MediaBlocksPipeline();
-
                 // Add file source
                 var fileSourceSettings = await UniversalSourceSettings.CreateAsync(edFilename.Text);
                 var videoStreamAvailable = fileSourceSettings.GetInfo().VideoStreams.Count > 0;
                 var audioStreamAvailable = fileSourceSettings.GetInfo().AudioStreams.Count > 0;
+
+                // No audio output device: play the video only.
+                var audioOutputDevice = (await DeviceEnumerator.Shared.AudioOutputsAsync(AudioOutputDeviceAPI.DirectSound)).FirstOrDefault();
+                if (audioOutputDevice == null)
+                {
+                    if (!videoStreamAvailable)
+                    {
+                        MessageBox.Show("No audio output device found.");
+                        return;
+                    }
+
+                    audioStreamAvailable = false;
+                    fileSourceSettings.RenderAudio = false;
+                }
+
+                // Create MediaBlocks pipeline
+                _pipeline = new MediaBlocksPipeline();
 
                 var fileSource = new UniversalSourceBlock(fileSourceSettings);
 
@@ -60,7 +74,6 @@ namespace media_player
                 // Add audio output
                 if (audioStreamAvailable)
                 {
-                    var audioOutputDevice = (await DeviceEnumerator.Shared.AudioOutputsAsync(AudioOutputDeviceAPI.DirectSound))[0];
                     var audioOutput = new AudioRendererBlock(new AudioRendererSettings(audioOutputDevice));
                     _pipeline.Connect(fileSource, audioOutput);
                 }

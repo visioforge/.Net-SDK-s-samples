@@ -277,6 +277,14 @@ namespace Karaoke_Demo
                     return;
                 }
 
+                var audioDevice = (await DeviceEnumerator.Shared.AudioOutputsAsync(AudioOutputDeviceAPI.DirectSound))
+                    .FirstOrDefault(x => x.DisplayName == cbAudioOutputDevice.Text);
+                if (audioDevice == null)
+                {
+                    MessageBox.Show(this, "No audio output device found.");
+                    return;
+                }
+
                 // Create fresh pipeline for each run
                 _pipeline = new MediaBlocksPipeline();
                 _pipeline.OnError += Pipeline_OnError;
@@ -284,8 +292,6 @@ namespace Karaoke_Demo
                 _pipeline.OnStart += Pipeline_OnStart;
                 _pipeline.Debug_Dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "VisioForge");
 
-                var audioDevice = (await DeviceEnumerator.Shared.AudioOutputsAsync(AudioOutputDeviceAPI.DirectSound))
-                    .FirstOrDefault(x => x.DisplayName == cbAudioOutputDevice.Text);
                 _audioRenderer = new AudioRendererBlock(audioDevice);
                 _videoRenderer = new VideoRendererBlock(_pipeline, VideoView1);
 

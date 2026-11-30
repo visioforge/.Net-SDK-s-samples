@@ -242,18 +242,22 @@ using System.Diagnostics;
                     }
                 }
 
-                var audioSource = new SystemAudioSourceBlock(audioSourceSettings);
-
                 // audio sink
-                var audioOutputDevice = (await DeviceEnumerator.Shared.AudioOutputsAsync()).ToList().Find(x => x.DisplayName == cbAudioOutputDevice.Text);
-                var audioRenderer = new AudioRendererBlock(new AudioRendererSettings(audioOutputDevice));
+                var audioOutputDevice = (await DeviceEnumerator.Shared.AudioOutputsAsync()).FirstOrDefault(x => x.DisplayName == cbAudioOutputDevice.Text);
 
                 // video renderer
                 var videoRenderer = new VideoRendererBlock(_pipeline, videoView: VideoView1);
 
                 // connect everything
                 _pipeline.Connect(videoSource, videoRenderer);
-                _pipeline.Connect(audioSource, audioRenderer);
+
+                // no audio output device: preview the video only
+                if (audioOutputDevice != null)
+                {
+                    var audioSource = new SystemAudioSourceBlock(audioSourceSettings);
+                    var audioRenderer = new AudioRendererBlock(new AudioRendererSettings(audioOutputDevice));
+                    _pipeline.Connect(audioSource, audioRenderer);
+                }
 
                 // start
                 await _pipeline.StartAsync();

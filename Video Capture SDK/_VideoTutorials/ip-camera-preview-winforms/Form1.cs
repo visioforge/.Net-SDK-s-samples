@@ -37,7 +37,7 @@ public partial class Form1 : Form
             URL = url,
             Login = edLogin.Text,
             Password = edPassword.Text,
-            Type = IPSourceEngine.Auto_LAV
+            Type = IPSourceEngine.Auto_FFMPEG
         };
 
         // Video only: audio playback is on by default

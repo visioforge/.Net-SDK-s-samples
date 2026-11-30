@@ -426,14 +426,11 @@ namespace Main_Demo
                 tbSpeed.Value = 10;
                 _player.Debug_Mode = cbDebugMode.Checked;
                 _player.Debug_Dir = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "VisioForge");
-                _player.Audio_Play = cbPlayAudio.Checked;
                 var audioOutputDevice = (await _player.Audio_OutputDevicesAsync(AudioOutputDeviceAPI.DirectSound)).FirstOrDefault(device => device.Name == cbAudioOutputDevice.Text);
-                if (audioOutputDevice == null)
-                {
-                    mmLog.Text = "Selected audio output device not found" + Environment.NewLine;
-                    return;
-                }
-                _player.Audio_OutputDevice = new AudioRendererSettings(audioOutputDevice);
+
+                // No audio output device: play the video only.
+                _player.Audio_Play = cbPlayAudio.Checked && audioOutputDevice != null;
+                _player.Audio_OutputDevice = audioOutputDevice != null ? new AudioRendererSettings(audioOutputDevice) : null;
                 _player.Subtitles_Enabled = cbSubtitlesEnabled.Checked;
                 _player.Snapshot_Grabber_Enabled = true;
 

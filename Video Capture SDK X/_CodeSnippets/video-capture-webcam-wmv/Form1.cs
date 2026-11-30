@@ -40,10 +40,14 @@ namespace video_capture_webcam_wmv
             videoCapture1.Audio_Source = audioSources[0].CreateSourceSettingsVC();
 
             // default audio sink
-            var audioRenderers = (await DeviceEnumerator.Shared.AudioOutputsAsync()).ToList();
-            videoCapture1.Audio_OutputDevice = new AudioRendererSettings(audioRenderers[0]);
+            var audioRenderer = (await DeviceEnumerator.Shared.AudioOutputsAsync()).FirstOrDefault();
+            if (audioRenderer != null)
+            {
+                videoCapture1.Audio_OutputDevice = new AudioRendererSettings(audioRenderer);
+            }
 
-            videoCapture1.Audio_Play = true;
+            // No audio output device: record the sound without playing it.
+            videoCapture1.Audio_Play = audioRenderer != null;
             videoCapture1.Audio_Record = true;
 
             // configure WMV output

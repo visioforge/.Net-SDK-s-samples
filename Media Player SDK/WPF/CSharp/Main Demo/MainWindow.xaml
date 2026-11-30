@@ -12,7 +12,7 @@
                 <Grid>
                     <GroupBox Header="GPU decoder" HorizontalAlignment="Left" Height="105" Margin="10,10,0,0" VerticalAlignment="Top" Width="356">
                         <Grid>
-                            <RadioButton x:Name="rbGPUNVidia" Content="nVidia CUVID" HorizontalAlignment="Left" Margin="10,10,0,0" VerticalAlignment="Top"/>
+                            <RadioButton x:Name="rbGPUNVidia" Content="NVIDIA CUDA" HorizontalAlignment="Left" Margin="10,10,0,0" VerticalAlignment="Top"/>
                             <RadioButton x:Name="rbGPUIntel" Content="Intel QuickSync" HorizontalAlignment="Left" Margin="151,13,0,0" VerticalAlignment="Top"/>
                             <RadioButton x:Name="rbGPUDXVACopyBack" Content="DXVA2 (copy-back)" HorizontalAlignment="Left" Margin="10,30,0,0" VerticalAlignment="Top" IsChecked="True"/>
                             <RadioButton x:Name="rbGPUDXVANative" Content="DXVA2 (native)" HorizontalAlignment="Left" Margin="151,33,0,0" VerticalAlignment="Top"/>
@@ -719,9 +719,8 @@
         </GroupBox>
         <Label Content="Source mode" HorizontalAlignment="Left" Margin="406,130.04,0,0" VerticalAlignment="Top"/>
         <ComboBox x:Name="cbSourceMode" Margin="491,134,25,0" VerticalAlignment="Top">
-            <ComboBoxItem Content="File / Network stream (decode using LAV)"/>
-            <ComboBoxItem Content="File / Network stream (decode using GPU)"/>
             <ComboBoxItem Content="File / Network stream (decode using FFMPEG)"/>
+            <ComboBoxItem Content="File / Network stream (decode using FFMPEG, GPU)"/>
             <ComboBoxItem Content="File (decode using DirectShow)"/>
             <ComboBoxItem Content="File (decode using VLC)"/>
             <ComboBoxItem Content="Blu-Ray"/>

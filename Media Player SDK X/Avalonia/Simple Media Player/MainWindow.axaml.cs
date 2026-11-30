@@ -318,11 +318,12 @@ namespace Simple_Media_Player
 
                 string source = edFilenameOrURL.Text;
 
-                _player.Audio_Play = cbPlayAudio.IsChecked == true;
-
                 var audioOutputs = await _player.Audio_OutputDevicesAsync(_audioOutputDeviceAPI);
-                var audioOutputDevice = audioOutputs.First(device => device.DisplayName == cbAudioOutputDevice.SelectedItem.ToString());
-                _player.Audio_OutputDevice = new AudioRendererSettings(audioOutputDevice);
+                var audioOutputDevice = audioOutputs.FirstOrDefault(device => device.DisplayName == cbAudioOutputDevice.SelectedItem?.ToString());
+                _player.Audio_OutputDevice = audioOutputDevice != null ? new AudioRendererSettings(audioOutputDevice) : null;
+
+                // No audio output device: play the video only.
+                _player.Audio_Play = cbPlayAudio.IsChecked == true && audioOutputDevice != null;
 
                 await _player.OpenAsync(await UniversalSourceSettings.CreateAsync(new Uri(source)));
                 await _player.PlayAsync();

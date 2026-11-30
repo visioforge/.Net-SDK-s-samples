@@ -66,9 +66,8 @@ namespace video_capture_webcam_avi
                 // add video renderer
                 var videoRenderer = new VideoRendererBlock(_pipeline, videoView: VideoView1);
 
-                // add audio renderer
-                var audioRenderers = (await DeviceEnumerator.Shared.AudioOutputsAsync()).ToList();
-                var audioRenderer = new AudioRendererBlock(new AudioRendererSettings(audioRenderers[0]));
+                // audio output device
+                var audioOutputDevice = (await DeviceEnumerator.Shared.AudioOutputsAsync()).FirstOrDefault();
 
                 // configure AVI output
                 var output = new AVIOutputBlock(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyVideos), "output.avi"));
@@ -82,7 +81,12 @@ namespace video_capture_webcam_avi
                 _pipeline.Connect(audioSource, audioTee);
 
                 _pipeline.Connect(videoTee, videoRenderer);
-                _pipeline.Connect(audioTee, audioRenderer);
+
+                // no audio output device: record the sound without playing it
+                if (audioOutputDevice != null)
+                {
+                    _pipeline.Connect(audioTee, new AudioRendererBlock(new AudioRendererSettings(audioOutputDevice)));
+                }
 
                 _pipeline.Connect(videoTee, output);
                 _pipeline.Connect(audioTee, output);

@@ -373,7 +373,7 @@ Partial Class Form1
         Me.cbSourceMode.Anchor = CType((System.Windows.Forms.AnchorStyles.Top Or System.Windows.Forms.AnchorStyles.Right), System.Windows.Forms.AnchorStyles)
         Me.cbSourceMode.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList
         Me.cbSourceMode.FormattingEnabled = True
-        Me.cbSourceMode.Items.AddRange(New Object() {"LAV", "DirectShow (System codecs)", "FFMPEG", "VLC"})
+        Me.cbSourceMode.Items.AddRange(New Object() {"FFMPEG", "DirectShow (System codecs)", "VLC"})
         Me.cbSourceMode.Location = New System.Drawing.Point(651, 412)
         Me.cbSourceMode.Name = "cbSourceMode"
         Me.cbSourceMode.Size = New System.Drawing.Size(330, 28)

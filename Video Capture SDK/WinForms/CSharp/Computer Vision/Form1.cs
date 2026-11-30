@@ -508,9 +508,6 @@ namespace Computer_Vision_Demo
                     settings.Type = IPSourceEngine.Auto_FFMPEG;
                     break;
                 case 2:
-                    settings.Type = IPSourceEngine.Auto_LAV;
-                    break;
-                case 3:
                     settings.Type = IPSourceEngine.MMS_WMV;
                     break;
             }
@@ -616,7 +613,7 @@ namespace Computer_Vision_Demo
             MediaPlayer1.Debug_Mode = cbDebugMode.Checked;
             MediaPlayer1.Debug_Dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "VisioForge");
 
-            MediaPlayer1.Source_Mode = MediaPlayerSourceMode.LAV;
+            MediaPlayer1.Source_Mode = MediaPlayerSourceMode.FFMPEG;
             MediaPlayer1.Playlist_Clear();
             MediaPlayer1.Playlist_Add(edFilename.Text);
 

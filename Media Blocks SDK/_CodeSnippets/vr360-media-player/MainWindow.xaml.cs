@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Threading;
@@ -63,13 +64,27 @@ namespace vr360_media_player
 
                 try
                 {
-                    // Create MediaBlocks pipeline
-                    _pipeline = new MediaBlocksPipeline();
-
                     var fileSourceSettings = await UniversalSourceSettings.CreateAsync(edFilename.Text);
                     var info = fileSourceSettings.GetInfo();
                     var videoStreamAvailable = info.VideoStreams.Count > 0;
                     var audioStreamAvailable = info.AudioStreams.Count > 0;
+
+                    // No audio output device: play the video only.
+                    var audioOutputDevice = (await DeviceEnumerator.Shared.AudioOutputsAsync(AudioOutputDeviceAPI.DirectSound)).FirstOrDefault();
+                    if (audioOutputDevice == null)
+                    {
+                        if (!videoStreamAvailable)
+                        {
+                            MessageBox.Show("No audio output device found.", "Error", MessageBoxButton.OK, MessageBoxImage.Warning);
+                            return;
+                        }
+
+                        audioStreamAvailable = false;
+                        fileSourceSettings.RenderAudio = false;
+                    }
+
+                    // Create MediaBlocks pipeline
+                    _pipeline = new MediaBlocksPipeline();
 
                     var fileSource = new UniversalSourceBlock(fileSourceSettings);
 
@@ -93,7 +108,6 @@ namespace vr360_media_player
                     // Add audio output
                     if (audioStreamAvailable)
                     {
-                        var audioOutputDevice = (await DeviceEnumerator.Shared.AudioOutputsAsync(AudioOutputDeviceAPI.DirectSound))[0];
                         var audioOutput = new AudioRendererBlock(new AudioRendererSettings(audioOutputDevice));
                         _pipeline.Connect(fileSource, audioOutput);
                     }

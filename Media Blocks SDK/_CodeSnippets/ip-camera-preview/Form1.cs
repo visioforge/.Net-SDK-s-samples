@@ -38,8 +38,11 @@ namespace ip_camera_preview
                 // Create video renderer
                 var videoRenderer = new VideoRendererBlock(_pipeline, VideoView1);
 
+                // No audio output device: take the video only.
+                var audioOutputDevice = (await DeviceEnumerator.Shared.AudioOutputsAsync(AudioOutputDeviceAPI.DirectSound)).FirstOrDefault();
+
                 // Add RTSP camera source
-                var rtsp = await RTSPSourceSettings.CreateAsync(new Uri(edURL.Text), edLogin.Text, edPassword.Text, audioEnabled: true);
+                var rtsp = await RTSPSourceSettings.CreateAsync(new Uri(edURL.Text), edLogin.Text, edPassword.Text, audioEnabled: audioOutputDevice != null);
                 var rtspSource = new RTSPSourceBlock(rtsp);
 
                 _pipeline.Connect(rtspSource, videoRenderer);
@@ -47,7 +50,6 @@ namespace ip_camera_preview
                 // Add audio output (if required)
                 if (rtsp.IsAudioAvailable())
                 {
-                    var audioOutputDevice = (await DeviceEnumerator.Shared.AudioOutputsAsync(AudioOutputDeviceAPI.DirectSound))[0];
                     var audioOutput = new AudioRendererBlock(new AudioRendererSettings(audioOutputDevice));
                     _pipeline.Connect(rtspSource, audioOutput);
                 }

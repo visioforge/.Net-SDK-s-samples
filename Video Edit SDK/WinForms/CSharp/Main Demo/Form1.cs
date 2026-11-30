@@ -4199,7 +4199,7 @@ namespace VideoEdit_CS_Demo
         /// </summary>
         private void linkLabelDecoders_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
         {
-            var startInfo = new ProcessStartInfo("explorer.exe", HelpLinks.RedistLAVx64);
+            var startInfo = new ProcessStartInfo("explorer.exe", HelpLinks.RedistFFMPEGx64);
             Process.Start(startInfo);
         }
     }

@@ -1,0 +1,94 @@
+<Window x:Class="VST3_Audio_Effects_Demo_MB.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="VST® 3 Audio Effects Demo - Media Blocks SDK .Net" Height="700" Width="900"
+        Loaded="Window_Loaded" Closing="Window_Closing" Icon="visioforge_main_icon.ico">
+    <Grid Margin="10">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="420" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <DockPanel Grid.Column="0" Margin="0,0,10,0">
+            <StackPanel DockPanel.Dock="Top">
+                <GroupBox Name="gbSource" Header="Source">
+                    <StackPanel Margin="5">
+                        <RadioButton Name="rbMicrophone" Content="Microphone" IsChecked="True" />
+                        <ComboBox Name="cbMicrophone" Margin="0,3,0,0" />
+                        <RadioButton Name="rbFile" Content="File" Margin="0,8,0,0" />
+                        <DockPanel Margin="0,3,0,0">
+                            <Button DockPanel.Dock="Right" Width="28" Margin="5,0,0,0" Click="btSelectFile_Click">...</Button>
+                            <TextBox Name="edFile" />
+                        </DockPanel>
+                    </StackPanel>
+                </GroupBox>
+
+                <GroupBox Name="gbEffects" Header="Effects (up to 4, applied in this order)" Margin="0,8,0,0">
+                    <StackPanel Margin="5">
+                        <DockPanel>
+                            <Button Name="btAdd" DockPanel.Dock="Right" Width="60" Margin="5,0,0,0" Click="btAdd_Click">Add</Button>
+                            <Button Name="btBrowsePlugin" DockPanel.Dock="Right" Width="28" Margin="5,0,0,0" Click="btBrowsePlugin_Click" ToolTip="Another .vst3 bundle folder">...</Button>
+                            <ComboBox Name="cbPlugins" />
+                        </DockPanel>
+                        <ListBox Name="lbSlots" Height="110" Margin="0,5,0,0" SelectionChanged="lbSlots_SelectionChanged">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel Orientation="Horizontal">
+                                        <CheckBox Content="Bypass" IsChecked="{Binding Block.Bypass}" Margin="0,0,10,0" />
+                                        <TextBlock Text="{Binding Name}" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                        <StackPanel Orientation="Horizontal" Margin="0,5,0,0">
+                            <Button Name="btRemove" Width="70" Click="btRemove_Click">Remove</Button>
+                            <Button Width="70" Margin="5,0,0,0" Click="btEditor_Click">Editor</Button>
+                        </StackPanel>
+                    </StackPanel>
+                </GroupBox>
+
+                <GroupBox Name="gbOutput" Header="Output" Margin="0,8,0,0">
+                    <StackPanel Margin="5">
+                        <ComboBox Name="cbOutput" />
+                        <CheckBox Name="cbRecord" Content="Record to MP3" Margin="0,8,0,0" />
+                        <DockPanel Margin="0,3,0,0">
+                            <Button DockPanel.Dock="Right" Width="28" Margin="5,0,0,0" Click="btSelectRecording_Click">...</Button>
+                            <TextBox Name="edRecording" />
+                        </DockPanel>
+                    </StackPanel>
+                </GroupBox>
+
+                <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                    <Button Name="btStart" Width="75" Click="btStart_Click">Start</Button>
+                    <Button Name="btStop" Width="75" Margin="5,0,0,0" IsEnabled="False" Click="btStop_Click">Stop</Button>
+                </StackPanel>
+
+                <TextBlock Margin="0,10,0,0" TextWrapping="Wrap">
+                    Get free plug-ins (the 64-bit VST3 version):
+                    <LineBreak /><Hyperlink NavigateUri="https://github.com/werman/noise-suppression-for-voice/releases" RequestNavigate="Hyperlink_RequestNavigate">RNNoise</Hyperlink> - noise suppression
+                    <LineBreak /><Hyperlink NavigateUri="https://github.com/ZL-Audio/ZLEqualizer/releases" RequestNavigate="Hyperlink_RequestNavigate">ZL Equalizer 2</Hyperlink> - dynamic equalizer, de-esser
+                    <LineBreak /><Hyperlink NavigateUri="https://github.com/ZL-Audio/ZLCompressor/releases" RequestNavigate="Hyperlink_RequestNavigate">ZL Compressor</Hyperlink> - compressor
+                    <LineBreak /><Hyperlink NavigateUri="https://github.com/michaelwillis/dragonfly-reverb/releases" RequestNavigate="Hyperlink_RequestNavigate">Dragonfly Reverb</Hyperlink> - reverb
+                    <LineBreak /><Hyperlink NavigateUri="https://github.com/baconpaul/airwin2rack/releases/tag/DAWPlugin" RequestNavigate="Hyperlink_RequestNavigate">Airwindows Consolidated</Hyperlink> - limiter, mastering, de-esser
+                </TextBlock>
+            </StackPanel>
+
+            <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="0,8,0,0">
+                <Image Source="vst-compatible-logo.png" Width="60" />
+                <TextBlock Margin="8,0,0,0" Width="340" TextWrapping="Wrap" VerticalAlignment="Center" FontSize="11">VST is a registered trademark of Steinberg Media Technologies GmbH.</TextBlock>
+            </StackPanel>
+
+            <TextBox Name="mmLog" Margin="0,8,0,0" TextWrapping="Wrap" IsReadOnly="True" VerticalScrollBarVisibility="Auto" />
+        </DockPanel>
+
+        <DockPanel Name="dpParameters" Grid.Column="1">
+            <DockPanel DockPanel.Dock="Top">
+                <Button DockPanel.Dock="Right" Width="70" Click="btRefresh_Click" ToolTip="Read the values again, for example after a change in the editor">Refresh</Button>
+                <TextBlock Text="Parameters of the selected effect" FontWeight="Bold" VerticalAlignment="Center" />
+            </DockPanel>
+            <ScrollViewer Margin="0,5,0,0" VerticalScrollBarVisibility="Auto">
+                <StackPanel Name="spParameters" />
+            </ScrollViewer>
+        </DockPanel>
+    </Grid>
+</Window>

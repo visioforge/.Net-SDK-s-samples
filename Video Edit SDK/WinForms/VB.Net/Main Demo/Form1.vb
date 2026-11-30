@@ -3411,7 +3411,7 @@ Public Class Form1
         ''' Ll decoders link clicked.
         ''' </summary>
     Private Sub llDecoders_LinkClicked(sender As Object, e As LinkLabelLinkClickedEventArgs) Handles llDecoders.LinkClicked
-        Dim startInfo = New ProcessStartInfo("explorer.exe", HelpLinks.RedistLAVx64)
+        Dim startInfo = New ProcessStartInfo("explorer.exe", HelpLinks.RedistFFMPEGx64)
         Process.Start(startInfo)
     End Sub
 End Class

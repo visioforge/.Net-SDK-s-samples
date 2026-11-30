@@ -97,7 +97,7 @@ namespace multiple_ap_cams
             VideoCapture1.IP_Camera_Source = new IPCameraSourceSettings
             {
                 URL = new Uri(edURL1.Text),
-                Type = IPSourceEngine.Auto_LAV,
+                Type = IPSourceEngine.Auto_FFMPEG,
                 Login = edLogin1.Text,
                 Password = edPassword1.Text
             };
@@ -153,7 +153,7 @@ namespace multiple_ap_cams
             VideoCapture2.IP_Camera_Source = new IPCameraSourceSettings
             {
                 URL = new Uri(edURL2.Text),
-                Type = IPSourceEngine.Auto_LAV,
+                Type = IPSourceEngine.Auto_FFMPEG,
                 Login = edLogin2.Text,
                 Password = edPassword2.Text
             };

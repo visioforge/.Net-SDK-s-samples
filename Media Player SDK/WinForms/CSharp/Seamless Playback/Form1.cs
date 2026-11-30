@@ -247,7 +247,7 @@
         {
             player.Debug_Mode = cbDebugMode.Checked;
             player.Debug_Dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "VisioForge");
-            player.Source_Mode = MediaPlayerSourceMode.LAV;
+            player.Source_Mode = MediaPlayerSourceMode.FFMPEG;
             player.Audio_OutputDevice = "Default DirectSound Device";
             player.Info_UseLibMediaInfo = true;
 

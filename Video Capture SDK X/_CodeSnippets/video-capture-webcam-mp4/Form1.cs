@@ -46,9 +46,14 @@ namespace video_capture_webcam_mp4
             videoCapture1.Audio_Source = audioSources[0].CreateSourceSettingsVC();
 
             // Set default audio sink
-            var audioRenderers = (await DeviceEnumerator.Shared.AudioOutputsAsync());
-            videoCapture1.Audio_OutputDevice = new AudioRendererSettings(audioRenderers[0]);
-            videoCapture1.Audio_Play = true;
+            var audioRenderer = (await DeviceEnumerator.Shared.AudioOutputsAsync()).FirstOrDefault();
+            if (audioRenderer != null)
+            {
+                videoCapture1.Audio_OutputDevice = new AudioRendererSettings(audioRenderer);
+            }
+
+            // No audio output device: record the sound without playing it.
+            videoCapture1.Audio_Play = audioRenderer != null;
             videoCapture1.Audio_Record = true;
 
             // Configure MP4 output. Default video and audio encoders will be used. GPU encoders will be used if available.

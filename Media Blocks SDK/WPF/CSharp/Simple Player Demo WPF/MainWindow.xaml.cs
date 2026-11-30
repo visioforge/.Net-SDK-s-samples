@@ -154,8 +154,14 @@ namespace MediaBlocks_Simple_Player_Demo_WPF
 
             _pipeline.Connect(_fileSource.VideoOutput, _videoRenderer.Input);
 
-            _audioRenderer = new AudioRendererBlock((await DeviceEnumerator.Shared.AudioOutputsAsync(AudioOutputDeviceAPI.DirectSound)).Where(device => device.DisplayName == cbAudioOutput.Text).First());
-            _pipeline.Connect(_fileSource.AudioOutput, _audioRenderer.Input);
+            // No audio output device: play the video only, the source parks its unconnected audio output.
+            _audioRenderer = null;
+            var audioOutputDevice = (await DeviceEnumerator.Shared.AudioOutputsAsync(AudioOutputDeviceAPI.DirectSound)).FirstOrDefault(device => device.DisplayName == cbAudioOutput.Text);
+            if (audioOutputDevice != null)
+            {
+                _audioRenderer = new AudioRendererBlock(audioOutputDevice);
+                _pipeline.Connect(_fileSource.AudioOutput, _audioRenderer.Input);
+            }
         }
 
         /// <summary>

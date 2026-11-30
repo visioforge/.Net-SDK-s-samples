@@ -284,16 +284,23 @@ namespace MediaBlocks_Simple_Video_Capture_Demo_WPF
 
                 var audioSettings = new PushAudioSourceSettings(isLive: true, sampleRate, channels, AudioFormatX.S16LE);
                 audioSettings.DoTimestamp = true;
-                _audioSource = new PushAudioSourceBlock(audioSettings);
+
+                // No audio output device: no audio source and renderer, the video only.
+                var audioOutputDevice = (await DeviceEnumerator.Shared.AudioOutputsAsync()).FirstOrDefault(device => device.Name == cbAudioOutput.Text);
+                _audioSource = audioOutputDevice != null ? new PushAudioSourceBlock(audioSettings) : null;
 
                 // Video renderer
                 _videoRenderer = new VideoRendererBlock(_pipeline, VideoView1);
 
                 // Audio renderer
-                _audioRenderer = new AudioRendererBlock((await DeviceEnumerator.Shared.AudioOutputsAsync()).Where(device => device.Name == cbAudioOutput.Text).First()) { IsSync = false };
+                _audioRenderer = audioOutputDevice != null ? new AudioRendererBlock(audioOutputDevice) { IsSync = false } : null;
 
-                // Connect all          
-                _pipeline.Connect(_audioSource.Output, _audioRenderer.Input);
+                // Connect all
+                if (_audioSource != null)
+                {
+                    _pipeline.Connect(_audioSource.Output, _audioRenderer.Input);
+                }
+
                 _pipeline.Connect(_videoSource.Output, _videoRenderer.Input);
 
                 // Start DirectShow part first

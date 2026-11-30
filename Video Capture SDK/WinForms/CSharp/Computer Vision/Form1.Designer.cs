@@ -279,7 +279,7 @@ namespace Computer_Vision_Demo
             // 
             cbIPCameraType.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             cbIPCameraType.FormattingEnabled = true;
-            cbIPCameraType.Items.AddRange(new object[] { "Auto (VLC engine)", "Auto (FFMPEG engine)", "Auto (LAV engine)", "MMS - WMV" });
+            cbIPCameraType.Items.AddRange(new object[] { "Auto (VLC engine)", "Auto (FFMPEG engine)", "MMS - WMV" });
             cbIPCameraType.Location = new System.Drawing.Point(147, 496);
             cbIPCameraType.Margin = new System.Windows.Forms.Padding(4, 6, 4, 6);
             cbIPCameraType.Name = "cbIPCameraType";

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.IO;
 using System.Threading.Tasks;
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
@@ -9,7 +10,6 @@ using VisioForge.Core;
 using VisioForge.Core.MediaBlocks.Sources;
 using VisioForge.Core.MediaPlayerX;
 using VisioForge.Core.Types;
-using VisioForge.Core.Types.Events;
 using VisioForge.Core.Types.X;
 using VisioForge.Core.Types.X.Sources;
 
@@ -17,6 +17,21 @@ namespace Video_Mixer_Player
 {
     public partial class Form1 : Form
     {
+        /// <summary>
+        /// One mixer input listed before start and while playing.
+        /// </summary>
+        private sealed class MixerSource
+        {
+            public string Filename { get; set; }
+
+            public Rect Rectangle { get; set; }
+
+            public override string ToString()
+            {
+                return $"{Path.GetFileName(Filename)}  ({Rectangle.Left}, {Rectangle.Top}, {Rectangle.Width}x{Rectangle.Height})";
+            }
+        }
+
         /// <summary>
         /// The live video compositor instance.
         /// </summary>
@@ -67,17 +82,123 @@ namespace Video_Mixer_Player
         }
 
         /// <summary>
-        /// Handles the bt add file click event.
+        /// Opens the add-file dialog (path + initial X/Y/width/height).
         /// </summary>
         private void btAddFile_Click(object sender, System.EventArgs e)
         {
-            using (var openFileDialog1 = new OpenFileDialog())
+            int defaultWidth = 640;
+            int defaultHeight = 480;
+            if (lbSourceFiles.Items.Count == 0 &&
+                int.TryParse(edWidth.Text, out int outputWidth) &&
+                int.TryParse(edHeight.Text, out int outputHeight) &&
+                outputWidth > 0 &&
+                outputHeight > 0)
             {
-                if (openFileDialog1.ShowDialog() == DialogResult.OK)
+                defaultWidth = outputWidth;
+                defaultHeight = outputHeight;
+            }
+
+            using (var dialog = new AddFileForm(0, 0, defaultWidth, defaultHeight))
+            {
+                if (dialog.ShowDialog(this) == DialogResult.OK)
                 {
-                    lbSourceFiles.Items.Add(openFileDialog1.FileName);
+                    lbSourceFiles.Items.Add(new MixerSource
+                    {
+                        Filename = dialog.FileName,
+                        Rectangle = dialog.Rectangle
+                    });
+                    lbSourceFiles.SelectedIndex = lbSourceFiles.Items.Count - 1;
                 }
             }
+        }
+
+        /// <summary>
+        /// Removes the selected file from the list.
+        /// </summary>
+        private void btRemoveFile_Click(object sender, EventArgs e)
+        {
+            int index = lbSourceFiles.SelectedIndex;
+            if (index >= 0)
+            {
+                lbSourceFiles.Items.RemoveAt(index);
+            }
+        }
+
+        /// <summary>
+        /// Fills the rectangle fields from the selected list item.
+        /// </summary>
+        private void lbSourceFiles_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            if (lbSourceFiles.SelectedItem is MixerSource source)
+            {
+                edInputX.Text = source.Rectangle.Left.ToString();
+                edInputY.Text = source.Rectangle.Top.ToString();
+                edInputWidth.Text = source.Rectangle.Width.ToString();
+                edInputHeight.Text = source.Rectangle.Height.ToString();
+            }
+        }
+
+        /// <summary>
+        /// Applies X/Y/width/height to the selected input; live while playing.
+        /// </summary>
+        private void btApplyRect_Click(object sender, EventArgs e)
+        {
+            int index = lbSourceFiles.SelectedIndex;
+            if (index < 0 || !(lbSourceFiles.Items[index] is MixerSource source))
+            {
+                MessageBox.Show("Select an input.");
+                return;
+            }
+
+            if (!TryReadInputRect(out Rect rect))
+            {
+                return;
+            }
+
+            source.Rectangle = rect;
+            RefreshSourceItem(index);
+
+            if (_compositor != null && index < _inputs.Count)
+            {
+                var stream = _compositor.Input_VideoStream_Get(_inputs[index]);
+                if (stream != null)
+                {
+                    stream.Rectangle = rect;
+                    _compositor.Input_VideoStream_Update(stream);
+                }
+            }
+        }
+
+        /// <summary>
+        /// Reads X, Y, width and height from the selected-input fields.
+        /// </summary>
+        private bool TryReadInputRect(out Rect rect)
+        {
+            rect = null;
+            if (!int.TryParse(edInputX.Text, out int x) ||
+                !int.TryParse(edInputY.Text, out int y) ||
+                !int.TryParse(edInputWidth.Text, out int width) ||
+                !int.TryParse(edInputHeight.Text, out int height) ||
+                width <= 0 ||
+                height <= 0)
+            {
+                MessageBox.Show("Enter X, Y, width and height as numbers. Width and height must be greater than 0.");
+                return false;
+            }
+
+            rect = new Rect(x, y, x + width, y + height);
+            return true;
+        }
+
+        /// <summary>
+        /// Refreshes the list text after a rectangle change.
+        /// </summary>
+        private void RefreshSourceItem(int index)
+        {
+            var source = lbSourceFiles.Items[index];
+            lbSourceFiles.Items.RemoveAt(index);
+            lbSourceFiles.Items.Insert(index, source);
+            lbSourceFiles.SelectedIndex = index;
         }
 
         /// <summary>
@@ -105,6 +226,7 @@ namespace Video_Mixer_Player
 
             var src = new LVCVideoAudioInput(name, _compositor, new UniversalSourceBlock(settings), videoInfo, audioInfo, rect, true);
             src.Pipeline.PauseOnStop = true;
+            src.ZOrder = (uint)_inputs.Count;
 
             if (await _compositor.Input_AddAsync(src))
             {
@@ -202,19 +324,33 @@ namespace Video_Mixer_Player
 
             // One compositor at a time; Stop, Pause and Resume wait until it has started.
             btStart.Enabled = false;
+            btAddFile.Enabled = false;
+            btRemoveFile.Enabled = false;
 
             _startTask = StartCompositorAsync();
             await _startTask;
         }
 
         /// <summary>
-        /// Builds the compositor with both files and the video view, and starts it.
+        /// Builds the compositor with the listed files and the video view, and starts it.
         /// </summary>
         private async Task StartCompositorAsync()
         {
             try
             {
-                _compositor = new LiveVideoCompositor(new LiveVideoCompositorSettings(1920, 1080, VideoFrameRate.FPS_25));
+                if (!int.TryParse(edWidth.Text, out int outputWidth) ||
+                    !int.TryParse(edHeight.Text, out int outputHeight) ||
+                    outputWidth <= 0 ||
+                    outputHeight <= 0)
+                {
+                    MessageBox.Show("Enter output width and height as numbers greater than 0.");
+                    btStart.Enabled = true;
+                    btAddFile.Enabled = true;
+                    btRemoveFile.Enabled = true;
+                    return;
+                }
+
+                _compositor = new LiveVideoCompositor(new LiveVideoCompositorSettings(outputWidth, outputHeight, VideoFrameRate.FPS_25));
 
                 _compositor.OnError += (senderX, args) =>
                 {
@@ -227,8 +363,10 @@ namespace Video_Mixer_Player
                     Debug.WriteLine($"Compositor FPS: actual {args.ActualFps:F1} / configured {args.ConfiguredFps:F1} (frames delivered: {args.FramesDelivered})");
                 };
 
-                await AddFileSourceAsync(lbSourceFiles.Items[0].ToString(), new Rect(0, 0, 1920, 1080));
-                await AddFileSourceAsync(lbSourceFiles.Items[1].ToString(), new Rect(0, 0, 640, 480));
+                foreach (MixerSource source in lbSourceFiles.Items)
+                {
+                    await AddFileSourceAsync(source.Filename, source.Rectangle);
+                }
 
                 // add video renderer
                 var name = "[VideoView] Preview";
@@ -281,6 +419,8 @@ namespace Video_Mixer_Player
                 _stopTask = StopAsync();
                 await _stopTask;
                 btStart.Enabled = true;
+                btAddFile.Enabled = true;
+                btRemoveFile.Enabled = true;
             }
             catch
             {

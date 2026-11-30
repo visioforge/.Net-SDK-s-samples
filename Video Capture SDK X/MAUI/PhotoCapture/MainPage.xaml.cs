@@ -107,10 +107,21 @@ namespace PhotoCapture
                 {
                     _photoCaptureCore = (photoCaptureView.Handler as PhotoCaptureViewHandler).Core;
 
-                    if (_photoCaptureCore != null && _photoCaptureCore.Cameras != null && _photoCaptureCore.Cameras.Count > 0)
+                    // On Windows the camera list is filled in the background; wait for it before reading it.
+                    if (_photoCaptureCore != null)
                     {
-                        _photoCaptureCore.Camera = _photoCaptureCore.Cameras[PhotoConfig.CurrentCamera];
-                        await _photoCaptureCore.StartCameraAsync();
+                        var cameras = await _photoCaptureCore.GetCamerasAsync();
+                        if (cameras.Count > 0)
+                        {
+                            // The selected camera may be gone (unplugged since the page was last shown).
+                            if (PhotoConfig.CurrentCamera >= cameras.Count)
+                            {
+                                PhotoConfig.CurrentCamera = 0;
+                            }
+
+                            _photoCaptureCore.Camera = cameras[PhotoConfig.CurrentCamera];
+                            await _photoCaptureCore.StartCameraAsync();
+                        }
                     }
                 });
             }
@@ -162,7 +173,7 @@ namespace PhotoCapture
 
         /// <summary>
         /// Handles the Click event of the camera switch button.
-        /// Toggles between available cameras (e.g., front and back) and restarts the stream.
+        /// Switches to the next camera in the list and restarts the stream.
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
@@ -176,16 +187,9 @@ namespace PhotoCapture
                     return;
                 }
 
-                if (PhotoConfig.CurrentCamera == 0)
-                {
-                    PhotoConfig.CurrentCamera = 1;
-                    _photoCaptureCore.Camera = _photoCaptureCore.Cameras[PhotoConfig.CurrentCamera];
-                }
-                else
-                {
-                    PhotoConfig.CurrentCamera = 0;
-                    _photoCaptureCore.Camera = _photoCaptureCore.Cameras[PhotoConfig.CurrentCamera];
-                }
+                // Next camera in the list, back to the first after the last.
+                PhotoConfig.CurrentCamera = (PhotoConfig.CurrentCamera + 1) % _photoCaptureCore.Cameras.Count;
+                _photoCaptureCore.Camera = _photoCaptureCore.Cameras[PhotoConfig.CurrentCamera];
 
                 await MainThread.InvokeOnMainThreadAsync(async () =>
                 {

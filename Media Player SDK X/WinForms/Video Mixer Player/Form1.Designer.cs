@@ -1,4 +1,4 @@
-﻿namespace Video_Mixer_Player
+namespace Video_Mixer_Player
 {
     partial class Form1
     {
@@ -34,15 +34,16 @@
             label1 = new System.Windows.Forms.Label();
             btAddFile = new System.Windows.Forms.Button();
             btRemoveFile = new System.Windows.Forms.Button();
-            edBottom = new System.Windows.Forms.TextBox();
-            label42 = new System.Windows.Forms.Label();
-            edRight = new System.Windows.Forms.TextBox();
-            label40 = new System.Windows.Forms.Label();
-            edTop = new System.Windows.Forms.TextBox();
-            label26 = new System.Windows.Forms.Label();
-            edLeft = new System.Windows.Forms.TextBox();
-            label24 = new System.Windows.Forms.Label();
-            label2 = new System.Windows.Forms.Label();
+            groupBoxInput = new System.Windows.Forms.GroupBox();
+            btApplyRect = new System.Windows.Forms.Button();
+            edInputHeight = new System.Windows.Forms.TextBox();
+            labelInputHeight = new System.Windows.Forms.Label();
+            edInputWidth = new System.Windows.Forms.TextBox();
+            labelInputWidth = new System.Windows.Forms.Label();
+            edInputY = new System.Windows.Forms.TextBox();
+            labelInputY = new System.Windows.Forms.Label();
+            edInputX = new System.Windows.Forms.TextBox();
+            labelInputX = new System.Windows.Forms.Label();
             label3 = new System.Windows.Forms.Label();
             edHeight = new System.Windows.Forms.TextBox();
             label4 = new System.Windows.Forms.Label();
@@ -57,6 +58,7 @@
             tbTimeline = new System.Windows.Forms.TrackBar();
             tmPosition = new System.Windows.Forms.Timer(components);
             lbSourceFiles = new System.Windows.Forms.ListBox();
+            groupBoxInput.SuspendLayout();
             groupBox2.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)tbTimeline).BeginInit();
             SuspendLayout();
@@ -100,99 +102,108 @@
             btRemoveFile.TabIndex = 4;
             btRemoveFile.Text = "Remove";
             btRemoveFile.UseVisualStyleBackColor = true;
+            btRemoveFile.Click += btRemoveFile_Click;
             // 
-            // edBottom
+            // groupBoxInput
             // 
-            edBottom.Location = new System.Drawing.Point(365, 397);
-            edBottom.Margin = new System.Windows.Forms.Padding(4, 7, 4, 7);
-            edBottom.Name = "edBottom";
-            edBottom.Size = new System.Drawing.Size(71, 31);
-            edBottom.TabIndex = 47;
-            edBottom.Text = "480";
+            groupBoxInput.Controls.Add(btApplyRect);
+            groupBoxInput.Controls.Add(edInputHeight);
+            groupBoxInput.Controls.Add(labelInputHeight);
+            groupBoxInput.Controls.Add(edInputWidth);
+            groupBoxInput.Controls.Add(labelInputWidth);
+            groupBoxInput.Controls.Add(edInputY);
+            groupBoxInput.Controls.Add(labelInputY);
+            groupBoxInput.Controls.Add(edInputX);
+            groupBoxInput.Controls.Add(labelInputX);
+            groupBoxInput.Location = new System.Drawing.Point(17, 245);
+            groupBoxInput.Name = "groupBoxInput";
+            groupBoxInput.Size = new System.Drawing.Size(508, 200);
+            groupBoxInput.TabIndex = 5;
+            groupBoxInput.TabStop = false;
+            groupBoxInput.Text = "Selected input";
             // 
-            // label42
+            // labelInputX
             // 
-            label42.AutoSize = true;
-            label42.Location = new System.Drawing.Point(294, 404);
-            label42.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
-            label42.Name = "label42";
-            label42.Size = new System.Drawing.Size(72, 25);
-            label42.TabIndex = 46;
-            label42.Text = "Bottom";
+            labelInputX.AutoSize = true;
+            labelInputX.Location = new System.Drawing.Point(18, 45);
+            labelInputX.Name = "labelInputX";
+            labelInputX.Size = new System.Drawing.Size(21, 25);
+            labelInputX.TabIndex = 0;
+            labelInputX.Text = "X";
             // 
-            // edRight
+            // edInputX
             // 
-            edRight.Location = new System.Drawing.Point(172, 397);
-            edRight.Margin = new System.Windows.Forms.Padding(4, 7, 4, 7);
-            edRight.Name = "edRight";
-            edRight.Size = new System.Drawing.Size(71, 31);
-            edRight.TabIndex = 45;
-            edRight.Text = "640";
+            edInputX.Location = new System.Drawing.Point(90, 42);
+            edInputX.Name = "edInputX";
+            edInputX.Size = new System.Drawing.Size(80, 31);
+            edInputX.TabIndex = 1;
+            edInputX.Text = "0";
             // 
-            // label40
+            // labelInputY
             // 
-            label40.AutoSize = true;
-            label40.Location = new System.Drawing.Point(104, 404);
-            label40.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
-            label40.Name = "label40";
-            label40.Size = new System.Drawing.Size(54, 25);
-            label40.TabIndex = 44;
-            label40.Text = "Right";
+            labelInputY.AutoSize = true;
+            labelInputY.Location = new System.Drawing.Point(210, 45);
+            labelInputY.Name = "labelInputY";
+            labelInputY.Size = new System.Drawing.Size(21, 25);
+            labelInputY.TabIndex = 2;
+            labelInputY.Text = "Y";
             // 
-            // edTop
+            // edInputY
             // 
-            edTop.Location = new System.Drawing.Point(365, 321);
-            edTop.Margin = new System.Windows.Forms.Padding(4, 7, 4, 7);
-            edTop.Name = "edTop";
-            edTop.Size = new System.Drawing.Size(71, 31);
-            edTop.TabIndex = 43;
-            edTop.Text = "0";
+            edInputY.Location = new System.Drawing.Point(280, 42);
+            edInputY.Name = "edInputY";
+            edInputY.Size = new System.Drawing.Size(80, 31);
+            edInputY.TabIndex = 3;
+            edInputY.Text = "0";
             // 
-            // label26
+            // labelInputWidth
             // 
-            label26.AutoSize = true;
-            label26.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F);
-            label26.Location = new System.Drawing.Point(294, 327);
-            label26.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
-            label26.Name = "label26";
-            label26.Size = new System.Drawing.Size(37, 20);
-            label26.TabIndex = 42;
-            label26.Text = "Top";
+            labelInputWidth.AutoSize = true;
+            labelInputWidth.Location = new System.Drawing.Point(18, 95);
+            labelInputWidth.Name = "labelInputWidth";
+            labelInputWidth.Size = new System.Drawing.Size(60, 25);
+            labelInputWidth.TabIndex = 4;
+            labelInputWidth.Text = "Width";
             // 
-            // edLeft
+            // edInputWidth
             // 
-            edLeft.Location = new System.Drawing.Point(172, 321);
-            edLeft.Margin = new System.Windows.Forms.Padding(4, 7, 4, 7);
-            edLeft.Name = "edLeft";
-            edLeft.Size = new System.Drawing.Size(71, 31);
-            edLeft.TabIndex = 41;
-            edLeft.Text = "0";
+            edInputWidth.Location = new System.Drawing.Point(90, 92);
+            edInputWidth.Name = "edInputWidth";
+            edInputWidth.Size = new System.Drawing.Size(80, 31);
+            edInputWidth.TabIndex = 5;
+            edInputWidth.Text = "640";
             // 
-            // label24
+            // labelInputHeight
             // 
-            label24.AutoSize = true;
-            label24.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F);
-            label24.Location = new System.Drawing.Point(104, 327);
-            label24.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
-            label24.Name = "label24";
-            label24.Size = new System.Drawing.Size(38, 20);
-            label24.TabIndex = 40;
-            label24.Text = "Left";
+            labelInputHeight.AutoSize = true;
+            labelInputHeight.Location = new System.Drawing.Point(210, 95);
+            labelInputHeight.Name = "labelInputHeight";
+            labelInputHeight.Size = new System.Drawing.Size(65, 25);
+            labelInputHeight.TabIndex = 6;
+            labelInputHeight.Text = "Height";
             // 
-            // label2
+            // edInputHeight
             // 
-            label2.AutoSize = true;
-            label2.Location = new System.Drawing.Point(59, 261);
-            label2.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
-            label2.Name = "label2";
-            label2.Size = new System.Drawing.Size(446, 25);
-            label2.TabIndex = 48;
-            label2.Text = "File position (used during adding and during playback)";
+            edInputHeight.Location = new System.Drawing.Point(280, 92);
+            edInputHeight.Name = "edInputHeight";
+            edInputHeight.Size = new System.Drawing.Size(80, 31);
+            edInputHeight.TabIndex = 7;
+            edInputHeight.Text = "480";
+            // 
+            // btApplyRect
+            // 
+            btApplyRect.Location = new System.Drawing.Point(18, 145);
+            btApplyRect.Name = "btApplyRect";
+            btApplyRect.Size = new System.Drawing.Size(160, 38);
+            btApplyRect.TabIndex = 8;
+            btApplyRect.Text = "Apply";
+            btApplyRect.UseVisualStyleBackColor = true;
+            btApplyRect.Click += btApplyRect_Click;
             // 
             // label3
             // 
             label3.AutoSize = true;
-            label3.Location = new System.Drawing.Point(189, 474);
+            label3.Location = new System.Drawing.Point(17, 465);
             label3.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             label3.Name = "label3";
             label3.Size = new System.Drawing.Size(152, 25);
@@ -201,7 +212,7 @@
             // 
             // edHeight
             // 
-            edHeight.Location = new System.Drawing.Point(365, 529);
+            edHeight.Location = new System.Drawing.Point(297, 508);
             edHeight.Margin = new System.Windows.Forms.Padding(4, 7, 4, 7);
             edHeight.Name = "edHeight";
             edHeight.Size = new System.Drawing.Size(71, 31);
@@ -211,7 +222,7 @@
             // label4
             // 
             label4.AutoSize = true;
-            label4.Location = new System.Drawing.Point(294, 536);
+            label4.Location = new System.Drawing.Point(226, 515);
             label4.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             label4.Name = "label4";
             label4.Size = new System.Drawing.Size(65, 25);
@@ -220,7 +231,7 @@
             // 
             // edWidth
             // 
-            edWidth.Location = new System.Drawing.Point(172, 529);
+            edWidth.Location = new System.Drawing.Point(107, 508);
             edWidth.Margin = new System.Windows.Forms.Padding(4, 7, 4, 7);
             edWidth.Name = "edWidth";
             edWidth.Size = new System.Drawing.Size(71, 31);
@@ -230,7 +241,7 @@
             // label5
             // 
             label5.AutoSize = true;
-            label5.Location = new System.Drawing.Point(104, 536);
+            label5.Location = new System.Drawing.Point(17, 515);
             label5.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             label5.Name = "label5";
             label5.Size = new System.Drawing.Size(60, 25);
@@ -338,6 +349,7 @@
             lbSourceFiles.Name = "lbSourceFiles";
             lbSourceFiles.Size = new System.Drawing.Size(508, 129);
             lbSourceFiles.TabIndex = 55;
+            lbSourceFiles.SelectedIndexChanged += lbSourceFiles_SelectedIndexChanged;
             // 
             // Form1
             // 
@@ -351,15 +363,7 @@
             Controls.Add(edWidth);
             Controls.Add(label5);
             Controls.Add(label3);
-            Controls.Add(label2);
-            Controls.Add(edBottom);
-            Controls.Add(label42);
-            Controls.Add(edRight);
-            Controls.Add(label40);
-            Controls.Add(edTop);
-            Controls.Add(label26);
-            Controls.Add(edLeft);
-            Controls.Add(label24);
+            Controls.Add(groupBoxInput);
             Controls.Add(btRemoveFile);
             Controls.Add(btAddFile);
             Controls.Add(label1);
@@ -369,6 +373,8 @@
             Text = "Media Player SDK .Net (Cross-platform) - Video Mixer Demo";
             FormClosing += Form1_FormClosing;
             Load += Form1_Load;
+            groupBoxInput.ResumeLayout(false);
+            groupBoxInput.PerformLayout();
             groupBox2.ResumeLayout(false);
             groupBox2.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)tbTimeline).EndInit();
@@ -382,15 +388,16 @@
         private System.Windows.Forms.Label label1;
         private System.Windows.Forms.Button btAddFile;
         private System.Windows.Forms.Button btRemoveFile;
-        private System.Windows.Forms.TextBox edBottom;
-        private System.Windows.Forms.Label label42;
-        private System.Windows.Forms.TextBox edRight;
-        private System.Windows.Forms.Label label40;
-        private System.Windows.Forms.TextBox edTop;
-        private System.Windows.Forms.Label label26;
-        private System.Windows.Forms.TextBox edLeft;
-        private System.Windows.Forms.Label label24;
-        private System.Windows.Forms.Label label2;
+        private System.Windows.Forms.GroupBox groupBoxInput;
+        private System.Windows.Forms.Button btApplyRect;
+        private System.Windows.Forms.TextBox edInputHeight;
+        private System.Windows.Forms.Label labelInputHeight;
+        private System.Windows.Forms.TextBox edInputWidth;
+        private System.Windows.Forms.Label labelInputWidth;
+        private System.Windows.Forms.TextBox edInputY;
+        private System.Windows.Forms.Label labelInputY;
+        private System.Windows.Forms.TextBox edInputX;
+        private System.Windows.Forms.Label labelInputX;
         private System.Windows.Forms.Label label3;
         private System.Windows.Forms.TextBox edHeight;
         private System.Windows.Forms.Label label4;

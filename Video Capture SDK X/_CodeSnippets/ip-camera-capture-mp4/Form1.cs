@@ -46,8 +46,14 @@ namespace ip_camera_capture_mp4
                 videoCapture1.Video_Source = rtsp;
 
                 // audio output device
-                var audioOutputDevice = (await DeviceEnumerator.Shared.AudioOutputsAsync(AudioOutputDeviceAPI.DirectSound))[0];
-                videoCapture1.Audio_OutputDevice = new AudioRendererSettings(audioOutputDevice);
+                var audioOutputDevice = (await DeviceEnumerator.Shared.AudioOutputsAsync(AudioOutputDeviceAPI.DirectSound)).FirstOrDefault();
+                if (audioOutputDevice != null)
+                {
+                    videoCapture1.Audio_OutputDevice = new AudioRendererSettings(audioOutputDevice);
+                }
+
+                // No audio output device: record the sound without playing it.
+                videoCapture1.Audio_Play = audioOutputDevice != null;
 
                 // configure MP4 output
                 var mp4Output = new MP4Output(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyVideos), "output.mp4"));

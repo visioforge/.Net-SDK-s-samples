@@ -59,10 +59,14 @@ namespace video_preview_webcam_frame_capture
             videoCapture1.Audio_Source = audioSources[0].CreateSourceSettingsVC();
 
             // default audio sink
-            var audioRenderers = (await DeviceEnumerator.Shared.AudioOutputsAsync()).ToList();
-            videoCapture1.Audio_OutputDevice = new AudioRendererSettings(audioRenderers[0]);
+            var audioRenderer = (await DeviceEnumerator.Shared.AudioOutputsAsync()).FirstOrDefault();
+            if (audioRenderer != null)
+            {
+                videoCapture1.Audio_OutputDevice = new AudioRendererSettings(audioRenderer);
+            }
 
-            videoCapture1.Audio_Play = true;
+            // No audio output device: no sound playback.
+            videoCapture1.Audio_Play = audioRenderer != null;
 
             // enable frame capture
             videoCapture1.Snapshot_Grabber_Enabled = true;

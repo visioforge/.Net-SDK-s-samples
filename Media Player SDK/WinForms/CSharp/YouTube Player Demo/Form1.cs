@@ -116,7 +116,7 @@
                     return;
                 }
 
-                MediaPlayer1.Source_Mode = MediaPlayerSourceMode.LAV;
+                MediaPlayer1.Source_Mode = MediaPlayerSourceMode.FFMPEG;
                 MediaPlayer1.Audio_PlayAudio = false;
 
                 MediaPlayer1.Audio_AdditionalStreams_Clear();

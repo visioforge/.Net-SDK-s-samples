@@ -104,7 +104,7 @@ using System.Diagnostics;
                 _pipeline = new MediaBlocksPipeline();
 
                 // audio input
-                var deviceItem = (await DeviceEnumerator.Shared.AudioOutputsAsync(AudioOutputDeviceAPI.WASAPI2)).First(device => device.Name == cbAudioLoopbackSource.Text);
+                var deviceItem = (await DeviceEnumerator.Shared.AudioOutputsAsync(AudioOutputDeviceAPI.WASAPI2)).FirstOrDefault(device => device.Name == cbAudioLoopbackSource.Text);
                 if (deviceItem == null)
                 {
                     return;

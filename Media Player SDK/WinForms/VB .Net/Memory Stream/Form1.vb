@@ -305,6 +305,19 @@ Public Class Form1
     End Sub
 
         ''' <summary>
+        ''' Media player 1 on stop.
+        ''' </summary>
+    Private Sub MediaPlayer1_OnStop(sender As System.Object, e As StopEventArgs) Handles MediaPlayer1.OnStop
+
+        Invoke(Sub()
+                   timer1.Enabled = False
+                   tbTimeline.Value = 0
+                   lbTime.Text = MediaPlayer1.Helpful_SecondsToTimeFormatted(tbTimeline.Value) + "/" + MediaPlayer1.Helpful_SecondsToTimeFormatted(tbTimeline.Maximum)
+               End Sub)
+
+    End Sub
+
+        ''' <summary>
         ''' Form 1 form closing.
         ''' </summary>
     Private Sub Form1_FormClosing(sender As Object, e As FormClosingEventArgs) Handles MyBase.FormClosing

@@ -224,8 +224,16 @@ namespace Simple_Player_Demo_D3D11_X
                 CreateEngine();
 
                 var audioOutputDevice = (await _player.Audio_OutputDevicesAsync(AudioOutputDeviceAPI.DirectSound))
-                    .First(x => x.Name == cbAudioOutput.Text);
-                _player.Audio_OutputDevice = new AudioRendererSettings(audioOutputDevice);
+                    .FirstOrDefault(x => x.Name == cbAudioOutput.Text);
+                if (audioOutputDevice != null)
+                {
+                    _player.Audio_OutputDevice = new AudioRendererSettings(audioOutputDevice);
+                }
+                else
+                {
+                    // No audio output device: play the video only.
+                    _player.Audio_Play = false;
+                }
                 _player.Loop = cbLoop.IsChecked == true;
 
                 var source = await UniversalSourceSettingsV2.CreateAsync(new Uri(edFilename.Text));

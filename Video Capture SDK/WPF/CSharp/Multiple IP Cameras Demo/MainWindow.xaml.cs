@@ -135,25 +135,16 @@ namespace Multiple_IP_Cameras_Demo_WPF
                     videoCapture.IP_Camera_Source.Type = IPSourceEngine.Auto_FFMPEG;
                     break;
                 case 2:
-                    videoCapture.IP_Camera_Source.Type = IPSourceEngine.Auto_LAV;
-                    videoCapture.IP_Camera_Source.LAV_GPU_Use = false;
-                    break;
-                case 3:
-                    videoCapture.IP_Camera_Source.Type = IPSourceEngine.Auto_LAV;
-                    videoCapture.IP_Camera_Source.LAV_GPU_Use = true;
-                    videoCapture.IP_Camera_Source.LAV_GPU_Mode = LAVGPUDecoder.DXVA2Native;
-                    break;
-                case 4:
                     videoCapture.IP_Camera_Source.Type = IPSourceEngine.MMS_WMV;
                     break;
-                case 5:
+                case 3:
                     videoCapture.IP_Camera_Source.Type = IPSourceEngine.HTTP_MJPEG_LowLatency;
                     break;
-                case 6:
+                case 4:
                     videoCapture.IP_Camera_Source.Type = IPSourceEngine.RTSP_LowLatency;
                     videoCapture.IP_Camera_Source.RTSP_LowLatency_UseUDP = false;
                     break;
-                case 7:
+                case 5:
                     videoCapture.IP_Camera_Source.Type = IPSourceEngine.RTSP_LowLatency;
                     videoCapture.IP_Camera_Source.RTSP_LowLatency_UseUDP = true;
                     break;

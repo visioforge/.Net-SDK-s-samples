@@ -69,7 +69,7 @@ public partial class MainWindow : Window
             return;
         }
 
-        // A seekable .NET stream, wrapped as the COM IStream the player reads; the LAV splitter
+        // A seekable .NET stream, wrapped as the COM IStream the player reads; the FFMPEG source
         // finds the video and audio in it
         _player.Source_MemoryStream = new MemoryStreamSource(new ManagedIStream(_source), _source.Length);
         _player.Source_Mode = MediaPlayerSourceMode.Memory_DS;

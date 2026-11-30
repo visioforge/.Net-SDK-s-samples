@@ -90,7 +90,7 @@
 
             Text += $" (SDK v{VideoCapture1.SDK_Version()})";
 
-            cbIPCameraType.SelectedIndex = 2;
+            cbIPCameraType.SelectedIndex = 1;
 
             edOutput.Text = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyVideos), "output.avi");
 
@@ -289,12 +289,9 @@
                         VideoCapture1.IP_Camera_Source.Type = IPSourceEngine.Auto_FFMPEG;
                         break;
                     case 2:
-                        VideoCapture1.IP_Camera_Source.Type = IPSourceEngine.Auto_LAV;
-                        break;
-                    case 3:
                         VideoCapture1.IP_Camera_Source.Type = IPSourceEngine.MMS_WMV;
                         break;
-                    case 4:
+                    case 3:
                         {
                             // audio not supported
                             VideoCapture1.IP_Camera_Source.Type = IPSourceEngine.HTTP_MJPEG_LowLatency;
@@ -303,18 +300,18 @@
                             cbIPAudioCapture.Checked = false;
                         }
                         break;
-                    case 5:
+                    case 4:
                         VideoCapture1.IP_Camera_Source.Type = IPSourceEngine.RTSP_LowLatency;
                         VideoCapture1.IP_Camera_Source.RTSP_LowLatency_UseUDP = false;
                         break;
-                    case 6:
+                    case 5:
                         VideoCapture1.IP_Camera_Source.Type = IPSourceEngine.RTSP_LowLatency;
                         VideoCapture1.IP_Camera_Source.RTSP_LowLatency_UseUDP = true;
                         break;
-                    case 7:
+                    case 6:
                         VideoCapture1.IP_Camera_Source.Type = IPSourceEngine.NDI;
                         break;
-                    case 8:
+                    case 7:
                         VideoCapture1.IP_Camera_Source.Type = IPSourceEngine.NDI_Legacy;
                         break;
                 }

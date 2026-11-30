@@ -271,7 +271,11 @@ namespace MediaBlocks_Simple_Player_3D_Demo_WPF
             _pipeline.OnStop += Pipeline_OnStop;
             _pipeline.Debug_Dir = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "VisioForge");
 
-            _fileSource = new UniversalSourceBlock(await UniversalSourceSettings.CreateAsync(new Uri(edFilename.Text), ignoreMediaInfoReader: true));
+            // No audio output device: play the video only.
+            _audioRenderer = null;
+            var audioOutputDevice = (await DeviceEnumerator.Shared.AudioOutputsAsync(AudioOutputDeviceAPI.DirectSound)).FirstOrDefault(device => device.DisplayName == cbAudioOutput.Text);
+
+            _fileSource = new UniversalSourceBlock(await UniversalSourceSettings.CreateAsync(new Uri(edFilename.Text), renderAudio: audioOutputDevice != null, ignoreMediaInfoReader: true));
 
             _videoRenderer = new VideoRendererBlock(_pipeline, VideoView1);
 
@@ -279,8 +283,11 @@ namespace MediaBlocks_Simple_Player_3D_Demo_WPF
 
             _pipeline.Connect(_fileSource.VideoOutput, _videoRenderer.Input);
 
-            _audioRenderer = new AudioRendererBlock((await DeviceEnumerator.Shared.AudioOutputsAsync(AudioOutputDeviceAPI.DirectSound)).Where(device => device.DisplayName == cbAudioOutput.Text).First());
-            _pipeline.Connect(_fileSource.AudioOutput, _audioRenderer.Input);
+            if (audioOutputDevice != null)
+            {
+                _audioRenderer = new AudioRendererBlock(audioOutputDevice);
+                _pipeline.Connect(_fileSource.AudioOutput, _audioRenderer.Input);
+            }
         }
 
         /// <summary>

@@ -1,5 +1,6 @@
 ﻿using System;
 using System.IO;
+using System.Linq;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Media;
@@ -137,16 +138,21 @@ namespace Overlay_Manager_Demo
             _pipeline.OnStop += Pipeline_OnStop;
             _pipeline.Debug_Dir = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "VisioForge");
 
-            _fileSource = new UniversalSourceBlock(await UniversalSourceSettings.CreateAsync(new Uri(edFilename.Text)));
+            // No audio output device: the video plays without sound.
+            _audioRenderer = null;
+            var audioOutputDevice = (await AudioRendererBlock.GetDevicesAsync(AudioOutputDeviceAPI.DirectSound)).FirstOrDefault();
+            _fileSource = new UniversalSourceBlock(await UniversalSourceSettings.CreateAsync(new Uri(edFilename.Text), renderAudio: audioOutputDevice != null));
 
             _videoRenderer = new VideoRendererBlock(_pipeline, VideoView1);
 
             _pipeline.Connect(_fileSource.VideoOutput, _overlayManager.Input);
             _pipeline.Connect(_overlayManager.Output, _videoRenderer.Input);
 
-            var audioOutputs = await AudioRendererBlock.GetDevicesAsync(AudioOutputDeviceAPI.DirectSound);
-            _audioRenderer = new AudioRendererBlock(audioOutputs[0]);
-            _pipeline.Connect(_fileSource.AudioOutput, _audioRenderer.Input);
+            if (audioOutputDevice != null && _fileSource.AudioOutput != null)
+            {
+                _audioRenderer = new AudioRendererBlock(audioOutputDevice);
+                _pipeline.Connect(_fileSource.AudioOutput, _audioRenderer.Input);
+            }
         }
 
         /// <summary>
@@ -1075,7 +1081,7 @@ namespace Overlay_Manager_Demo
             if (optionsWindow.ShowDialog() == true)
             {
                 // Create Decklink video source settings with user-selected parameters
-                var decklinkSettings = new DecklinkVideoSourceSettings(optionsWindow.SelectedDevice.DeviceNumber)
+                var decklinkSettings = new DecklinkVideoSourceSettings(optionsWindow.SelectedDevice)
                 {
                     Mode = optionsWindow.SelectedMode,
                     Connection = optionsWindow.SelectedConnection,
@@ -1411,7 +1417,7 @@ namespace Overlay_Manager_Demo
                     decklinkEffectiveStretchMode = OverlayManagerImageStretchMode.Stretch;
                 }
 
-                var decklinkSettings = new DecklinkVideoSourceSettings(decklinkOptionsWindow.SelectedDevice.DeviceNumber)
+                var decklinkSettings = new DecklinkVideoSourceSettings(decklinkOptionsWindow.SelectedDevice)
                 {
                     Mode = decklinkOptionsWindow.SelectedMode,
                     Connection = decklinkOptionsWindow.SelectedConnection,

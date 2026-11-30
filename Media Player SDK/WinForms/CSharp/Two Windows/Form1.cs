@@ -36,6 +36,7 @@ namespace Two_Windows_Demo
         {
             MediaPlayer1 = new MediaPlayerCore(VideoView1 as IVideoView);
             MediaPlayer1.OnError += MediaPlayer1_OnError;
+            MediaPlayer1.OnStop += MediaPlayer1_OnStop;
             MediaPlayer1.Debug_Dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "VisioForge");
         }
 
@@ -47,6 +48,7 @@ namespace Two_Windows_Demo
             if (MediaPlayer1 != null)
             {
                 MediaPlayer1.OnError -= MediaPlayer1_OnError;
+                MediaPlayer1.OnStop -= MediaPlayer1_OnStop;
 
                 MediaPlayer1.Dispose();
                 MediaPlayer1 = null;
@@ -216,7 +218,7 @@ namespace Two_Windows_Demo
                 MediaPlayer1.Audio_PlayAudio = true;
                 MediaPlayer1.Info_UseLibMediaInfo = true;
                 MediaPlayer1.Audio_OutputDevice = "Default DirectSound Device";
-                MediaPlayer1.Source_Mode = MediaPlayerSourceMode.LAV;
+                MediaPlayer1.Source_Mode = MediaPlayerSourceMode.FFMPEG;
 
                 MediaPlayer1.Video_Renderer_SetAuto();
 
@@ -398,12 +400,27 @@ namespace Two_Windows_Demo
         }
 
         /// <summary>
+        /// Media player 1 on stop.
+        /// </summary>
+        private void MediaPlayer1_OnStop(object sender, StopEventArgs e)
+        {
+            Invoke((Action)(() =>
+            {
+                timer1.Enabled = false;
+                tbTimeline.Value = 0;
+                lbTime.Text = MediaPlayer1.Helpful_SecondsToTimeFormatted(tbTimeline.Value) + "/" + MediaPlayer1.Helpful_SecondsToTimeFormatted(tbTimeline.Maximum);
+            }));
+        }
+
+        /// <summary>
         /// Form 1 form closing.
         /// </summary>
         private async void Form1_FormClosing(object sender, FormClosingEventArgs e)
         {
             try
             {
+                MediaPlayer1.OnStop -= MediaPlayer1_OnStop;
+
                 await StopAsync();
 
                 DestroyEngine();

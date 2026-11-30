@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Windows.Forms;
 
 using VisioForge.Core.Types.X.AudioRenderers;
@@ -58,11 +59,16 @@ namespace ip_camera_capture_mp4
                 {
                     var audioTee = new TeeBlock(2, MediaBlockPadMediaType.Audio);
 
-                    var audioOutputDevice = (await DeviceEnumerator.Shared.AudioOutputsAsync(AudioOutputDeviceAPI.DirectSound))[0];
-                    var audioOutput = new AudioRendererBlock(new AudioRendererSettings(audioOutputDevice));
-
                     _pipeline.Connect(rtspSource, audioTee);
-                    _pipeline.Connect(audioTee, audioOutput);
+
+                    // No audio output device: record the sound without playing it.
+                    var audioOutputDevice = (await DeviceEnumerator.Shared.AudioOutputsAsync(AudioOutputDeviceAPI.DirectSound)).FirstOrDefault();
+                    if (audioOutputDevice != null)
+                    {
+                        var audioOutput = new AudioRendererBlock(new AudioRendererSettings(audioOutputDevice));
+                        _pipeline.Connect(audioTee, audioOutput);
+                    }
+
                     _pipeline.Connect(audioTee, mp4Output);
                 }
 

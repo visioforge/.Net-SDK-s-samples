@@ -164,8 +164,9 @@ namespace RTSP_Capture_Original
                 if (rtspSettings.AudioEnabled && mediaInfo != null && mediaInfo.AudioStreams.Count > 0)
                 {
                     audioCodec = mediaInfo.AudioStreams[0].Codec?.ToUpperInvariant() ?? "";
-                    // Check if audio is NOT already AAC
-                    audioNeedsEncoding = !audioCodec.Contains("AAC") && !audioCodec.Contains("MP4A");
+                    // The RTP name of the codec: MPEG4-GENERIC and MP4A-LATM carry AAC
+                    audioNeedsEncoding = !audioCodec.Contains("AAC") && !audioCodec.Contains("MP4A")
+                        && audioCodec is not ("MPEG4-GENERIC" or "MP4A-LATM");
                     Console.WriteLine($"Detected audio codec: {audioCodec}");
                     if (audioNeedsEncoding)
                     {

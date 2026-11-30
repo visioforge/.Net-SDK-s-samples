@@ -4491,11 +4491,11 @@ namespace Main_Demo
         }
 
         /// <summary>
-        /// Handles the MouseDown event of the llDecoders control to open LAV decoders documentation.
+        /// Handles the MouseDown event of the llDecoders control to open the FFMPEG decoders download link.
         /// </summary>
         private void llDecoders_MouseDown(object sender, MouseButtonEventArgs e)
         {
-            var startInfo = new ProcessStartInfo("explorer.exe", HelpLinks.RedistLAVx64);
+            var startInfo = new ProcessStartInfo("explorer.exe", HelpLinks.RedistFFMPEGx64);
             Process.Start(startInfo);
         }
     }

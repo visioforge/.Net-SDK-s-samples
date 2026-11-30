@@ -192,8 +192,16 @@ namespace Audio_Capture_Demo_X_WPF
             VideoCapture1.Debug_Dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "VisioForge");
 
             // audio output
-            var audioOutputDevice = (await DeviceEnumerator.Shared.AudioOutputsAsync()).Where(device => device.DisplayName == cbAudioOutputDevice.Text).First();
-            VideoCapture1.Audio_OutputDevice = new AudioRendererSettings(audioOutputDevice);
+            var audioOutputDevice = (await DeviceEnumerator.Shared.AudioOutputsAsync()).FirstOrDefault(device => device.DisplayName == cbAudioOutputDevice.Text);
+            if (audioOutputDevice != null)
+            {
+                VideoCapture1.Audio_OutputDevice = new AudioRendererSettings(audioOutputDevice);
+            }
+            else if (cbMode.SelectedIndex == 0)
+            {
+                MessageBox.Show(this, "No audio output device found.");
+                return;
+            }
 
             // audio input
             IVideoCaptureBaseAudioSourceSettings audioSource = null;
@@ -226,12 +234,12 @@ namespace Audio_Capture_Demo_X_WPF
                 audioSource = new LoopbackAudioCaptureDeviceSourceSettings(deviceItem);
 
                 // Loopback played back into the same device (or a default alias of it) is captured again: an echo.
-                echo = deviceItem.Name == audioOutputDevice.Name || deviceItem.IsDefault || audioOutputDevice.IsDefault;
+                echo = audioOutputDevice != null && (deviceItem.Name == audioOutputDevice.Name || deviceItem.IsDefault || audioOutputDevice.IsDefault);
             }
 
             VideoCapture1.Audio_Source = audioSource;
 
-            VideoCapture1.Audio_Play = cbPlayAudio.IsChecked == true && !echo;
+            VideoCapture1.Audio_Play = cbPlayAudio.IsChecked == true && !echo && audioOutputDevice != null;
             VideoCapture1.Audio_Record = false;
 
             VideoCapture1.Outputs_Clear();

@@ -289,16 +289,25 @@ namespace SyncPlayback
 
                 // Configure player 1
                 var audioOutputDevice = audioOutputs.FirstOrDefault(x => x.DisplayName == cbAudioOutput.Text);
-                if (audioOutputDevice == null)
+                if (audioOutputDevice != null)
                 {
-                    edLog.Text = "Selected audio output device not found" + Environment.NewLine;
-                    return;
+                    _player1.Audio_OutputDevice = new AudioRendererSettings(audioOutputDevice);
                 }
-                _player1.Audio_OutputDevice = new AudioRendererSettings(audioOutputDevice);
+                else
+                {
+                    // No audio output device: play the video only.
+                    _player1.Audio_Play = false;
+                    _player2.Audio_Play = false;
+                }
+
                 await _player1.OpenAsync(edFilename1.Text);
 
                 // Configure player 2
-                _player2.Audio_OutputDevice = new AudioRendererSettings(audioOutputDevice);
+                if (audioOutputDevice != null)
+                {
+                    _player2.Audio_OutputDevice = new AudioRendererSettings(audioOutputDevice);
+                }
+
                 await _player2.OpenAsync(edFilename2.Text);
 
                 // Preload players

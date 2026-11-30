@@ -832,7 +832,7 @@ namespace Media_Player_Demo
             rbGPUNVidia.Name = "rbGPUNVidia";
             rbGPUNVidia.Size = new System.Drawing.Size(143, 29);
             rbGPUNVidia.TabIndex = 0;
-            rbGPUNVidia.Text = "nVidia CUVID";
+            rbGPUNVidia.Text = "NVIDIA CUDA";
             rbGPUNVidia.UseVisualStyleBackColor = true;
             // 
             // tabPage1
@@ -6944,7 +6944,7 @@ namespace Media_Player_Demo
             cbSourceMode.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right;
             cbSourceMode.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             cbSourceMode.FormattingEnabled = true;
-            cbSourceMode.Items.AddRange(new object[] { "File / Network stream (decode using LAV) ", "File / Network stream (decode using GPU) ", "File / Network stream (decode using FFMPEG)", "File (decode using DirectShow)", "File (decode using VLC)", "Blu-Ray", "File from memory (decode using DirectShow)", "MMS / WMV (network stream)", "HTTP / RTSP / RTMP (decoding using VLC)", "Encrypted file (decode using DirectShow)", "MIDI / KAR" });
+            cbSourceMode.Items.AddRange(new object[] { "File / Network stream (decode using FFMPEG)", "File / Network stream (decode using FFMPEG, GPU)", "File (decode using DirectShow)", "File (decode using VLC)", "Blu-Ray", "File from memory (decode using DirectShow)", "MMS / WMV (network stream)", "HTTP / RTSP / RTMP (decoding using VLC)", "Encrypted file (decode using DirectShow)", "MIDI / KAR" });
             cbSourceMode.Location = new System.Drawing.Point(720, 214);
             cbSourceMode.Margin = new System.Windows.Forms.Padding(2, 5, 2, 5);
             cbSourceMode.Name = "cbSourceMode";

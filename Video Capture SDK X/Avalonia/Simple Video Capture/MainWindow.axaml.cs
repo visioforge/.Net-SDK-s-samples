@@ -527,8 +527,16 @@ namespace SimpleVideoCaptureA
                 VideoCapture1.Audio_Play = false;
             }
 
-            var audioOutputDevice = (await DeviceEnumerator.Shared.AudioOutputsAsync()).Where(device => device.DisplayName == cbAudioOutputDevice.SelectedItem.ToString()).First();
-            VideoCapture1.Audio_OutputDevice = new AudioRendererSettings(audioOutputDevice);
+            var audioOutputDevice = (await DeviceEnumerator.Shared.AudioOutputsAsync()).FirstOrDefault(device => device.DisplayName == cbAudioOutputDevice.SelectedItem?.ToString());
+            if (audioOutputDevice != null)
+            {
+                VideoCapture1.Audio_OutputDevice = new AudioRendererSettings(audioOutputDevice);
+            }
+            else
+            {
+                // No audio output device: record the sound without playing it.
+                VideoCapture1.Audio_Play = false;
+            }
 
             // video source
             VideoCaptureDeviceSourceSettings videoSourceSettings = null;

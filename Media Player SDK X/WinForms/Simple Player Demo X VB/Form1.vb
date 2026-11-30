@@ -152,8 +152,13 @@ Public Class Form1
 
         CreateEngine()
 
-        Dim audioOutputDevice = (Await _player.Audio_OutputDevicesAsync(AudioOutputDeviceAPI.DirectSound)).First(Function(x) x.Name = cbAudioOutput.Text)
-        _player.Audio_OutputDevice = New AudioRendererSettings(audioOutputDevice)
+        Dim audioOutputDevice = (Await _player.Audio_OutputDevicesAsync(AudioOutputDeviceAPI.DirectSound)).FirstOrDefault(Function(x) x.Name = cbAudioOutput.Text)
+        If audioOutputDevice IsNot Nothing Then
+            _player.Audio_OutputDevice = New AudioRendererSettings(audioOutputDevice)
+        Else
+            ' No audio output device: play the video only.
+            _player.Audio_Play = False
+        End If
 
         Dim source = Await UniversalSourceSettings.CreateAsync(New Uri(edFilename.Text))
         Await _player.OpenAsync(source)

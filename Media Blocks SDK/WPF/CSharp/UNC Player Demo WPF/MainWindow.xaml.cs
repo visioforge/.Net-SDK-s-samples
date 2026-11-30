@@ -122,15 +122,6 @@ namespace MediaBlocks_UNC_Player_Demo_WPF
 
             var audioDevices = await DeviceEnumerator.Shared.AudioOutputsAsync(AudioOutputDeviceAPI.DirectSound);
             var selectedAudioDevice = audioDevices.FirstOrDefault(device => device.DisplayName == cbAudioOutput.Text);
-            if (selectedAudioDevice == null)
-            {
-                MessageBox.Show(
-                    "The selected audio output device is not available. Please choose a different device.",
-                    "Audio Device Error",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Error);
-                return;
-            }
 
             _pipeline = new MediaBlocksPipeline();
             _pipeline.OnError += Pipeline_OnError;
@@ -147,8 +138,12 @@ namespace MediaBlocks_UNC_Player_Demo_WPF
             _videoRenderer = new VideoRendererBlock(_pipeline, VideoView1);
             _pipeline.Connect(_fileSource.VideoOutput, _videoRenderer.Input);
 
-            _audioRenderer = new AudioRendererBlock(selectedAudioDevice);
-            _pipeline.Connect(_fileSource.AudioOutput, _audioRenderer.Input);
+            // No audio output device: play the video only; the V2 source parks the unconnected audio pad.
+            _audioRenderer = selectedAudioDevice != null ? new AudioRendererBlock(selectedAudioDevice) : null;
+            if (_audioRenderer != null)
+            {
+                _pipeline.Connect(_fileSource.AudioOutput, _audioRenderer.Input);
+            }
         }
 
         private async void _timer_Elapsed(object sender, System.Timers.ElapsedEventArgs e)

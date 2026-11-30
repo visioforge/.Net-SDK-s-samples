@@ -43,11 +43,11 @@ namespace ip_camera_preview
         /// </summary>
         private async void btStart_Click(object sender, EventArgs e)
         {
-            // Several engines are available. We'll use LAV as the most compatible. For low latency RTSP playback, use the RTSP Low Latency engine.
+            // Several engines are available. We'll use FFMPEG as the most compatible. For low latency RTSP playback, use the RTSP Low Latency engine.
             videoCapture1.IP_Camera_Source = new IPCameraSourceSettings()
             {
                 URL = new Uri("http://192.0.2.1:8000/camera/mjpeg"),
-                Type = IPSourceEngine.Auto_LAV
+                Type = IPSourceEngine.Auto_FFMPEG
             };
 
             videoCapture1.Audio_PlayAudio = videoCapture1.Audio_RecordAudio = false;

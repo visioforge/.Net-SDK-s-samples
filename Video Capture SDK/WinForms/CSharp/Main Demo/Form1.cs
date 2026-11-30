@@ -322,7 +322,7 @@ namespace VideoCapture_CSharp_Demo
 
             cbResizeMode.SelectedIndex = 0;
             cbMotDetHLColor.SelectedIndex = 1;
-            cbIPCameraType.SelectedIndex = 2;
+            cbIPCameraType.SelectedIndex = 1;
             cbRotate.SelectedIndex = 0;
             cbBarcodeType.SelectedIndex = 0;
 
@@ -2512,7 +2512,6 @@ namespace VideoCapture_CSharp_Demo
                 URL = new Uri(cbIPURL.Text)
             };
 
-            bool lavGPU = false;
             switch (cbIPCameraType.SelectedIndex)
             {
                 case 0:
@@ -2522,33 +2521,26 @@ namespace VideoCapture_CSharp_Demo
                     settings.Type = IPSourceEngine.Auto_FFMPEG;
                     break;
                 case 2:
-                    settings.Type = IPSourceEngine.Auto_LAV;
-                    break;
-                case 3:
-                    settings.Type = IPSourceEngine.Auto_LAV;
-                    lavGPU = true;
-                    break;
-                case 4:
                     settings.Type = IPSourceEngine.MMS_WMV;
                     break;
-                case 5:
+                case 3:
                     {
                         settings.Type = IPSourceEngine.HTTP_MJPEG_LowLatency;
                         cbIPAudioCapture.Checked = false;
                     }
                     break;
-                case 6:
+                case 4:
                     settings.Type = IPSourceEngine.RTSP_LowLatency;
                     settings.RTSP_LowLatency_UseUDP = false;
                     break;
-                case 7:
+                case 5:
                     settings.Type = IPSourceEngine.RTSP_LowLatency;
                     settings.RTSP_LowLatency_UseUDP = true;
                     break;
-                case 8:
+                case 6:
                     settings.Type = IPSourceEngine.NDI;
                     break;
-                case 9:
+                case 7:
                     settings.Type = IPSourceEngine.NDI_Legacy;
                     break;
             }
@@ -2562,12 +2554,6 @@ namespace VideoCapture_CSharp_Demo
             settings.Debug_Filename = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyVideos), "ip_cam_log.txt");
             settings.VLC_ZeroClockJitterEnabled = cbVLCZeroClockJitter.Checked;
             settings.VLC_CustomLatency = Convert.ToInt32(edVLCCacheSize.Text);
-
-            if (settings.Type == IPSourceEngine.Auto_LAV)
-            {
-                settings.LAV_GPU_Use = lavGPU;
-                settings.LAV_GPU_Mode = LAVGPUDecoder.DXVA2CopyBack;
-            }
 
             if (lbVLCParameters.Items.Count > 0)
             {

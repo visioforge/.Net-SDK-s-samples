@@ -230,8 +230,16 @@ namespace IP_Capture
                 VideoCapture1.Audio_Record = audioEnabled;
                 VideoCapture1.Audio_Play = audioEnabled;
 
-                var audioOutputDevice = (await DeviceEnumerator.Shared.AudioOutputsAsync(AudioOutputDeviceAPI.DirectSound)).First(device => device.DisplayName == cbAudioOutputDevice.Text);
-                VideoCapture1.Audio_OutputDevice = new AudioRendererSettings(audioOutputDevice);
+                var audioOutputDevice = (await DeviceEnumerator.Shared.AudioOutputsAsync(AudioOutputDeviceAPI.DirectSound)).FirstOrDefault(device => device.DisplayName == cbAudioOutputDevice.Text);
+                if (audioOutputDevice != null)
+                {
+                    VideoCapture1.Audio_OutputDevice = new AudioRendererSettings(audioOutputDevice);
+                }
+                else
+                {
+                    // No audio output device: nothing to play the sound on.
+                    VideoCapture1.Audio_Play = false;
+                }
 
                 var login = edIPLogin.Text;
                 var password = edIPPassword.Password;

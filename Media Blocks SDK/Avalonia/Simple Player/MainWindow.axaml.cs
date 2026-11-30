@@ -9,6 +9,7 @@ using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.Globalization;
 using System.IO;
+using System.Linq;
 using System.Threading.Tasks;
 using VisioForge.Core;
 using VisioForge.Core.MediaBlocks;
@@ -318,6 +319,21 @@ namespace SimplePlayerAMB
                     }
                 }
 
+                // No audio output device: play the video only.
+                _audioRenderer = null;
+                var audioOutputDevice = (await AudioRendererBlock.GetDevicesAsync(_audioOutputDeviceAPI)).ElementAtOrDefault(cbAudioOutput.SelectedIndex);
+                if (audioOutputDevice == null)
+                {
+                    if (!videoStream)
+                    {
+                        Log.Add("No audio output device found.");
+                        await DestroyEngineAsync();
+                        return;
+                    }
+
+                    audioStream = false;
+                }
+
                 _fileSource = new UniversalSourceBlock(await UniversalSourceSettings.CreateAsync(edFilenameOrURL.Text, renderVideo: videoStream, renderAudio: audioStream));
 
                 if (videoStream)
@@ -328,7 +344,6 @@ namespace SimplePlayerAMB
 
                 if (audioStream)
                 {
-                    var audioOutputDevice = (await AudioRendererBlock.GetDevicesAsync(_audioOutputDeviceAPI))[cbAudioOutput.SelectedIndex];
                     _audioRenderer = new AudioRendererBlock(audioOutputDevice);
                     _pipeline.Connect(_fileSource.AudioOutput, _audioRenderer.Input);
                 }

@@ -147,7 +147,7 @@ namespace VisioForge_SDK_4_IP_Camera_CSharp_Demo
                 UpdateRecordingTime();
             };
 
-            cbIPCameraType.SelectedIndex = 2;
+            cbIPCameraType.SelectedIndex = 1;
             cbOutputFormat.SelectedIndex = 2;
 
             edOutput.Text = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyVideos), "output.mp4");
@@ -205,7 +205,6 @@ namespace VisioForge_SDK_4_IP_Camera_CSharp_Demo
                 URL = uri
             };
 
-            bool lavGPU = false;
             switch (cbIPCameraType.SelectedIndex)
             {
                 case 0:
@@ -215,16 +214,9 @@ namespace VisioForge_SDK_4_IP_Camera_CSharp_Demo
                     VideoCapture1.IP_Camera_Source.Type = IPSourceEngine.Auto_FFMPEG;
                     break;
                 case 2:
-                    VideoCapture1.IP_Camera_Source.Type = IPSourceEngine.Auto_LAV;
-                    break;
-                case 3:
-                    VideoCapture1.IP_Camera_Source.Type = IPSourceEngine.Auto_LAV;
-                    lavGPU = true;
-                    break;
-                case 4:
                     VideoCapture1.IP_Camera_Source.Type = IPSourceEngine.MMS_WMV;
                     break;
-                case 5:
+                case 3:
                     {
                         // audio not supported
                         VideoCapture1.IP_Camera_Source.Type = IPSourceEngine.HTTP_MJPEG_LowLatency;
@@ -233,18 +225,18 @@ namespace VisioForge_SDK_4_IP_Camera_CSharp_Demo
                         cbIPAudioCapture.Checked = false;
                     }
                     break;
-                case 6:
+                case 4:
                     VideoCapture1.IP_Camera_Source.Type = IPSourceEngine.RTSP_LowLatency;
                     VideoCapture1.IP_Camera_Source.RTSP_LowLatency_UseUDP = false;
                     break;
-                case 7:
+                case 5:
                     VideoCapture1.IP_Camera_Source.Type = IPSourceEngine.RTSP_LowLatency;
                     VideoCapture1.IP_Camera_Source.RTSP_LowLatency_UseUDP = true;
                     break;
-                case 8:
+                case 6:
                     VideoCapture1.IP_Camera_Source.Type = IPSourceEngine.NDI;
                     break;
-                case 9:
+                case 7:
                     VideoCapture1.IP_Camera_Source.Type = IPSourceEngine.NDI_Legacy;
                     break;
             }
@@ -256,12 +248,6 @@ namespace VisioForge_SDK_4_IP_Camera_CSharp_Demo
             VideoCapture1.IP_Camera_Source.VLC_CustomLatency = Convert.ToInt32(edVLCCacheSize.Text);
             VideoCapture1.IP_Camera_Source.ForcedFramerate = new VideoFrameRate(Convert.ToInt32(edIPForcedFramerate.Text));
             VideoCapture1.IP_Camera_Source.ForcedFramerate_InstanceID = edIPForcedFramerateID.Text[0];
-
-            if (VideoCapture1.IP_Camera_Source.Type == IPSourceEngine.Auto_LAV)
-            {
-                VideoCapture1.IP_Camera_Source.LAV_GPU_Use = lavGPU;
-                VideoCapture1.IP_Camera_Source.LAV_GPU_Mode = LAVGPUDecoder.DXVA2CopyBack;
-            }
 
             if (cbIPCameraONVIF.Checked)
             {

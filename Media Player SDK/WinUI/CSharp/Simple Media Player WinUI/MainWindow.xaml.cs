@@ -57,7 +57,7 @@ namespace Simple_Media_Player_WinUI
 
             MediaPlayer1 = new MediaPlayerCore(_videoView);
             MediaPlayer1.Audio_PlayAudio = true;
-            MediaPlayer1.Source_Mode = MediaPlayerSourceMode.LAV;
+            MediaPlayer1.Source_Mode = MediaPlayerSourceMode.FFMPEG;
             MediaPlayer1.OnError += MediaPlayer1_OnError;
 
             Title = $"Media Player SDK .Net - Simple Media Player for WinUI 3 Desktop (SDK v{MediaPlayer1.SDK_Version()})";

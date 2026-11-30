@@ -349,7 +349,6 @@ namespace VC_Timeshift_Demo
             this.cbIPCameraType.Items.AddRange(new object[] {
             "Auto (VLC engine)",
             "Auto (FFMPEG engine)",
-            "Auto (LAV engine)",
             "MMS - WMV",
             "HTTP MJPEG Low Latency",
             "RTSP Low Latency TCP",

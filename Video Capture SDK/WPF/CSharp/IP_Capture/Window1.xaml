@@ -21,8 +21,6 @@
                                 <ComboBox Height="23" HorizontalAlignment="Left" Margin="71,70,0,0" Name="cbIPCameraType" VerticalAlignment="Top" Width="264">
                                     <ComboBoxItem Content="Auto (VLC engine)" />
                                     <ComboBoxItem Content="Auto (FFMPEG engine)" />
-                                    <ComboBoxItem Content="Auto (LAV engine)" />
-                                    <ComboBoxItem Content="Auto (GPU decoding, LAV)" />
                                     <ComboBoxItem Content="MMS - WMV" />
                                     <ComboBoxItem Content="HTTP MJPEG Low Latency"/>
                                     <ComboBoxItem Content="RTSP Low Latency TCP"/>

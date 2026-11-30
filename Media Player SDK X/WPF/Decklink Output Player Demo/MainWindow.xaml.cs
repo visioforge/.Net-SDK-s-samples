@@ -278,8 +278,12 @@ namespace Decklink_Player_Demo_X
 
                 CreateEngine();
 
-                var audioOutputDevice = (await _player.Audio_OutputDevicesAsync(AudioOutputDeviceAPI.DirectSound)).First(x => x.Name == cbAudioOutput.Text);
-                _player.Audio_OutputDevice = new AudioRendererSettings(audioOutputDevice);
+                var audioOutputDevice = (await _player.Audio_OutputDevicesAsync(AudioOutputDeviceAPI.DirectSound)).FirstOrDefault(x => x.Name == cbAudioOutput.Text);
+                // No audio output device: Audio_Play stays on so the DeckLink output still gets the sound.
+                if (audioOutputDevice != null)
+                {
+                    _player.Audio_OutputDevice = new AudioRendererSettings(audioOutputDevice);
+                }
 
                 _player.Custom_Video_Outputs.Clear();
                 _player.Custom_Audio_Outputs.Clear();

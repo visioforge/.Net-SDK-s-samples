@@ -249,6 +249,13 @@ namespace youtube_player
                     }
                 }
 
+                // No audio output device: the video plays without sound.
+                var audioOutputDevice = (await AudioRendererBlock.GetDevicesAsync(VisioForge.Core.Types.X.Output.AudioOutputDeviceAPI.DirectSound)).ElementAtOrDefault(cbAudioOutput.SelectedIndex);
+                if (audioOutputDevice == null)
+                {
+                    sourceRendersAudio = false;
+                }
+
                 var videoSourceSettings = await UniversalSourceSettings.CreateAsync(
                     sourceUri,
                     renderVideo: true,
@@ -262,16 +269,15 @@ namespace youtube_player
                 _pipeline.Connect(_videoSource, _videoRenderer);
 
                 // audio stream
-                var audioOutputs = await AudioRendererBlock.GetDevicesAsync(VisioForge.Core.Types.X.Output.AudioOutputDeviceAPI.DirectSound);
-                _audioRenderer = new AudioRendererBlock(audioOutputs[cbAudioOutput.SelectedIndex]);
+                _audioRenderer = audioOutputDevice != null ? new AudioRendererBlock(audioOutputDevice) : null;
 
-                if (audioMuxed || mpdCombinesAudio)
+                if (_audioRenderer != null && (audioMuxed || mpdCombinesAudio))
                 {
                     // Single source carries both tracks — either a muxed YouTube itag
                     // (18/22) or our synthetic MPD bundling video + audio AdaptationSets.
                     _pipeline.Connect(_videoSource, _audioRenderer);
                 }
-                else if (extraAudio != null)
+                else if (_audioRenderer != null && extraAudio != null)
                 {
                     // Separate audio URL (fallback path when MPD probe failed on a DASH
                     // video stream or the video is progressive but user picked extra audio).

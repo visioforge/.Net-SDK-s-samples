@@ -171,7 +171,7 @@ Public Class Form1
 
         cbResizeMode.SelectedIndex = 0
         cbMotDetHLColor.SelectedIndex = 1
-        cbIPCameraType.SelectedIndex = 2
+        cbIPCameraType.SelectedIndex = 1
         cbRotate.SelectedIndex = 0
         cbBarcodeType.SelectedIndex = 0
         cbNetworkStreamingMode.SelectedIndex = 0
@@ -1904,30 +1904,25 @@ Public Class Form1
         Dim settings As IPCameraSourceSettings = New IPCameraSourceSettings()
         settings.URL = New Uri(cbIPURL.Text)
 
-        Dim lavGPU As Boolean = False
         Select Case (cbIPCameraType.SelectedIndex)
             Case 0
                 settings.Type = IPSourceEngine.Auto_VLC
             Case 1
                 settings.Type = IPSourceEngine.Auto_FFMPEG
             Case 2
-                settings.Type = IPSourceEngine.Auto_LAV
-            Case 3
-                settings.Type = IPSourceEngine.Auto_LAV
-            Case 4
                 settings.Type = IPSourceEngine.MMS_WMV
-            Case 5
+            Case 3
                 settings.Type = IPSourceEngine.HTTP_MJPEG_LowLatency
                 cbIPAudioCapture.Checked = False
-            Case 6
+            Case 4
                 settings.Type = IPSourceEngine.RTSP_LowLatency
                 settings.RTSP_LowLatency_UseUDP = False
-            Case 7
+            Case 5
                 settings.Type = IPSourceEngine.RTSP_LowLatency
                 settings.RTSP_LowLatency_UseUDP = True
-            Case 8
+            Case 6
                 settings.Type = IPSourceEngine.NDI
-            Case 9
+            Case 7
                 settings.Type = IPSourceEngine.NDI_Legacy
         End Select
 
@@ -1940,11 +1935,6 @@ Public Class Form1
         settings.Debug_Filename = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "VisioForge", "ip_cam_log.txt")
         settings.VLC_ZeroClockJitterEnabled = cbVLCZeroClockJitter.Checked
         settings.VLC_CustomLatency = Convert.ToInt32(edVLCCacheSize.Text)
-
-        If (settings.Type = IPSourceEngine.Auto_LAV) Then
-            settings.LAV_GPU_Use = lavGPU
-            settings.LAV_GPU_Mode = LAVGPUDecoder.DXVA2CopyBack
-        End If
 
         If (cbIPCameraONVIF.Checked) Then
             settings.ONVIF_Source = True

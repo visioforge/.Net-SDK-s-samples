@@ -68,15 +68,17 @@ namespace video_preview_webcam_frame_capture
                 var videoSources = (await DeviceEnumerator.Shared.VideoSourcesAsync()).ToList();
                 var videoSource = new SystemVideoSourceBlock(new VideoCaptureDeviceSourceSettings(videoSources.Find(x => x.Name.Contains("920"))));
 
-                var audioSources = (await DeviceEnumerator.Shared.AudioSourcesAsync()).ToList();
-                var audioSource = new SystemAudioSourceBlock(audioSources[0].CreateSourceSettings());
-
                 // Add video renderer
                 var videoRenderer = new VideoRendererBlock(_pipeline, videoView: VideoView1);
 
-                // Add audio renderer
-                var audioRenderers = (await DeviceEnumerator.Shared.AudioOutputsAsync()).ToList();
-                var audioRenderer = new AudioRendererBlock(new AudioRendererSettings(audioRenderers[0]));
+                // Add audio source and renderer; no audio output device: preview the video only
+                var audioOutputDevice = (await DeviceEnumerator.Shared.AudioOutputsAsync()).FirstOrDefault();
+                if (audioOutputDevice != null)
+                {
+                    var audioSources = (await DeviceEnumerator.Shared.AudioSourcesAsync()).ToList();
+                    var audioSource = new SystemAudioSourceBlock(audioSources[0].CreateSourceSettings());
+                    _pipeline.Connect(audioSource, new AudioRendererBlock(new AudioRendererSettings(audioOutputDevice)));
+                }
 
                 // add sample grabber
                 _videoSampleGrabber = new VideoSampleGrabberBlock(VisioForge.Core.Types.X.VideoFormatX.RGB);
@@ -85,8 +87,6 @@ namespace video_preview_webcam_frame_capture
                 // Connect everything
                 _pipeline.Connect(videoSource, _videoSampleGrabber);
                 _pipeline.Connect(_videoSampleGrabber, videoRenderer);
-
-                _pipeline.Connect(audioSource, audioRenderer);            
 
                 // Start preview
                 await _pipeline.StartAsync();

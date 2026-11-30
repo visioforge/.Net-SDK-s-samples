@@ -194,8 +194,12 @@ namespace MediaBlocks_SMPTE_Effects_Demo_WPF
             _pipeline.Debug_Mode = cbDebugMode.IsChecked == true;
             _pipeline.Debug_Dir = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "VisioForge");
 
+            // No audio output device: play the video only.
+            _audioRenderer = null;
+            var audioOutputDevice = (await DeviceEnumerator.Shared.AudioOutputsAsync(AudioOutputDeviceAPI.DirectSound)).FirstOrDefault();
+
             // The media info reader leaves out the output pads of streams the file does not have.
-            _fileSource = new UniversalSourceBlock(await UniversalSourceSettings.CreateAsync(new Uri(edFilename.Text)));
+            _fileSource = new UniversalSourceBlock(await UniversalSourceSettings.CreateAsync(new Uri(edFilename.Text), renderAudio: audioOutputDevice != null));
             if (_fileSource.VideoOutput == null)
             {
                 AddToLog("The file has no video stream.");
@@ -249,8 +253,7 @@ namespace MediaBlocks_SMPTE_Effects_Demo_WPF
 
             if (_fileSource.AudioOutput != null)
             {
-                var audioDevices = await DeviceEnumerator.Shared.AudioOutputsAsync(AudioOutputDeviceAPI.DirectSound);
-                _audioRenderer = new AudioRendererBlock(audioDevices.First());
+                _audioRenderer = new AudioRendererBlock(audioOutputDevice);
                 _audioRenderer.Volume = tbVolume.Value / 100.0;
                 _pipeline.Connect(_fileSource.AudioOutput, _audioRenderer.Input);
             }

@@ -215,15 +215,12 @@ namespace Video_Player_Demo
                 switch (cbSourceMode.SelectedIndex)
                 {
                     case 0:
-                        MediaPlayer1.Source_Mode = MediaPlayerSourceMode.LAV;
+                        MediaPlayer1.Source_Mode = MediaPlayerSourceMode.FFMPEG;
                         break;
                     case 1:
                         MediaPlayer1.Source_Mode = MediaPlayerSourceMode.File_DS;
                         break;
                     case 2:
-                        MediaPlayer1.Source_Mode = MediaPlayerSourceMode.FFMPEG;
-                        break;
-                    case 3:
                         MediaPlayer1.Source_Mode = MediaPlayerSourceMode.File_VLC;
                         break;
                 }

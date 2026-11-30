@@ -9849,7 +9849,7 @@ namespace VideoCapture_CSharp_Demo
             // 
             cbIPCameraType.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             cbIPCameraType.FormattingEnabled = true;
-            cbIPCameraType.Items.AddRange(new object[] { "Auto (VLC engine)", "Auto (FFMPEG engine)", "Auto (LAV engine)", "Auto (GPU decoding, LAV)", "MMS - WMV", "HTTP MJPEG Low Latency", "RTSP Low Latency TCP", "RTSP Low Latency UDP", "NDI", "NDI (Legacy)" });
+            cbIPCameraType.Items.AddRange(new object[] { "Auto (VLC engine)", "Auto (FFMPEG engine)", "MMS - WMV", "HTTP MJPEG Low Latency", "RTSP Low Latency TCP", "RTSP Low Latency UDP", "NDI", "NDI (Legacy)" });
             cbIPCameraType.Location = new System.Drawing.Point(91, 97);
             cbIPCameraType.Margin = new System.Windows.Forms.Padding(4, 7, 4, 7);
             cbIPCameraType.Name = "cbIPCameraType";

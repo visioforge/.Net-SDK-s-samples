@@ -155,12 +155,10 @@ Public Class Form1
 
         Select Case (cbSourceMode.SelectedIndex)
             Case 0
-                MediaPlayer1.Source_Mode = MediaPlayerSourceMode.LAV
+                MediaPlayer1.Source_Mode = MediaPlayerSourceMode.FFMPEG
             Case 1
                 MediaPlayer1.Source_Mode = MediaPlayerSourceMode.File_DS
             Case 2
-                MediaPlayer1.Source_Mode = MediaPlayerSourceMode.FFMPEG
-            Case 3
                 MediaPlayer1.Source_Mode = MediaPlayerSourceMode.File_VLC
         End Select
 

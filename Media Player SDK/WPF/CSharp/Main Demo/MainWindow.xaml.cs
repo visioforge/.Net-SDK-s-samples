@@ -640,7 +640,6 @@ namespace Main_Demo
 
             if ((MediaPlayer1.Source_Mode == MediaPlayerSourceMode.File_DS) ||
                 (MediaPlayer1.Source_Mode == MediaPlayerSourceMode.FFMPEG) ||
-                (MediaPlayer1.Source_Mode == MediaPlayerSourceMode.LAV) ||
                 (MediaPlayer1.Source_Mode == MediaPlayerSourceMode.Encrypted_File_DS))
             {
                 // "Read info" button
@@ -853,59 +852,58 @@ namespace Main_Demo
             switch (cbSourceMode.SelectedIndex)
             {
                 case 0:
-                    MediaPlayer1.Source_Mode = MediaPlayerSourceMode.LAV;
+                    MediaPlayer1.Source_Mode = MediaPlayerSourceMode.FFMPEG;
+                    MediaPlayer1.Source_FFMPEG_HWDecoder = FFMPEGHWDecoder.Auto;
                     break;
                 case 1:
-                    MediaPlayer1.Source_Mode = MediaPlayerSourceMode.GPU;
+                    // FFMPEG source with the hardware decoder picked below the list.
+                    MediaPlayer1.Source_Mode = MediaPlayerSourceMode.FFMPEG;
 
                     if (rbGPUIntel.IsChecked == true)
                     {
-                        MediaPlayer1.Source_GPU_Mode = LAVGPUDecoder.IntelQuickSync;
+                        MediaPlayer1.Source_FFMPEG_HWDecoder = FFMPEGHWDecoder.IntelQuickSync;
                     }
                     else if (rbGPUNVidia.IsChecked == true)
                     {
-                        MediaPlayer1.Source_GPU_Mode = LAVGPUDecoder.NvidiaCUVID;
+                        MediaPlayer1.Source_FFMPEG_HWDecoder = FFMPEGHWDecoder.NvidiaCUDA;
                     }
                     else if (rbGPUDXVANative.IsChecked == true)
                     {
-                        MediaPlayer1.Source_GPU_Mode = LAVGPUDecoder.DXVA2Native;
+                        MediaPlayer1.Source_FFMPEG_HWDecoder = FFMPEGHWDecoder.DXVA2Native;
                     }
                     else if (rbGPUDXVACopyBack.IsChecked == true)
                     {
-                        MediaPlayer1.Source_GPU_Mode = LAVGPUDecoder.DXVA2CopyBack;
+                        MediaPlayer1.Source_FFMPEG_HWDecoder = FFMPEGHWDecoder.DXVA2CopyBack;
                     }
                     else if (rbGPUDirect3D.IsChecked == true)
                     {
-                        MediaPlayer1.Source_GPU_Mode = LAVGPUDecoder.Direct3D11;
+                        MediaPlayer1.Source_FFMPEG_HWDecoder = FFMPEGHWDecoder.Direct3D11;
                     }
 
                     break;
                 case 2:
-                    MediaPlayer1.Source_Mode = MediaPlayerSourceMode.FFMPEG;
-                    break;
-                case 3:
                     MediaPlayer1.Source_Mode = MediaPlayerSourceMode.File_DS;
                     break;
-                case 4:
+                case 3:
                     MediaPlayer1.Source_Mode = MediaPlayerSourceMode.File_VLC;
                     break;
-                case 5:
+                case 4:
                     MediaPlayer1.Source_Mode = MediaPlayerSourceMode.BluRay;
                     break;
-                case 6:
+                case 5:
                     MediaPlayer1.Source_Mode = MediaPlayerSourceMode.Memory_DS;
                     LoadToMemory();
                     break;
-                case 7:
+                case 6:
                     MediaPlayer1.Source_Mode = MediaPlayerSourceMode.MMS_WMV_DS;
                     break;
-                case 8:
+                case 7:
                     MediaPlayer1.Source_Mode = MediaPlayerSourceMode.HTTP_RTSP_VLC;
                     break;
-                case 9:
+                case 8:
                     MediaPlayer1.Source_Mode = MediaPlayerSourceMode.Encrypted_File_DS;
                     break;
-                case 10:
+                case 9:
                     MediaPlayer1.Source_Mode = MediaPlayerSourceMode.MIDI;
                     break;
             }

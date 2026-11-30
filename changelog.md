@@ -26,6 +26,49 @@ primary_api_classes:
 
 Changes and updates for all .NET SDKs.
 
+## 2026.11.30
+
+* [Core] Added: the camera capture project templates (WPF, Windows Forms, Avalonia, .NET MAUI) now record the camera to MP4 with a **Record MP4** button.
+* [Core] Fixed: on macOS and Mac Catalyst, building an app with the VisioForge macOS packages could fail with "sh: fork: Resource temporarily unavailable" on a machine or CI runner with a low per-user process limit.
+* [Core] Fixed: `VisioForge.DotNet.Core.UI.Uno` failed to compile with CS1705 (WinRT.Runtime 2.3.1.0) in an app that pins the .NET 10 Windows SDK projection.
+* [Demos] Changed: the Windows SDK installer installs the demo projects as folders in `Documents\VisioForge\.Net SDKs\Demos` instead of a `Demos.zip`.
+* [Demos] New: VST3 Audio Effects Demo (Media Blocks SDK, WPF) - a microphone or a file through up to four VST® 3 plug-ins, to the speakers and optionally to MP3; and the `vst3-short-console` sample, which records a microphone through the free RNNoise VST® 3 plug-in. VST is a registered trademark of Steinberg Media Technologies GmbH.
+* [Media Blocks SDK .NET] Added: `HTTPSourceBlockWithDecoder` - an HTTP/HTTPS source with decoded video, audio and subtitle outputs, configured through `HTTPSourceSettings` (Windows, macOS, Linux).
+* [Media Blocks SDK .NET] Added: `SimplePlayerCoreX.Loop` and the `OnLoop` event replay the media from the start; `SimplePlayerCoreX` now raises `OnStop` when a file plays to its end.
+* [Media Blocks SDK .NET] Added: the NVENC H.264, HEVC and AV1 encoders can be pinned to one NVIDIA GPU with `NVENCBaseEncoderSettings.AdapterLuid` (Windows) or `CudaDeviceId` (Windows, Linux).
+* [Media Blocks SDK .NET] Added: `VST3AudioBlock`, `CsoundAudioEffect` and `CsoundFilterBlock` work in native Windows ARM64 apps. Csound now runs on Csound 7 everywhere: an app that sets `OPCODE6DIR64` must set `OPCODE7DIR64` instead.
+* [Media Blocks SDK .NET] Fixed: `StreamSourceBlock`, `StreamSourceBlockWithDecoder` and `UniversalSourceBlock` crashed or lost audio on ADTS AAC, MP3, FLAC and AMR streams, played some FLV files without sound, and showed only the last moment of an MPEG-TS played from a `Stream`; these now play and seek with audio.
+* [Media Blocks SDK .NET] Fixed: `RTSPSourceBlock` and `RTSPRAWSourceBlock` never started or recorded no video on cameras with a silent or missing audio track, two audio tracks or an SDP the quick check refused, and `RTSPRAWSourceBlock` over UDP wrote uneven frame timing; the new `RTSPRAWSourceSettings.BufferMode` (default `Synced`) keeps the camera's timestamps.
+* [Media Blocks SDK .NET] Fixed: `UniversalSourceSettingsV2` now plays `ndi://` sources; a WebRTC address (`webrtc://`, `whep://` …) in `UniversalSourceSettings.CreateAsync` now throws an `IOException` that names `WHEPSourceBlock` / `WebRTCSourceBlock`.
+* [Media Blocks SDK .NET] Fixed: `WebRTCSinkBlock` showed browser viewers nothing when fed mono audio; mono is now sent as stereo Opus.
+* [Media Blocks SDK .NET] Fixed: `VideoMixerBlock` behind a `TeeBlock` with a second live input could hang on start; the D3D11 compositor ignored `IgnoreInactivePads`.
+* [Media Blocks SDK .NET] Fixed: `RTMPSinkBlock` with an empty `Location` ignored `Application`, `Stream` and RTMPS; `CustomMediaBlock` needed `[ ]` around a multi-element pipeline description.
+* [Media Blocks SDK .NET] Fixed: pipeline documents with an H.264 encoder's `KeyFrameDetected` callback could not be saved, and custom encoders lost their element name (now reported as MBS043 on load).
+* [Media Blocks SDK .NET] Fixed: `DataMatrixDecoderBlock` could miss a code or read it from a later frame.
+* [Media Blocks SDK .NET] [Video Capture SDK .NET] Fixed: DeckLink - auto-detected mode (`DecklinkMode.Unknown`) stopped recording after a fraction of a second and did not deinterlace interlaced signals; 10-bit capture stayed interlaced; the 23.98 NTSC modes were treated as interlaced; `DecklinkVideoSinkBlock` failed or played at the wrong rate with progressive input in an interlaced mode; with several cards the wrong physical card could open. Auto mode now waits for signal lock and deinterlaces to the field rate (set `EnableAutoDeinterlacing = false` to keep interlaced frames), the sink weaves progressive video, and the settings open the card by its `PersistentID`.
+* [Media Player SDK .NET] Added: `MediaPlayerCoreX` opens an HTTP/HTTPS URL given as `HTTPSourceSettings`, with custom headers, cookies, login, proxy, User-Agent and timeouts (Windows, macOS, Linux).
+* [Media Player SDK .NET] Added: `FFMPEG_SOURCE_E_HW_FORMAT` names the DXVA2 decoder's refusal of a format other than NV12 pinned with `IAMStreamConfig.SetFormat`.
+* [Media Player SDK .NET] Fixed: FFMPEG source - a GPU decoder that cannot start now falls back to software instead of stopping; Quick Sync no longer loses reordered frames on AVI with B-frames; `Position_Get_Time` counts up on live sources; `SetFormat` reports a reconnect failure.
+* [Media Player SDK .NET] Fixed: `MediaPlayerCoreX` on the classic engine reported a link error on files with several audio tracks, and `Audio_Stream_Select` could not switch them (Android too).
+* [Media Player SDK .NET] Fixed: `MediaPlayerCore.Playlist_Add` refused `rtsps://` addresses; `rtsps://`, `rtmps://` and `srt://` now play in any case of the scheme.
+* [Media Player SDK .NET] Fixed: an encrypted file read with a wrong key looked empty and `Info_Read` returned `true`; it now fails with `OnError`. `Settings_Save` no longer writes `Encryption_Key`.
+* [Media Player SDK .NET] [Media Blocks SDK .NET] Fixed: an accurate seek on HLS could land a few milliseconds early; a refused `Pause` or `Resume` no longer changes `State`.
+* [Video Capture SDK .NET] Changed: `PhotoCaptureView` on Windows enumerates cameras in the background (await `GetCamerasAsync()` before reading `Cameras`), lists each resolution once and no longer invents resolutions for a camera it cannot read.
+* [Video Capture SDK .NET] Fixed: `PhotoCaptureView` on Windows returned an upscaled preview frame as the photo, took a full CPU core for the preview, failed every start after one failed start, and crashed on cameras with no uncompressed format.
+* [Video Capture SDK .NET] Changed: separate capture fails `Start` when its bridge cannot be created instead of recording nothing; on Windows ARM64 the error says to set `SeparateCapture_GMFMode = false`.
+* [Video Capture SDK .NET] Fixed: `VideoCaptureCore.StopAsync` crashed with an access violation on some laptop cameras behind the Windows camera frame server (for example ASUS FHD webcams on Snapdragon laptops).
+* [Video Capture SDK .NET] Fixed: audio-only UDP streaming with the FFMPEG encoder failed to start; starting with audio recording on and no audio source no longer raises `OnError`; `PIP_Sources_ScreenSource_Update` and `Screen_Capture_UpdateParameters` now report why they failed.
+* [Video Capture SDK .NET] Fixed: MPEG-TS recordings with KLV dropped packets stamped slightly out of order and wrote duplicate timestamps; KLV timestamps now always increase.
+* [Video Capture SDK .NET] Fixed: the MJPEG Decoder sheared frames whose width is not a multiple of 4 and passed corrupt JPEG frames through.
+* [Video Capture SDK .NET] [Video Edit SDK .NET] Fixed: `FFMPEGOutput` now writes audio-only files and works in `VideoEditCore` x64 apps with `Video_Codec`/`Audio_Codec` applied (in x86 the source's frame size and channel count are kept); `FFMPEGEXEOutput` runs the ARM64 executable in native ARM64 apps.
+* [Video Edit SDK .NET] Fixed: `VideoEditCore` can use the second and later audio tracks of a file; `Input_AddAudioFile` finds audio in MP4 files added as audio only; `Position_Set` keeps a paused preview paused. A clip with no stop time is refused when its length cannot be read.
+* [Video Edit SDK .NET] Fixed: `VideoEditCoreX.Settings_Load` now restores the output's video and audio encoder and its settings.
+* [Video Edit SDK X .NET] Added: `VideoEditCoreX.Position_SetAsync` for timeline seeking during preview.
+* [Video Edit SDK X .NET] Fixed: video effect parameters were rounded to two decimals, and `BoxVideoEffect.Alpha`/`BorderAlpha` between 0 and 1 drew fully transparent.
+* [Video Capture SDK .NET] [Media Player SDK .NET] [Video Edit SDK .NET] Changed: `Settings_Save` no longer writes IP camera logins and passwords or the Virtual Camera licence key; set them again after `Settings_Load`.
+* [Video Capture SDK .NET] [Media Player SDK .NET] [Video Edit SDK .NET] Fixed: `Settings_Save` wrote frame rates, colours, `Video_Resize` and `VideoEditCoreX.Output_Format` as empty objects; they are now saved and restored.
+* [Video Capture SDK .NET] [Media Player SDK .NET] [Video Edit SDK .NET] Fixed: a `CustomRedist_Path` you set was replaced at every start; a DirectSound audio effect on a stream it cannot process now reports `OnError` instead of silently doing nothing; "save frame" before the first frame now says no frame has arrived yet.
+
 ## 2026.11.27
 
 * [ALL] New: an SDK running as a trial sends two anonymous events to `https://analytics.visioforge.org` - `trial_started` once per user account and `trial_expired` once when an engine first refuses to start after the trial; each carries only the engine name, SDK version and build, OS family and architecture and .NET runtime. An application whose licence covers what it uses never sends them; `VisioForgeX.Debug_Telemetry = false` or `VISIOFORGE_TRIALREPORT=0` turns them off.
@@ -60,6 +103,7 @@ Changes and updates for all .NET SDKs.
 * [Media Player SDK .NET] New: `MediaPlayerCore` plays files natively in a Windows ARM64 application with `MediaPlayerSourceMode.FFMPEG` through the new `VisioForge.DotNet.Core.Redist.FFMPEG.arm64` package; the FFMPEG Source DirectShow filter installer also comes as an ARM64 setup.
 * [Media Player SDK .NET] Fixed: `MediaPlayerCore.IsFileCrypted` kept the file locked or threw when it could not open the file or apply the key; it now releases the file and returns `false`.
 * [Windows] Fixed: a Video Effects Pro Pan or Fade In/Out effect with equal start and stop times (the default) could leave the frame wrong.
+* [Windows] Fixed: DirectShow Video Effects Pro Zoom below 1 and Pan past the frame left pixels of an earlier frame in the uncovered area; that band is now black.
 * [All-in-One Media Framework (Delphi/ActiveX)] Fixed: the Delphi 13 packages did not install from the setup (the IDE asked for `.pas` sources); the setup now installs the precompiled package for every Delphi from 6 to 13 with the 32-bit and, from XE2, 64-bit library paths, and no longer installs IDE state and backup files.
 * [All-in-One Media Framework (Delphi/ActiveX)] Fixed: on a PC with a broken 32-bit Windows Media Format runtime, an application with `TVFVideoCapture` or `TVFVideoEdit` could crash at startup; uninstalling one redist while another stayed installed left its `PATH` entry, registry key and folder behind.
 * [Demos] New: WebRTC Video Call Demo (Media Blocks SDK, WPF) - a video call with a browser, with echo cancellation, mute and camera off.

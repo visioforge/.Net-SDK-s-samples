@@ -56,7 +56,7 @@ namespace IPCaptureService
 
             VideoCapture1.IP_Camera_Source = new IPCameraSourceSettings();
             VideoCapture1.IP_Camera_Source.AudioCapture = false;
-            VideoCapture1.IP_Camera_Source.Type = IPSourceEngine.Auto_LAV;
+            VideoCapture1.IP_Camera_Source.Type = IPSourceEngine.Auto_FFMPEG;
             VideoCapture1.IP_Camera_Source.URL = new Uri("http://212.162.177.75/mjpg/video.mjpg");
 
             var outputFolder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "VisioForge");

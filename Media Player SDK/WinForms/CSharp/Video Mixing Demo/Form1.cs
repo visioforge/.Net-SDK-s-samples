@@ -179,7 +179,7 @@
                 MediaPlayer1.Video_Renderer.Zoom_ShiftY = 0;
 
                 MediaPlayer1.Video_Renderer.VideoRenderer = VideoRendererMode.VMR9;
-                MediaPlayer1.Source_Mode = MediaPlayerSourceMode.LAV;
+                MediaPlayer1.Source_Mode = MediaPlayerSourceMode.FFMPEG;
 
                 await MediaPlayer1.PlayAsync();
 

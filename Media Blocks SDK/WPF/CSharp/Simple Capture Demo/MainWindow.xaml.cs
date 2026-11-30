@@ -282,8 +282,9 @@ namespace MediaBlocks_Simple_Video_Capture_Demo_WPF
                 // video renderer
                 _videoRenderer = new VideoRendererBlock(_pipeline, VideoView1) { IsSync = false };
 
-                // audio renderer
-                _audioRenderer = new AudioRendererBlock((await DeviceEnumerator.Shared.AudioOutputsAsync()).Where(device => device.DisplayName == cbAudioOutput.Text).First()) { IsSync = false };
+                // audio renderer; no audio output device: the sound is not played
+                var audioOutputDevice = (await DeviceEnumerator.Shared.AudioOutputsAsync()).FirstOrDefault(device => device.DisplayName == cbAudioOutput.Text);
+                _audioRenderer = audioOutputDevice != null ? new AudioRendererBlock(audioOutputDevice) { IsSync = false } : null;
 
                 // capture
                 if (capture)
@@ -322,13 +323,22 @@ namespace MediaBlocks_Simple_Video_Capture_Demo_WPF
                     _pipeline.Connect(_videoEncoder.Output, (_muxer as IMediaBlockDynamicInputs).CreateNewInput(MediaBlockPadMediaType.Video));
 
                     _pipeline.Connect(_audioSource.Output, _audioTee.Input);
-                    _pipeline.Connect(_audioTee.Outputs[0], _audioRenderer.Input);
+                    if (_audioRenderer != null)
+                    {
+                        _pipeline.Connect(_audioTee.Outputs[0], _audioRenderer.Input);
+                    }
+
                     _pipeline.Connect(_audioTee.Outputs[1], _audioEncoder.Input);
                     _pipeline.Connect(_audioEncoder.Output, (_muxer as IMediaBlockDynamicInputs).CreateNewInput(MediaBlockPadMediaType.Audio));
                 }
                 else
                 {
-                    _pipeline.Connect(_audioSource.Output, _audioRenderer.Input);
+                    // Preview without an audio output device leaves the audio source out of the pipeline.
+                    if (_audioRenderer != null)
+                    {
+                        _pipeline.Connect(_audioSource.Output, _audioRenderer.Input);
+                    }
+
                     _pipeline.Connect(_videoSource.Output, _videoRenderer.Input);
                 }
 

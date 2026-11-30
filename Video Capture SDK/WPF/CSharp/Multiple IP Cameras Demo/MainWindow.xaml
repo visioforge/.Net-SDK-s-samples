@@ -53,11 +53,9 @@
             <RadioButton x:Name="rbCapture4" Content="Capture" HorizontalAlignment="Left" Margin="80,0,0,0" VerticalAlignment="Top"/>
         </Grid>
         <Label x:Name="label" Content="Engine" HorizontalAlignment="Left" Margin="805,10,0,0" VerticalAlignment="Top"/>
-        <ComboBox x:Name="cbEngine" HorizontalAlignment="Left" Margin="805,36,0,0" VerticalAlignment="Top" Width="155" SelectedIndex="2">
+        <ComboBox x:Name="cbEngine" HorizontalAlignment="Left" Margin="805,36,0,0" VerticalAlignment="Top" Width="155" SelectedIndex="1">
             <ComboBoxItem Content="Auto (VLC engine)" />
             <ComboBoxItem Content="Auto (FFMPEG engine)" />
-            <ComboBoxItem Content="Auto (LAV engine)" />
-            <ComboBoxItem Content="Auto (LAV engine, GPU)" />
             <ComboBoxItem Content="MMS - WMV" />
             <ComboBoxItem Content="HTTP MJPEG Low Latency"/>
             <ComboBoxItem Content="RTSP Low Latency TCP"/>

@@ -44,6 +44,8 @@ namespace DecklinkFillKeyDemo
         private readonly FormatConvertedBitmap _straightBitmap;
         private readonly VideoFrameX _frame = VideoFrameX.Alloc(1920, 1080, 1920 * 4, VideoFormatX.BGRA);
         private DecklinkVideoSinkBlock _decklinkSink;
+        private DecklinkVideoSinkInfo[] _outputDevices;
+        private DecklinkVideoSourceInfo[] _inputDevices;
         private UniversalSourceBlock _backgroundSource;
         private VideoMixerBlock _videoMixer;
         private VideoRendererBlock _previewRenderer;
@@ -105,6 +107,7 @@ namespace DecklinkFillKeyDemo
             {
                 // Load output devices
                 var outputDevices = await DecklinkVideoSinkBlock.GetDevicesAsync();
+                _outputDevices = outputDevices;
                 cbDecklinkDevice.Items.Clear();
 
                 if (outputDevices.Length > 0)
@@ -124,6 +127,7 @@ namespace DecklinkFillKeyDemo
 
                 // Load input devices for background source
                 var inputDevices = await DecklinkVideoSourceBlock.GetDevicesAsync();
+                _inputDevices = inputDevices;
                 cbDecklinkInput.Items.Clear();
 
                 if (inputDevices.Length > 0)
@@ -458,7 +462,7 @@ namespace DecklinkFillKeyDemo
             bool keyerOn = keyerMode != DecklinkKeyerMode.Off;
             Log($"Configuring Decklink output, keyer: {keyerMode}{(keyerOn ? ", format: ARGB 8-bit" : "")}...");
 
-            var decklinkSettings = new DecklinkVideoSinkSettings((uint)cbDecklinkDevice.SelectedIndex, GetSelectedDecklinkMode())
+            var decklinkSettings = new DecklinkVideoSinkSettings(_outputDevices[cbDecklinkDevice.SelectedIndex], GetSelectedDecklinkMode())
             {
                 VideoFormat = keyerOn ? DecklinkVideoFormat.ARGB_8bit : GetSelectedVideoFormat(),
                 KeyerMode = keyerMode,
@@ -520,7 +524,7 @@ namespace DecklinkFillKeyDemo
             else if (rbDecklinkInput.IsChecked == true && cbDecklinkInput.SelectedIndex >= 0)
             {
                 // Add Decklink input as background
-                var inputSettings = new DecklinkVideoSourceSettings((uint)cbDecklinkInput.SelectedIndex)
+                var inputSettings = new DecklinkVideoSourceSettings(_inputDevices[cbDecklinkInput.SelectedIndex])
                 {
                     Mode = (DecklinkMode)Enum.Parse(typeof(DecklinkMode), cbInputMode.SelectedItem.ToString())
                 };

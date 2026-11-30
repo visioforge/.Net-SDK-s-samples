@@ -245,8 +245,16 @@ namespace MPEG_TS_Player_Demo
 
             CreateEngine();
 
-            var audioOutputDevice = (await _player.Audio_OutputDevicesAsync(AudioOutputDeviceAPI.DirectSound)).First(x => x.Name == cbAudioOutput.Text);
-            _player.Audio_OutputDevice = new AudioRendererSettings(audioOutputDevice);
+            var audioOutputDevice = (await _player.Audio_OutputDevicesAsync(AudioOutputDeviceAPI.DirectSound)).FirstOrDefault(x => x.Name == cbAudioOutput.Text);
+            if (audioOutputDevice != null)
+            {
+                _player.Audio_OutputDevice = new AudioRendererSettings(audioOutputDevice);
+            }
+            else
+            {
+                // No audio output device: play the video only.
+                _player.Audio_Play = false;
+            }
 
             _player.OnStreamsInfoAvailable += _player_OnStreamsInfoAvailable;
 

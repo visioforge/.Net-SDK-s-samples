@@ -633,7 +633,6 @@ Public Class Form1
 
         If ((MediaPlayer1.Source_Mode = MediaPlayerSourceMode.File_DS) Or
             (MediaPlayer1.Source_Mode = MediaPlayerSourceMode.FFMPEG) Or
-            (MediaPlayer1.Source_Mode = MediaPlayerSourceMode.LAV) Or
             (MediaPlayer1.Source_Mode = MediaPlayerSourceMode.Encrypted_File_DS)) Then
 
             ' "Read info" button
@@ -965,39 +964,39 @@ Public Class Form1
     Private Sub SetSourceMode()
         Select Case (cbSourceMode.SelectedIndex)
             Case 0
-                MediaPlayer1.Source_Mode = MediaPlayerSourceMode.LAV
+                MediaPlayer1.Source_Mode = MediaPlayerSourceMode.FFMPEG
+                MediaPlayer1.Source_FFMPEG_HWDecoder = FFMPEGHWDecoder.Auto
             Case 1
-                MediaPlayer1.Source_Mode = MediaPlayerSourceMode.GPU
+                ' FFMPEG source with the hardware decoder picked below the list.
+                MediaPlayer1.Source_Mode = MediaPlayerSourceMode.FFMPEG
 
                 If (rbGPUIntel.Checked) Then
-                    MediaPlayer1.Source_GPU_Mode = LAVGPUDecoder.IntelQuickSync
+                    MediaPlayer1.Source_FFMPEG_HWDecoder = FFMPEGHWDecoder.IntelQuickSync
                 ElseIf (rbGPUNVidia.Checked) Then
-                    MediaPlayer1.Source_GPU_Mode = LAVGPUDecoder.NvidiaCUVID
+                    MediaPlayer1.Source_FFMPEG_HWDecoder = FFMPEGHWDecoder.NvidiaCUDA
                 ElseIf (rbGPUDXVANative.Checked) Then
-                    MediaPlayer1.Source_GPU_Mode = LAVGPUDecoder.DXVA2Native
+                    MediaPlayer1.Source_FFMPEG_HWDecoder = FFMPEGHWDecoder.DXVA2Native
                 ElseIf (rbGPUDXVACopyBack.Checked) Then
-                    MediaPlayer1.Source_GPU_Mode = LAVGPUDecoder.DXVA2CopyBack
+                    MediaPlayer1.Source_FFMPEG_HWDecoder = FFMPEGHWDecoder.DXVA2CopyBack
                 ElseIf (rbGPUDirect3D.Checked) Then
-                    MediaPlayer1.Source_GPU_Mode = LAVGPUDecoder.Direct3D11
+                    MediaPlayer1.Source_FFMPEG_HWDecoder = FFMPEGHWDecoder.Direct3D11
                 End If
             Case 2
-                MediaPlayer1.Source_Mode = MediaPlayerSourceMode.FFMPEG
-            Case 3
                 MediaPlayer1.Source_Mode = MediaPlayerSourceMode.File_DS
-            Case 4
+            Case 3
                 MediaPlayer1.Source_Mode = MediaPlayerSourceMode.File_VLC
-            Case 5
+            Case 4
                 MediaPlayer1.Source_Mode = MediaPlayerSourceMode.BluRay
-            Case 6
+            Case 5
                 MediaPlayer1.Source_Mode = MediaPlayerSourceMode.Memory_DS
                 LoadToMemory()
-            Case 7
+            Case 6
                 MediaPlayer1.Source_Mode = MediaPlayerSourceMode.MMS_WMV_DS
-            Case 8
+            Case 7
                 MediaPlayer1.Source_Mode = MediaPlayerSourceMode.HTTP_RTSP_VLC
-            Case 9
+            Case 8
                 MediaPlayer1.Source_Mode = MediaPlayerSourceMode.Encrypted_File_DS
-            Case 10
+            Case 9
                 MediaPlayer1.Source_Mode = MediaPlayerSourceMode.MIDI
         End Select
     End Sub

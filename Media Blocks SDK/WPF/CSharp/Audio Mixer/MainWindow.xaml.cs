@@ -298,14 +298,21 @@ namespace Audio_Mixer_MB
             {
                 mmLog.Clear();
 
+                // audio output
+                var audioOutputDevice = (await DeviceEnumerator.Shared.AudioOutputsAsync()).FirstOrDefault(device => device.DisplayName == cbAudioOutputDevice.Text);
+                if (audioOutputDevice == null && cbMode.SelectedIndex == 0)
+                {
+                    MessageBox.Show(this, "No audio output device found.");
+                    return;
+                }
+
                 CreatePipeline();
 
                 _pipeline.Debug_Mode = cbDebugMode.IsChecked == true;
                 _pipeline.Debug_Dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "VisioForge");
 
-                // audio output
-                var audioOutputDevice = (await DeviceEnumerator.Shared.AudioOutputsAsync()).Where(device => device.DisplayName == cbAudioOutputDevice.Text).First();
-                _audioRenderer = new AudioRendererBlock(audioOutputDevice) { IsSync = false };
+                // No audio output device: record the mix without playing it.
+                _audioRenderer = audioOutputDevice != null ? new AudioRendererBlock(audioOutputDevice) { IsSync = false } : null;
 
                 // audio input 1
                 if (rbSystemAudio1.IsChecked == true)
@@ -384,7 +391,11 @@ namespace Audio_Mixer_MB
                     _mp3Output = new MP3OutputBlock(edOutput.Text, new MP3EncoderSettings());
 
                     _pipeline.Connect(_audioMixer.Output, _tee.Input);
-                    _pipeline.Connect(_tee.Outputs[0], _audioRenderer.Input);
+                    if (_audioRenderer != null)
+                    {
+                        _pipeline.Connect(_tee.Outputs[0], _audioRenderer.Input);
+                    }
+
                     _pipeline.Connect(_tee.Outputs[1], _mp3Output.Input);
                 }
 

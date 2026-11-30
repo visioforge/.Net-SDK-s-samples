@@ -156,7 +156,7 @@ Public Class Form1
 
         MediaPlayer1.Audio_PlayAudio = True
         MediaPlayer1.Info_UseLibMediaInfo = True
-        MediaPlayer1.Source_Mode = MediaPlayerSourceMode.LAV
+        MediaPlayer1.Source_Mode = MediaPlayerSourceMode.FFMPEG
 
         MediaPlayer1.Audio_OutputDevice = "Default DirectSound Device"
 
@@ -290,6 +290,19 @@ Public Class Form1
 
         Invoke(Sub()
                    form2.Log(e.Message)
+               End Sub)
+
+    End Sub
+
+        ''' <summary>
+        ''' Media player 1 on stop.
+        ''' </summary>
+    Private Sub MediaPlayer1_OnStop(sender As Object, e As StopEventArgs) Handles MediaPlayer1.OnStop
+
+        Invoke(Sub()
+                   timer1.Enabled = False
+                   tbTimeline.Value = 0
+                   lbTime.Text = MediaPlayer1.Helpful_SecondsToTimeFormatted(tbTimeline.Value) + "/" + MediaPlayer1.Helpful_SecondsToTimeFormatted(tbTimeline.Maximum)
                End Sub)
 
     End Sub

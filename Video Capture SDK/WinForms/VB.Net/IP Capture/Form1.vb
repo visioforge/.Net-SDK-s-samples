@@ -88,7 +88,7 @@ Public Class Form1
         screenshotSaveDialog.Filter = "JPEG|*.jpg|BMP|*.bmp|PNG|*.png|GIF|*.gif|TIFF|*.tiff"
         screenshotSaveDialog.InitialDirectory = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "VisioForge")
 
-        cbIPCameraType.SelectedIndex = 2
+        cbIPCameraType.SelectedIndex = 1
         cbOutputFormat.SelectedIndex = 2
 
         edOutput.Text = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "VisioForge", "output.mp4")
@@ -224,33 +224,27 @@ Public Class Form1
         'source
         VideoCapture1.IP_Camera_Source = New IPCameraSourceSettings()
 
-        Dim lavGPU As Boolean = False
         Select Case (cbIPCameraType.SelectedIndex)
             Case 0
                 VideoCapture1.IP_Camera_Source.Type = IPSourceEngine.Auto_VLC
             Case 1
                 VideoCapture1.IP_Camera_Source.Type = IPSourceEngine.Auto_FFMPEG
             Case 2
-                VideoCapture1.IP_Camera_Source.Type = IPSourceEngine.Auto_LAV
-            Case 3
-                VideoCapture1.IP_Camera_Source.Type = IPSourceEngine.Auto_LAV
-                lavGPU = True
-            Case 4
                 VideoCapture1.IP_Camera_Source.Type = IPSourceEngine.MMS_WMV
-            Case 5
+            Case 3
                 VideoCapture1.IP_Camera_Source.Type = IPSourceEngine.HTTP_MJPEG_LowLatency
                 cbIPAudioCapture.Checked = False
                 VideoCapture1.Audio_RecordAudio = False
                 VideoCapture1.Audio_PlayAudio = False
-            Case 6
+            Case 4
                 VideoCapture1.IP_Camera_Source.Type = IPSourceEngine.RTSP_LowLatency
                 VideoCapture1.IP_Camera_Source.RTSP_LowLatency_UseUDP = False
-            Case 7
+            Case 5
                 VideoCapture1.IP_Camera_Source.Type = IPSourceEngine.RTSP_LowLatency
                 VideoCapture1.IP_Camera_Source.RTSP_LowLatency_UseUDP = True
-            Case 8
+            Case 6
                 VideoCapture1.IP_Camera_Source.Type = IPSourceEngine.NDI
-            Case 9
+            Case 7
                 VideoCapture1.IP_Camera_Source.Type = IPSourceEngine.NDI_Legacy
         End Select
 
@@ -262,11 +256,6 @@ Public Class Form1
         VideoCapture1.IP_Camera_Source.VLC_CustomLatency = Convert.ToInt32(edVLCCacheSize.Text)
         VideoCapture1.IP_Camera_Source.ForcedFramerate = New VideoFrameRate(Convert.ToInt32(edIPForcedFramerate.Text))
         VideoCapture1.IP_Camera_Source.ForcedFramerate_InstanceID = edIPForcedFramerateID.Text(0)
-
-        If VideoCapture1.IP_Camera_Source.Type = IPSourceEngine.Auto_LAV Then
-            VideoCapture1.IP_Camera_Source.LAV_GPU_Use = lavGPU
-            VideoCapture1.IP_Camera_Source.LAV_GPU_Mode = LAVGPUDecoder.DXVA2CopyBack
-        End If
 
         If cbIPCameraONVIF.Checked Then
             VideoCapture1.IP_Camera_Source.ONVIF_Source = True

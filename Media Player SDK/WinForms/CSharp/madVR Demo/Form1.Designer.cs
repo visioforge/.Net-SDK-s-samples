@@ -338,7 +338,7 @@ namespace madVR_Player_Demo
             cbSourceMode.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right;
             cbSourceMode.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             cbSourceMode.FormattingEnabled = true;
-            cbSourceMode.Items.AddRange(new object[] { "LAV", "DirectShow (System codecs)", "FFMPEG", "VLC" });
+            cbSourceMode.Items.AddRange(new object[] { "FFMPEG", "DirectShow (System codecs)", "VLC" });
             cbSourceMode.Location = new System.Drawing.Point(723, 535);
             cbSourceMode.Margin = new System.Windows.Forms.Padding(3, 4, 3, 4);
             cbSourceMode.Name = "cbSourceMode";

@@ -304,12 +304,17 @@ namespace Screen_Capture_MB_WPF
 
                     _audioInput = new SystemAudioSourceBlock(audioSourceSettings);
 
-                    // audio renderer
-                    _audioRenderer = new AudioRendererBlock((await DeviceEnumerator.Shared.AudioOutputsAsync()).Where(x => x.DisplayName == cbAudioOutputDevice.Text).First()) { IsSync = false };
+                    // audio renderer; no audio output device: the sound is not played
+                    var audioOutputDevice = (await DeviceEnumerator.Shared.AudioOutputsAsync()).FirstOrDefault(x => x.DisplayName == cbAudioOutputDevice.Text);
+                    _audioRenderer = audioOutputDevice != null ? new AudioRendererBlock(audioOutputDevice) { IsSync = false } : null;
 
                     if (rbPreview.IsChecked == true)
                     {
-                        _pipeline.Connect(_audioInput.Output, _audioRenderer.Input);
+                        // Preview without an audio output device leaves the audio source out of the pipeline.
+                        if (_audioRenderer != null)
+                        {
+                            _pipeline.Connect(_audioInput.Output, _audioRenderer.Input);
+                        }
                     }
                     else
                     {
@@ -321,7 +326,10 @@ namespace Screen_Capture_MB_WPF
                         _pipeline.Connect(_audioTee.Outputs[0], _audioEncoder.Input);
                         _pipeline.Connect(_audioEncoder.Output, _sink.CreateNewInput(MediaBlockPadMediaType.Audio));
 
-                        _pipeline.Connect(_audioTee.Outputs[1], _audioRenderer.Input);
+                        if (_audioRenderer != null)
+                        {
+                            _pipeline.Connect(_audioTee.Outputs[1], _audioRenderer.Input);
+                        }
                     }
                 }
 

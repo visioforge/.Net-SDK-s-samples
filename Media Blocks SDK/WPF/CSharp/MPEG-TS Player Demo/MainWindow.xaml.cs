@@ -130,7 +130,8 @@ namespace MPEG_TS_Player_Demo
         /// <summary>
         /// Create engine async.
         /// </summary>
-        private async Task CreateEngineAsync()
+        /// <returns><c>false</c> when there is nothing to play.</returns>
+        private async Task<bool> CreateEngineAsync()
         {
             // create the pipeline
             _pipeline = new MediaBlocksPipeline();
@@ -148,8 +149,20 @@ namespace MPEG_TS_Player_Demo
             // create the file source
             _fileSource = new BasicFileSourceBlock(edFilename.Text);
 
+            _audioRenderer = null;
+            var audioOutputDevice = (await DeviceEnumerator.Shared.AudioOutputsAsync(AudioOutputDeviceAPI.DirectSound)).FirstOrDefault(device => device.DisplayName == cbAudioOutput.Text);
+
             bool videoFound = _mediaInfo.VideoStreams.Any();
-            bool audioFound = _mediaInfo.AudioStreams.Any();
+
+            // No audio output device: play the video only.
+            bool audioFound = _mediaInfo.AudioStreams.Any() && audioOutputDevice != null;
+            if (!videoFound && !audioFound)
+            {
+                edLog.Text += (_mediaInfo.AudioStreams.Any() ? "No audio output device found." : "No playable streams.") + Environment.NewLine;
+                await StopEngineAsync();
+                return false;
+            }
+
             int videoStreamCount = _mediaInfo.VideoStreams.Count;
             int audioStreamCount = _mediaInfo.AudioStreams.Count;
 
@@ -202,7 +215,7 @@ namespace MPEG_TS_Player_Demo
                 _audioDecoder = new DecodeBinBlock(renderVideo: false, renderAudio: true);
 
                 // create audio renderer
-                _audioRenderer = new AudioRendererBlock((await DeviceEnumerator.Shared.AudioOutputsAsync(AudioOutputDeviceAPI.DirectSound)).Where(device => device.DisplayName == cbAudioOutput.Text).First());
+                _audioRenderer = new AudioRendererBlock(audioOutputDevice);
 
                 if (audioStreamCount > 1)
                 {
@@ -228,6 +241,8 @@ namespace MPEG_TS_Player_Demo
                 // connect audio decoder to audio renderer
                 _pipeline.Connect(_audioDecoder.Output, _audioRenderer.Input);
             }
+
+            return true;
         }
 
         /// <summary>
@@ -429,7 +444,14 @@ namespace MPEG_TS_Player_Demo
 
             await StopEngineAsync();
 
-            await CreateEngineAsync();
+            if (!await CreateEngineAsync())
+            {
+                // Nothing to play: the previous session's timeline stops too.
+                _timer.Stop();
+                tbTimeline.Value = 0;
+                lbTime.Text = "00:00:00 | 00:00:00";
+                return;
+            }
 
             _pipeline.Debug_Mode = cbDebugMode.IsChecked == true;
 

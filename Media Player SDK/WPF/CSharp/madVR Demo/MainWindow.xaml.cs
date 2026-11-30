@@ -4,6 +4,7 @@ using System.Windows;
 using System.Windows.Threading;
 using VisioForge.Core.MediaPlayer;
 using VisioForge.Core.Types;
+using VisioForge.Core.Types.Events;
 using VisioForge.Core.Types.MediaPlayer;
 
 namespace madVR_Demo
@@ -69,6 +70,7 @@ namespace madVR_Demo
         private void CreateEngine()
         {
             MediaPlayer1 = new MediaPlayerCore(VideoView1 as IVideoView);
+            MediaPlayer1.OnStop += MediaPlayer1_OnStop;
         }
 
         /// <summary>
@@ -78,9 +80,24 @@ namespace madVR_Demo
         {
             if (MediaPlayer1 != null)
             {
+                MediaPlayer1.OnStop -= MediaPlayer1_OnStop;
+
                 MediaPlayer1.Dispose();
                 MediaPlayer1 = null;
             }
+        }
+
+        /// <summary>
+        /// Media player 1 on stop.
+        /// </summary>
+        private void MediaPlayer1_OnStop(object sender, StopEventArgs e)
+        {
+            Dispatcher.Invoke((Action)(() =>
+            {
+                _timer.Stop();
+                tbTimeline.Value = 0;
+                lbTimestamp.Text = MediaPlayer1.Helpful_SecondsToTimeFormatted((int)tbTimeline.Value) + "/" + MediaPlayer1.Helpful_SecondsToTimeFormatted((int)tbTimeline.Maximum);
+            }));
         }
 
         /// <summary>
@@ -118,7 +135,7 @@ namespace madVR_Demo
                 return;
             }
 
-            MediaPlayer1.Source_Mode = MediaPlayerSourceMode.LAV;
+            MediaPlayer1.Source_Mode = MediaPlayerSourceMode.FFMPEG;
 
             MediaPlayer1.Playlist_Clear();
             MediaPlayer1.Playlist_Add(edFilename.Text);

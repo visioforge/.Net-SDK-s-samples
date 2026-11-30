@@ -70,6 +70,14 @@ namespace scrolling_text
 
                 // Create file source
                 var fileSourceSettings = await UniversalSourceSettings.CreateAsync(edFilename.Text);
+
+                // No audio output device: play the video only.
+                var audioOutputs = await AudioRendererBlock.GetDevicesAsync(AudioOutputDeviceAPI.DirectSound);
+                if (audioOutputs.Length == 0)
+                {
+                    fileSourceSettings.RenderAudio = false;
+                }
+
                 var fileSource = new UniversalSourceBlock(fileSourceSettings);
 
                 // Create overlay manager
@@ -120,7 +128,6 @@ namespace scrolling_text
                 var info = fileSourceSettings.GetInfo();
                 if (info.AudioStreams.Count > 0)
                 {
-                    var audioOutputs = await AudioRendererBlock.GetDevicesAsync(AudioOutputDeviceAPI.DirectSound);
                     if (audioOutputs.Length > 0)
                     {
                         var audioRenderer = new AudioRendererBlock(audioOutputs[0]);

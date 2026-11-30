@@ -518,6 +518,9 @@ namespace Decklink_MB_Demo
                 MediaBlockPad videoSourcePad = null;
                 MediaBlockPad audioSourcePad = null;
 
+                // No audio output device: the sound is not played; a preview then takes the video only.
+                var audioOutputDevice = (await DeviceEnumerator.Shared.AudioOutputsAsync(AudioOutputDeviceAPI.DirectSound)).FirstOrDefault(device => device.DisplayName == cbAudioOutput.Text);
+
                 if (rbCaptureDeviceSource.IsChecked == true)
                 {
                     if (cbVideoInput.SelectedIndex < 0)
@@ -564,7 +567,7 @@ namespace Decklink_MB_Demo
                 {
                     // file source
                     //edSourceFilename.Text = @"c:\Projects\_Projects\CustomDevelopment\HRC_REC\test_24bit_audio.mkv";
-                    _fileSource = new UniversalSourceBlock(await UniversalSourceSettings.CreateAsync(edSourceFilename.Text));
+                    _fileSource = new UniversalSourceBlock(await UniversalSourceSettings.CreateAsync(edSourceFilename.Text, renderAudio: audioOutputDevice != null || capture || decklinkOutput));
 
                     videoSourcePad = _fileSource.VideoOutput;
                     audioSourcePad = _fileSource.AudioOutput;
@@ -574,7 +577,7 @@ namespace Decklink_MB_Demo
                 _videoRenderer = new VideoRendererBlock(_pipeline, VideoView1);
 
                 // audio renderer
-                _audioRenderer = new AudioRendererBlock((await DeviceEnumerator.Shared.AudioOutputsAsync(AudioOutputDeviceAPI.DirectSound)).Where(device => device.DisplayName == cbAudioOutput.Text).First());
+                _audioRenderer = audioOutputDevice != null ? new AudioRendererBlock(audioOutputDevice) : null;
 
                 // effects
                 AddVideoEffects();
@@ -606,7 +609,10 @@ namespace Decklink_MB_Demo
                     _pipeline.Connect(_videoTee.Outputs[0], _videoRenderer.Input);
 
                     _pipeline.Connect(audioSourcePad, _audioTee.Input);
-                    _pipeline.Connect(_audioTee.Outputs[0], _audioRenderer.Input);
+                    if (_audioRenderer != null)
+                    {
+                        _pipeline.Connect(_audioTee.Outputs[0], _audioRenderer.Input);
+                    }
                 }
 
                 // capture
@@ -723,7 +729,11 @@ namespace Decklink_MB_Demo
                 }
                 else
                 {
-                    _pipeline.Connect(audioSourcePad, _audioRenderer.Input);
+                    if (_audioRenderer != null)
+                    {
+                        _pipeline.Connect(audioSourcePad, _audioRenderer.Input);
+                    }
+
                     _pipeline.Connect(_videoEffects.Output, _videoRenderer.Input);
                 }
 

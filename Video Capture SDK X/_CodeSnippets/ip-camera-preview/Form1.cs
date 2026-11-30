@@ -41,8 +41,14 @@ namespace ip_camera_preview
                 videoCapture1.Video_Source = rtsp;
 
                 // Set audio output device
-                var audioOutputDevice = (await DeviceEnumerator.Shared.AudioOutputsAsync(AudioOutputDeviceAPI.DirectSound))[0];
-                videoCapture1.Audio_OutputDevice = new AudioRendererSettings(audioOutputDevice);
+                var audioOutputDevice = (await DeviceEnumerator.Shared.AudioOutputsAsync(AudioOutputDeviceAPI.DirectSound)).FirstOrDefault();
+                if (audioOutputDevice != null)
+                {
+                    videoCapture1.Audio_OutputDevice = new AudioRendererSettings(audioOutputDevice);
+                }
+
+                // No audio output device: no sound playback.
+                videoCapture1.Audio_Play = audioOutputDevice != null;
 
                 // Start IP preview
                 await videoCapture1.StartAsync();

@@ -67,9 +67,8 @@ namespace video_capture_webcam_mp4
                 // Add video renderer and specify VideoView control
                 var videoRenderer = new VideoRendererBlock(_pipeline, videoView: VideoView1);
 
-                // Add audio renderer
-                var audioRenderers = (await DeviceEnumerator.Shared.AudioOutputsAsync()).ToList();
-                var audioRenderer = new AudioRendererBlock(new AudioRendererSettings(audioRenderers[0]));
+                // Audio output device
+                var audioOutputDevice = (await DeviceEnumerator.Shared.AudioOutputsAsync()).FirstOrDefault();
 
                 // Configure MP4 output
                 var output = new MP4OutputBlock(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyVideos), "output.mp4"));
@@ -83,7 +82,12 @@ namespace video_capture_webcam_mp4
                 _pipeline.Connect(audioSource, audioTee);
 
                 _pipeline.Connect(videoTee, videoRenderer);
-                _pipeline.Connect(audioTee, audioRenderer);
+
+                // No audio output device: record the sound without playing it.
+                if (audioOutputDevice != null)
+                {
+                    _pipeline.Connect(audioTee, new AudioRendererBlock(new AudioRendererSettings(audioOutputDevice)));
+                }
 
                 _pipeline.Connect(videoTee, output);
                 _pipeline.Connect(audioTee, output);

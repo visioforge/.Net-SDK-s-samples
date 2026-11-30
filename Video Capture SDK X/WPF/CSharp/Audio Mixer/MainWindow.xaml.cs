@@ -242,14 +242,23 @@ namespace Audio_Mixer_MB
         {
             mmLog.Clear();
 
+            // audio output
+            var audioOutputDevice = (await DeviceEnumerator.Shared.AudioOutputsAsync()).FirstOrDefault(device => device.DisplayName == cbAudioOutputDevice.Text);
+            if (audioOutputDevice == null && cbMode.SelectedIndex == 0)
+            {
+                MessageBox.Show(this, "No audio output device found.");
+                return;
+            }
+
             CreatePipeline();
 
             _core.Debug_Mode = cbDebugMode.IsChecked == true;
             _core.Debug_Dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "VisioForge");
 
-            // audio output
-            var audioOutputDevice = (await DeviceEnumerator.Shared.AudioOutputsAsync()).Where(device => device.DisplayName == cbAudioOutputDevice.Text).First();
-            _core.Audio_OutputDevice = new AudioRendererSettings(audioOutputDevice);
+            if (audioOutputDevice != null)
+            {
+                _core.Audio_OutputDevice = new AudioRendererSettings(audioOutputDevice);
+            }
 
             // audio mixer
             var audioMixer = new AudioMixerSourceSettings();
@@ -284,7 +293,7 @@ namespace Audio_Mixer_MB
 
                 var audioSource = new LoopbackAudioCaptureDeviceSourceSettings(deviceItem);
                 audioMixer.Inputs.Add(audioSource);
-                echo |= deviceItem.Name == audioOutputDevice.Name || deviceItem.IsDefault || audioOutputDevice.IsDefault;
+                echo |= audioOutputDevice != null && (deviceItem.Name == audioOutputDevice.Name || deviceItem.IsDefault || audioOutputDevice.IsDefault);
             }
 
             // audio input 2
@@ -316,13 +325,13 @@ namespace Audio_Mixer_MB
 
                 var audioSource = new LoopbackAudioCaptureDeviceSourceSettings(deviceItem);
                 audioMixer.Inputs.Add(audioSource);
-                echo |= deviceItem.Name == audioOutputDevice.Name || deviceItem.IsDefault || audioOutputDevice.IsDefault;
+                echo |= audioOutputDevice != null && (deviceItem.Name == audioOutputDevice.Name || deviceItem.IsDefault || audioOutputDevice.IsDefault);
             }
 
             _core.Audio_Source = audioMixer;
 
             // Loopback played back into the same device (or a default alias of it) is captured again: an echo.
-            _core.Audio_Play = !echo;
+            _core.Audio_Play = !echo && audioOutputDevice != null;
             _core.Audio_Record = cbMode.SelectedIndex == 1;
 
             // MP3 capture?

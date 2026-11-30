@@ -17,6 +17,7 @@ namespace VideoEdit_CS_Demo
     using System.Globalization;
     using System.IO;
     using System.Runtime.InteropServices;
+    using System.Threading.Tasks;
     using System.Windows.Forms;
 
     using VisioForge.Core;
@@ -581,7 +582,7 @@ namespace VideoEdit_CS_Demo
         /// <summary>
         /// A click on the track seeks to the clicked point; a press on the thumb is a drag.
         /// </summary>
-        private void tbSeeking_MouseDown(object sender, MouseEventArgs e)
+        private async void tbSeeking_MouseDown(object sender, MouseEventArgs e)
         {
             if (e.Button != MouseButtons.Left || tbSeeking.Maximum <= tbSeeking.Minimum)
             {
@@ -604,7 +605,7 @@ namespace VideoEdit_CS_Demo
             _timelinePageStep = false;
             ClickToPosition(e);
 
-            SeekToTimeline();
+            await SeekToTimelineAsync();
         }
 
         /// <summary>
@@ -619,7 +620,7 @@ namespace VideoEdit_CS_Demo
         /// <summary>
         /// Handles the Scroll event of the tbSeeking control.
         /// </summary>
-        private void tbSeeking_Scroll(object sender, EventArgs e)
+        private async void tbSeeking_Scroll(object sender, EventArgs e)
         {
             // The page step of a click arrives before MouseDown, which reads it to tell a click from a thumb press.
             if (MouseButtons == MouseButtons.Left && !_timelineThumbDrag)
@@ -628,15 +629,22 @@ namespace VideoEdit_CS_Demo
                 return;
             }
 
-            SeekToTimeline();
+            await SeekToTimelineAsync();
         }
 
         /// <summary>
         /// Seeks to the timeline value.
         /// </summary>
-        private void SeekToTimeline()
+        private async Task SeekToTimelineAsync()
         {
-            VideoEdit1.Position_Set(TimeSpan.FromMilliseconds(tbSeeking.Value));
+            try
+            {
+                await VideoEdit1.Position_SetAsync(TimeSpan.FromMilliseconds(tbSeeking.Value));
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine(ex);
+            }
         }
 
         /// <summary>

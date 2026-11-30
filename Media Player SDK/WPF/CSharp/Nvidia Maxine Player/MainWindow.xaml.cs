@@ -100,7 +100,7 @@ namespace Nvidia_Maxine_Player
 
             edLog.Clear();
 
-            MediaPlayer1.Source_Mode = MediaPlayerSourceMode.LAV;
+            MediaPlayer1.Source_Mode = MediaPlayerSourceMode.FFMPEG;
 
             MediaPlayer1.Playlist_Clear();
             MediaPlayer1.Playlist_Add(edFilename.Text);

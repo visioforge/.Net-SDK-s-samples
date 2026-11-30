@@ -1239,7 +1239,7 @@ Partial Class Form1
         Me.rbGPUNVidia.Name = "rbGPUNVidia"
         Me.rbGPUNVidia.Size = New System.Drawing.Size(133, 24)
         Me.rbGPUNVidia.TabIndex = 0
-        Me.rbGPUNVidia.Text = "nVidia CUVID"
+        Me.rbGPUNVidia.Text = "NVIDIA CUDA"
         Me.rbGPUNVidia.UseVisualStyleBackColor = True
         '
         'tabPage1
@@ -6980,7 +6980,7 @@ Partial Class Form1
             Or System.Windows.Forms.AnchorStyles.Right), System.Windows.Forms.AnchorStyles)
         Me.cbSourceMode.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList
         Me.cbSourceMode.FormattingEnabled = True
-        Me.cbSourceMode.Items.AddRange(New Object() {"File / Network stream (decode using LAV)", "File / Network stream (decode using GPU)", "File / Network stream (decode using FFMPEG)", "File (decode using DirectShow)", "File (decode using VLC)", "Blu-Ray", "File from memory (decode using DirectShow)", "MMS / WMV (network stream)", "HTTP / RTSP / RTMP (decoding using VLC)", "Encrypted file (decode using DirectShow)", "MIDI / KAR"})
+        Me.cbSourceMode.Items.AddRange(New Object() {"File / Network stream (decode using FFMPEG)", "File / Network stream (decode using FFMPEG, GPU)", "File (decode using DirectShow)", "File (decode using VLC)", "Blu-Ray", "File from memory (decode using DirectShow)", "MMS / WMV (network stream)", "HTTP / RTSP / RTMP (decoding using VLC)", "Encrypted file (decode using DirectShow)", "MIDI / KAR"})
         Me.cbSourceMode.Location = New System.Drawing.Point(591, 176)
         Me.cbSourceMode.Name = "cbSourceMode"
         Me.cbSourceMode.Size = New System.Drawing.Size(523, 28)

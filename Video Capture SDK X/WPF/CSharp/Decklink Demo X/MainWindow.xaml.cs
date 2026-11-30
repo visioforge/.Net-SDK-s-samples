@@ -243,11 +243,16 @@ namespace Decklink_Demo_X
             VideoCapture1.Debug_Mode = cbDebugMode.IsChecked == true;
             VideoCapture1.Debug_Dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "VisioForge");
 
-            var audioOutputDevice = (await DeviceEnumerator.Shared.AudioOutputsAsync(AudioOutputDeviceAPI.DirectSound)).Where(device => device.DisplayName == cbAudioOutput.Text).First();
-            VideoCapture1.Audio_OutputDevice = new AudioRendererSettings(audioOutputDevice);
+            var audioOutputDevice = (await DeviceEnumerator.Shared.AudioOutputsAsync(AudioOutputDeviceAPI.DirectSound)).FirstOrDefault(device => device.DisplayName == cbAudioOutput.Text);
+            if (audioOutputDevice != null)
+            {
+                VideoCapture1.Audio_OutputDevice = new AudioRendererSettings(audioOutputDevice);
+            }
 
             VideoCapture1.Audio_Record = true;
-            VideoCapture1.Audio_Play = true;
+
+            // No audio output device: record the sound without playing it.
+            VideoCapture1.Audio_Play = audioOutputDevice != null;
 
             // video source
             DecklinkVideoSourceSettings videoSourceSettings = null;

@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Linq;
 using System.Text;
 using System.Windows;
 using System.Windows.Controls;
@@ -245,12 +246,17 @@ namespace Bridge_Source_Switch
             _videoRenderer = new VideoRendererBlock(_pipelineMain, VideoView1) { IsSync = false };
             _pipelineMain.Connect(_videoBridgeSource, _videoRenderer);
 
-            _audioBridgeSource = new BridgeAudioSourceBlock(
-                new BridgeAudioSourceSettings(AUDIO_ID, new AudioInfoX(AUDIO_FORMAT, AUDIO_SAMPLE_RATE, AUDIO_CHANNELS)));
-            var audioOutputs = await AudioRendererBlock.GetDevicesAsync(AudioOutputDeviceAPI.DirectSound);
-            var audioOutputDevice = audioOutputs[cbAudioOutput.SelectedIndex];
-            _audioRenderer = new AudioRendererBlock(audioOutputDevice);
-            _pipelineMain.Connect(_audioBridgeSource, _audioRenderer);
+            // No audio output device: the main pipeline takes the video only.
+            _audioBridgeSource = null;
+            _audioRenderer = null;
+            var audioOutputDevice = (await AudioRendererBlock.GetDevicesAsync(AudioOutputDeviceAPI.DirectSound)).ElementAtOrDefault(cbAudioOutput.SelectedIndex);
+            if (audioOutputDevice != null)
+            {
+                _audioBridgeSource = new BridgeAudioSourceBlock(
+                    new BridgeAudioSourceSettings(AUDIO_ID, new AudioInfoX(AUDIO_FORMAT, AUDIO_SAMPLE_RATE, AUDIO_CHANNELS)));
+                _audioRenderer = new AudioRendererBlock(audioOutputDevice);
+                _pipelineMain.Connect(_audioBridgeSource, _audioRenderer);
+            }
         }
 
         /// <summary>

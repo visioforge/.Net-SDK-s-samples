@@ -227,12 +227,9 @@ namespace Simple_Media_Player_WinUI
             try
             {
                 var audioOutputDevice = (await MediaPlayer1.Audio_OutputDevicesAsync(AudioOutputDeviceAPI.DirectSound)).FirstOrDefault();
-                if (audioOutputDevice == null)
-                {
-                    Debug.WriteLine("No audio output devices available");
-                    return;
-                }
-                MediaPlayer1.Audio_OutputDevice = new AudioRendererSettings(audioOutputDevice);
+                // No audio output device: play the video only.
+                MediaPlayer1.Audio_OutputDevice = audioOutputDevice != null ? new AudioRendererSettings(audioOutputDevice) : null;
+                MediaPlayer1.Audio_Play = audioOutputDevice != null;
 
                 var fileSource = await UniversalSourceSettings.CreateAsync(edFilename.Text);
                 await MediaPlayer1.OpenAsync(fileSource);
