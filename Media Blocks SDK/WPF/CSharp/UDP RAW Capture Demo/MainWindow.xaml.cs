@@ -21,6 +21,11 @@ namespace UDP_RAW_Capture_Demo
     /// </summary>
     public partial class MainWindow : Window
     {
+        // Window_Loaded is still starting the SDK: the init and the device enumeration after it.
+        private bool _loading;
+
+        private bool _closeAfterInit;
+
         private MediaBlocksPipeline _pipeline;
         private UDPRAWSourceBlock _source;
         private TeeBlock _videoTee;
@@ -51,27 +56,16 @@ namespace UDP_RAW_Capture_Demo
         /// </summary>
         private async void Window_Loaded(object sender, RoutedEventArgs e)
         {
+            _loading = true;
             try
             {
                 Title += " [INITIALIZING SDK...]";
                 IsEnabled = false;
 
-                try
-                {
-                    await VisioForgeX.InitSDKAsync();
-                    Title = Title.Replace(" [INITIALIZING SDK...]", "");
-                    Title += $" (SDK v{MediaBlocksPipeline.SDK_Version})";
-                }
-                catch (Exception ex)
-                {
-                    MessageBox.Show($"Failed to initialize SDK: {ex.Message}", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
-                    Close();
-                    return;
-                }
-                finally
-                {
-                    IsEnabled = true;
-                }
+                await VisioForgeX.InitSDKAsync();
+                Title = Title.Replace(" [INITIALIZING SDK...]", "");
+                Title += $" (SDK v{MediaBlocksPipeline.SDK_Version})";
+                if (_closeAfterInit) return;
 
                 edFolder.Text = Environment.GetFolderPath(Environment.SpecialFolder.MyVideos);
 
@@ -81,6 +75,22 @@ namespace UDP_RAW_Capture_Demo
             catch (Exception ex)
             {
                 Debug.WriteLine(ex);
+
+                if (!_closeAfterInit)
+                {
+                    MessageBox.Show($"Failed to initialize SDK: {ex.Message}", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                }
+            }
+            finally
+            {
+                _loading = false;
+
+                IsEnabled = true;
+
+                if (_closeAfterInit)
+                {
+                    Close();
+                }
             }
         }
 
@@ -383,6 +393,14 @@ namespace UDP_RAW_Capture_Demo
         /// </summary>
         private async void Window_Closing(object sender, System.ComponentModel.CancelEventArgs e)
         {
+            // Closed while the SDK starts: close once it is up, the Loaded handler does it.
+            if (_loading)
+            {
+                e.Cancel = true;
+                _closeAfterInit = true;
+                return;
+            }
+
             // async void + Close() race: WPF does not await this handler, so the window could tear
             // down mid-await of CleanupAsync/DestroySDK. Cancel the initial close, tear down
             // asynchronously, then re-invoke Close(); the second invocation sees _isClosing == true

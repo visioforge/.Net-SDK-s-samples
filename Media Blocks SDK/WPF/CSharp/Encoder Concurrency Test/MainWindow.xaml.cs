@@ -18,6 +18,11 @@ namespace EncoderConcurrencyTest
 {
     public partial class MainWindow : Window
     {
+        // Window_Loaded is still starting the SDK: the init and the device enumeration after it.
+        private bool _loading;
+
+        private bool _closeAfterInit;
+
         private readonly List<PipelineTile> _tiles = new List<PipelineTile>();
         private readonly DispatcherTimer _statusTimer = new DispatcherTimer
         {
@@ -57,12 +62,15 @@ namespace EncoderConcurrencyTest
 
         private async void Window_Loaded(object sender, RoutedEventArgs e)
         {
+            _loading = true;
             var originalTitle = Title;
             try
             {
                 Title = originalTitle + " [initializing SDK...]";
                 IsEnabled = false;
                 await VisioForgeX.InitSDKAsync();
+                if (_closeAfterInit) return;
+
                 Title = originalTitle + $" (SDK v{MediaBlocksPipeline.SDK_Version})";
 
                 PopulateEncoderDecoderCombos();
@@ -72,10 +80,15 @@ namespace EncoderConcurrencyTest
             }
             catch (Exception ex)
             {
-                MessageBox.Show("SDK init failed: " + ex.Message);
+                if (!_closeAfterInit)
+                {
+                    MessageBox.Show("SDK init failed: " + ex.Message);
+                }
             }
             finally
             {
+                _loading = false;
+
                 // Always restore a usable window — if init failed the user gets an
                 // error MessageBox but the window must not be stuck disabled with
                 // a "[initializing SDK...]" title suffix.
@@ -83,8 +96,12 @@ namespace EncoderConcurrencyTest
                 {
                     Title = originalTitle;
                 }
-
                 IsEnabled = true;
+
+                if (_closeAfterInit)
+                {
+                    Close();
+                }
             }
         }
 
@@ -576,6 +593,14 @@ namespace EncoderConcurrencyTest
 
         private async void Window_Closing(object sender, System.ComponentModel.CancelEventArgs e)
         {
+            // Closed while the SDK starts: close once it is up, the Loaded handler does it.
+            if (_loading)
+            {
+                e.Cancel = true;
+                _closeAfterInit = true;
+                return;
+            }
+
             // Without cancelling the first close, WPF tears the window down immediately
             // after the first `await` below — every subsequent line then runs against a
             // dead dispatcher and DestroySDK is typically skipped, orphaning native

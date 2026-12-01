@@ -23,6 +23,17 @@ namespace RTSP_RAW_Capture_Demo
     /// </summary>
     public partial class MainWindow : Window
     {
+        // Window_Loaded is still starting the SDK: the init and the device enumeration after it.
+        private bool _loading;
+
+        private bool _closeAfterInit;
+
+        // The teardown is running: the first close is cancelled and re-issued when it ends.
+        private bool _closing;
+
+        // The teardown is done and the window closes for real: let that close through.
+        private bool _readyToClose;
+
         // Preview pipeline (with decoding for display)
         private MediaBlocksPipeline _previewPipeline;
         private RTSPSourceBlock _previewSource;
@@ -49,28 +60,17 @@ namespace RTSP_RAW_Capture_Demo
         /// </summary>
         private async void Window_Loaded(object sender, RoutedEventArgs e)
         {
+            _loading = true;
             try
             {
                 // Initialize SDK
                 Title += " [INITIALIZING SDK...]";
                 IsEnabled = false;
 
-                try
-                {
-                    await VisioForgeX.InitSDKAsync();
-                    Title = Title.Replace(" [INITIALIZING SDK...]", "");
-                    Title += $" (SDK v{MediaBlocksPipeline.SDK_Version})";
-                }
-                catch (Exception ex)
-                {
-                    MessageBox.Show($"Failed to initialize SDK: {ex.Message}", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
-                    Close();
-                    return;
-                }
-                finally
-                {
-                    IsEnabled = true;
-                }
+                await VisioForgeX.InitSDKAsync();
+                Title = Title.Replace(" [INITIALIZING SDK...]", "");
+                Title += $" (SDK v{MediaBlocksPipeline.SDK_Version})";
+                if (_closeAfterInit) return;
 
                 edFilename.Text = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyVideos), "output.mp4");
 
@@ -79,6 +79,22 @@ namespace RTSP_RAW_Capture_Demo
             catch (Exception ex)
             {
                 Debug.WriteLine(ex);
+
+                if (!_closeAfterInit)
+                {
+                    MessageBox.Show($"Failed to initialize SDK: {ex.Message}", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                }
+            }
+            finally
+            {
+                _loading = false;
+
+                IsEnabled = true;
+
+                if (_closeAfterInit)
+                {
+                    Close();
+                }
             }
         }
 
@@ -450,6 +466,31 @@ namespace RTSP_RAW_Capture_Demo
         /// </summary>
         private async void Window_Closing(object sender, System.ComponentModel.CancelEventArgs e)
         {
+            // Closed while the SDK starts: close once it is up, the Loaded handler does it.
+            if (_loading)
+            {
+                e.Cancel = true;
+                _closeAfterInit = true;
+                return;
+            }
+
+            if (_readyToClose)
+            {
+                return; // our own Close() after the teardown: let it through
+            }
+
+            if (_closing)
+            {
+                // The teardown is still running: block the repeated close, or the window
+                // vanishes before the SDK shutdown completes.
+                e.Cancel = true;
+                return;
+            }
+
+            // The teardown awaits: hold the window open until it ends, then close for real.
+            e.Cancel = true;
+            _closing = true;
+
             try
             {
                 // Stop and cleanup preview
@@ -464,6 +505,12 @@ namespace RTSP_RAW_Capture_Demo
             catch (Exception ex)
             {
                 Debug.WriteLine(ex);
+            }
+            finally
+            {
+                // The teardown is done: close for real.
+                _readyToClose = true;
+                _ = Dispatcher.BeginInvoke(new Action(Close));
             }
         }
     }

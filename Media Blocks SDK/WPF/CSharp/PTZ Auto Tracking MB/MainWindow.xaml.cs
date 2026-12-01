@@ -36,6 +36,11 @@ namespace PTZ_Auto_Tracking_MB
     /// </summary>
     public partial class MainWindow : Window
     {
+        // Window_Loaded is still starting the SDK: the init and the device enumeration after it.
+        private bool _loading;
+
+        private bool _closeAfterInit;
+
         private MediaBlocksPipeline _pipeline;
         private RTSPSourceBlock _source;
         private ObjectAnalyticsBlock _analytics;
@@ -320,10 +325,12 @@ namespace PTZ_Auto_Tracking_MB
 
         private async void Window_Loaded(object sender, RoutedEventArgs e)
         {
+            _loading = true;
             try
             {
                 IsEnabled = false;
                 await VisioForgeX.InitSDKAsync();
+                if (_closeAfterInit) return;
 
                 _pipeline = new MediaBlocksPipeline();
                 _pipeline.OnError += Pipeline_OnError;
@@ -343,10 +350,22 @@ namespace PTZ_Auto_Tracking_MB
             catch (Exception ex)
             {
                 Log("load error: " + ex.Message);
+
+                if (!_closeAfterInit)
+                {
+                    MessageBox.Show(this, $"Error during initialization: {ex.Message}", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                }
             }
             finally
             {
+                _loading = false;
+
                 IsEnabled = true;
+
+                if (_closeAfterInit)
+                {
+                    Close();
+                }
             }
         }
 
@@ -788,6 +807,14 @@ namespace PTZ_Auto_Tracking_MB
 
         private async void Window_Closing(object sender, System.ComponentModel.CancelEventArgs e)
         {
+            // Closed while the SDK starts: close once it is up, the Loaded handler does it.
+            if (_loading)
+            {
+                e.Cancel = true;
+                _closeAfterInit = true;
+                return;
+            }
+
             if (_readyToClose)
             {
                 return; // our own programmatic Close() after teardown — let it through

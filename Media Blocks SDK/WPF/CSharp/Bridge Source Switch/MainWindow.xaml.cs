@@ -34,6 +34,11 @@ namespace Bridge_Source_Switch
     /// </summary>
     public partial class MainWindow : Window
     {
+        // Window_Loaded is still starting the SDK: the init and the device enumeration after it.
+        private bool _loading;
+
+        private bool _closeAfterInit;
+
         private bool _closingHandled;
 
         private bool _teardownDone;
@@ -170,24 +175,48 @@ namespace Bridge_Source_Switch
         /// </summary>
         private async void Window_Loaded(object sender, RoutedEventArgs e)
         {
-            // We have to initialize the engine on start
-            Title += "[FIRST TIME LOAD, BUILDING THE REGISTRY...]";
-            this.IsEnabled = false;
-            await VisioForgeX.InitSDKAsync();
-            this.IsEnabled = true;
-            Title = Title.Replace("[FIRST TIME LOAD, BUILDING THE REGISTRY...]", "");
-
-            Title += $" (SDK v{MediaBlocksPipeline.SDK_Version})";
-
-            var audioOutputs = await AudioRendererBlock.GetDevicesAsync(AudioOutputDeviceAPI.DirectSound);
-            foreach (var audioOutput in audioOutputs)
+            _loading = true;
+            try
             {
-                cbAudioOutput.Items.Add(audioOutput.Name);
+                // We have to initialize the engine on start
+                Title += "[FIRST TIME LOAD, BUILDING THE REGISTRY...]";
+                this.IsEnabled = false;
+                await VisioForgeX.InitSDKAsync();
+                if (_closeAfterInit) return;
+
+                this.IsEnabled = true;
+                Title = Title.Replace("[FIRST TIME LOAD, BUILDING THE REGISTRY...]", "");
+
+                Title += $" (SDK v{MediaBlocksPipeline.SDK_Version})";
+
+                var audioOutputs = await AudioRendererBlock.GetDevicesAsync(AudioOutputDeviceAPI.DirectSound);
+                foreach (var audioOutput in audioOutputs)
+                {
+                    cbAudioOutput.Items.Add(audioOutput.Name);
+                }
+
+                if (audioOutputs.Length > 0)
+                {
+                    cbAudioOutput.SelectedIndex = 0;
+                }
             }
-
-            if (audioOutputs.Length > 0)
+            catch (Exception ex)
             {
-                cbAudioOutput.SelectedIndex = 0;
+                System.Diagnostics.Debug.WriteLine(ex);
+
+                if (!_closeAfterInit)
+                {
+                    MessageBox.Show(this, $"Error during initialization: {ex.Message}", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                }
+            }
+            finally
+            {
+                _loading = false;
+
+                if (_closeAfterInit)
+                {
+                    Close();
+                }
             }
         }
 
@@ -291,6 +320,14 @@ namespace Bridge_Source_Switch
         /// </summary>
         private async void Window_Closing(object sender, System.ComponentModel.CancelEventArgs e)
         {
+            // Closed while the SDK starts: close once it is up, the Loaded handler does it.
+            if (_loading)
+            {
+                e.Cancel = true;
+                _closeAfterInit = true;
+                return;
+            }
+
             // The Closing event does not await an async-void handler, so teardown would race with the
             // window tearing down. Cancel every close until teardown is done, then close for real.
             if (_teardownDone)

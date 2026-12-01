@@ -35,6 +35,17 @@ namespace DecklinkFillKeyDemo
     /// </summary>
     public partial class MainWindow : Window
     {
+        // Window_Loaded is still starting the SDK: the init and the device enumeration after it.
+        private bool _loading;
+
+        private bool _closeAfterInit;
+
+        // The teardown is running: the first close is cancelled and re-issued when it ends.
+        private bool _closing;
+
+        // The teardown is done and the window closes for real: let that close through.
+        private bool _readyToClose;
+
         private MediaBlocksPipeline _pipeline;
         private PushVideoSourceBlock _graphicsSource;
         private int _debugFrameCount;
@@ -71,34 +82,58 @@ namespace DecklinkFillKeyDemo
         /// </summary>
         private async void Window_Loaded(object sender, RoutedEventArgs e)
         {
-            // Initialize SDK
-            Title += " [Initializing SDK...]";
-            IsEnabled = false;
-            await VisioForgeX.InitSDKAsync();
-            IsEnabled = true;
-            Title = $"Media Blocks SDK .Net - Decklink Fill+Key Broadcast Demo (SDK v{MediaBlocksPipeline.SDK_Version})";
+            _loading = true;
+            try
+            {
+                // Initialize SDK
+                Title += " [Initializing SDK...]";
+                IsEnabled = false;
+                await VisioForgeX.InitSDKAsync();
+                if (_closeAfterInit) return;
 
-            // Setup timers
-            _captureTimer = new DispatcherTimer();
-            _captureTimer.Tick += CaptureTimer_Tick;
+                IsEnabled = true;
+                Title = $"Media Blocks SDK .Net - Decklink Fill+Key Broadcast Demo (SDK v{MediaBlocksPipeline.SDK_Version})";
 
-            _clockTimer = new DispatcherTimer();
-            _clockTimer.Interval = TimeSpan.FromSeconds(1);
-            _clockTimer.Tick += ClockTimer_Tick;
+                // Setup timers
+                _captureTimer = new DispatcherTimer();
+                _captureTimer.Tick += CaptureTimer_Tick;
 
-            _positionTimer = new System.Timers.Timer(500);
-            _positionTimer.Elapsed += PositionTimer_Elapsed;
+                _clockTimer = new DispatcherTimer();
+                _clockTimer.Interval = TimeSpan.FromSeconds(1);
+                _clockTimer.Tick += ClockTimer_Tick;
 
-            // Load devices
-            await LoadDecklinkDevices();
+                _positionTimer = new System.Timers.Timer(500);
+                _positionTimer.Elapsed += PositionTimer_Elapsed;
 
-            // Create initial graphics overlay
-            CreateGraphicsOverlay();
+                // Load devices
+                await LoadDecklinkDevices();
 
-            // Set default video mode
-            cbVideoMode.SelectedIndex = 0; // HD1080p25
+                // Create initial graphics overlay
+                CreateGraphicsOverlay();
 
-            Log("Application initialized. Ready to broadcast.");
+                // Set default video mode
+                cbVideoMode.SelectedIndex = 0; // HD1080p25
+
+                Log("Application initialized. Ready to broadcast.");
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine(ex);
+
+                if (!_closeAfterInit)
+                {
+                    MessageBox.Show(this, $"Error during initialization: {ex.Message}", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                }
+            }
+            finally
+            {
+                _loading = false;
+
+                if (_closeAfterInit)
+                {
+                    Close();
+                }
+            }
         }
 
         private async System.Threading.Tasks.Task LoadDecklinkDevices()
@@ -923,16 +958,54 @@ namespace DecklinkFillKeyDemo
         /// </summary>
         private async void Window_Closing(object sender, System.ComponentModel.CancelEventArgs e)
         {
-            if (_isRunning)
+            // Closed while the SDK starts: close once it is up, the Loaded handler does it.
+            if (_loading)
             {
-                await StopBroadcast();
+                e.Cancel = true;
+                _closeAfterInit = true;
+                return;
             }
 
-            _captureTimer?.Stop();
-            _clockTimer?.Stop();
-            _positionTimer?.Stop();
-            _positionTimer?.Dispose();
-            _frame.Free();
+            if (_readyToClose)
+            {
+                return; // our own Close() after the teardown: let it through
+            }
+
+            if (_closing)
+            {
+                // The teardown is still running: block the repeated close, or the window
+                // vanishes before the SDK shutdown completes.
+                e.Cancel = true;
+                return;
+            }
+
+            // The teardown awaits: hold the window open until it ends, then close for real.
+            e.Cancel = true;
+            _closing = true;
+
+            try
+            {
+                if (_isRunning)
+                {
+                    await StopBroadcast();
+                }
+
+                _captureTimer?.Stop();
+                _clockTimer?.Stop();
+                _positionTimer?.Stop();
+                _positionTimer?.Dispose();
+                _frame.Free();
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine(ex);
+            }
+            finally
+            {
+                // The teardown is done: close for real.
+                _readyToClose = true;
+                _ = Dispatcher.BeginInvoke(new Action(Close));
+            }
         }
     }
 }

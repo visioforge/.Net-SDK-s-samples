@@ -26,6 +26,17 @@ namespace RIST_Streamer_Demo
     /// </summary>
     public partial class MainWindow : Window
     {
+        // Window_Loaded is still starting the SDK: the init and the device enumeration after it.
+        private bool _loading;
+
+        private bool _closeAfterInit;
+
+        // The teardown is running: the first close is cancelled and re-issued when it ends.
+        private bool _closing;
+
+        // The teardown is done and the window closes for real: let that close through.
+        private bool _readyToClose;
+
         private MediaBlocksPipeline _pipeline;
 
         private VideoRendererBlock _videoRenderer;
@@ -84,28 +95,52 @@ namespace RIST_Streamer_Demo
 
         private async void Window_Loaded(object sender, RoutedEventArgs e)
         {
-            Title += " [FIRST TIME LOAD, BUILDING THE REGISTRY...]";
-            this.IsEnabled = false;
-            await VisioForgeX.InitSDKAsync();
-            this.IsEnabled = true;
-            Title = Title.Replace(" [FIRST TIME LOAD, BUILDING THE REGISTRY...]", "");
+            _loading = true;
+            try
+            {
+                Title += " [FIRST TIME LOAD, BUILDING THE REGISTRY...]";
+                this.IsEnabled = false;
+                await VisioForgeX.InitSDKAsync();
+                if (_closeAfterInit) return;
 
-            DeviceEnumerator.Shared.OnVideoSourceAdded += DeviceEnumerator_OnVideoSourceAdded;
-            DeviceEnumerator.Shared.OnAudioSourceAdded += DeviceEnumerator_OnAudioSourceAdded;
+                this.IsEnabled = true;
+                Title = Title.Replace(" [FIRST TIME LOAD, BUILDING THE REGISTRY...]", "");
 
-            _timer = new System.Timers.Timer(500);
-            _timer.Elapsed += _timer_Elapsed;
+                DeviceEnumerator.Shared.OnVideoSourceAdded += DeviceEnumerator_OnVideoSourceAdded;
+                DeviceEnumerator.Shared.OnAudioSourceAdded += DeviceEnumerator_OnAudioSourceAdded;
 
-            _pipeline = new MediaBlocksPipeline();
-            _pipeline.OnError += Pipeline_OnError;
+                _timer = new System.Timers.Timer(500);
+                _timer.Elapsed += _timer_Elapsed;
 
-            Title += $" (SDK v{MediaBlocksPipeline.SDK_Version})";
+                _pipeline = new MediaBlocksPipeline();
+                _pipeline.OnError += Pipeline_OnError;
 
-            cbAudioInput.Items.Add("None");
-            cbAudioInput.SelectedIndex = 0;
+                Title += $" (SDK v{MediaBlocksPipeline.SDK_Version})";
 
-            await DeviceEnumerator.Shared.StartVideoSourceMonitorAsync();
-            await DeviceEnumerator.Shared.StartAudioSourceMonitorAsync();
+                cbAudioInput.Items.Add("None");
+                cbAudioInput.SelectedIndex = 0;
+
+                await DeviceEnumerator.Shared.StartVideoSourceMonitorAsync();
+                await DeviceEnumerator.Shared.StartAudioSourceMonitorAsync();
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine(ex);
+
+                if (!_closeAfterInit)
+                {
+                    MessageBox.Show(this, $"Error during initialization: {ex.Message}", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                }
+            }
+            finally
+            {
+                _loading = false;
+
+                if (_closeAfterInit)
+                {
+                    Close();
+                }
+            }
         }
 
         private async void _timer_Elapsed(object sender, System.Timers.ElapsedEventArgs e)
@@ -275,19 +310,57 @@ namespace RIST_Streamer_Demo
 
         private async void Window_Closing(object sender, System.ComponentModel.CancelEventArgs e)
         {
-            _timer?.Stop();
-
-            if (_pipeline != null)
+            // Closed while the SDK starts: close once it is up, the Loaded handler does it.
+            if (_loading)
             {
-                await _pipeline.StopAsync();
-
-                _pipeline.OnError -= Pipeline_OnError;
-
-                await _pipeline.DisposeAsync();
-                _pipeline = null;
+                e.Cancel = true;
+                _closeAfterInit = true;
+                return;
             }
 
-            VisioForgeX.DestroySDK();
+            if (_readyToClose)
+            {
+                return; // our own Close() after the teardown: let it through
+            }
+
+            if (_closing)
+            {
+                // The teardown is still running: block the repeated close, or the window
+                // vanishes before the SDK shutdown completes.
+                e.Cancel = true;
+                return;
+            }
+
+            // The teardown awaits: hold the window open until it ends, then close for real.
+            e.Cancel = true;
+            _closing = true;
+
+            try
+            {
+                _timer?.Stop();
+
+                if (_pipeline != null)
+                {
+                    await _pipeline.StopAsync();
+
+                    _pipeline.OnError -= Pipeline_OnError;
+
+                    await _pipeline.DisposeAsync();
+                    _pipeline = null;
+                }
+
+                VisioForgeX.DestroySDK();
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine(ex);
+            }
+            finally
+            {
+                // The teardown is done: close for real.
+                _readyToClose = true;
+                _ = Dispatcher.BeginInvoke(new Action(Close));
+            }
         }
 
         private async void cbVideoInput_SelectionChanged(object sender, SelectionChangedEventArgs e)

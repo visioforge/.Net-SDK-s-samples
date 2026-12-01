@@ -24,6 +24,11 @@ namespace RTSP_WHEP_Camera_Grid_Demo
     /// </summary>
     public partial class MainWindow : Window
     {
+        // Window_Loaded is still starting the SDK: the init and the device enumeration after it.
+        private bool _loading;
+
+        private bool _closeAfterInit;
+
         private const int FirstWhepPort = 9100;
 
         private readonly List<(Uri Url, string Login, string Password)> _cameras = new();
@@ -54,11 +59,14 @@ namespace RTSP_WHEP_Camera_Grid_Demo
 
         private async void Window_Loaded(object sender, RoutedEventArgs e)
         {
+            _loading = true;
             Title += " [FIRST TIME LOAD, BUILDING THE REGISTRY...]";
             IsEnabled = false;
             try
             {
                 await VisioForgeX.InitSDKAsync();
+                if (_closeAfterInit) return;
+
                 Title += $" (SDK v{MediaBlocksPipeline.SDK_Version})";
 
                 if (!WHEPServerSinkBlock.IsAvailable())
@@ -71,11 +79,23 @@ namespace RTSP_WHEP_Camera_Grid_Demo
             {
                 Log(ex.Message);
                 btStart.IsEnabled = false;
+
+                if (!_closeAfterInit)
+                {
+                    MessageBox.Show(this, $"Error during initialization: {ex.Message}", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                }
             }
             finally
             {
+                _loading = false;
+
                 IsEnabled = true;
                 Title = Title.Replace(" [FIRST TIME LOAD, BUILDING THE REGISTRY...]", "");
+
+                if (_closeAfterInit)
+                {
+                    Close();
+                }
             }
         }
 
@@ -375,6 +395,14 @@ namespace RTSP_WHEP_Camera_Grid_Demo
 
         private async void Window_Closing(object sender, System.ComponentModel.CancelEventArgs e)
         {
+            // Closed while the SDK starts: close once it is up, the Loaded handler does it.
+            if (_loading)
+            {
+                e.Cancel = true;
+                _closeAfterInit = true;
+                return;
+            }
+
             // Stop the pipeline first, then close for real.
             if (_pipeline != null || !_stop.IsCompleted)
             {

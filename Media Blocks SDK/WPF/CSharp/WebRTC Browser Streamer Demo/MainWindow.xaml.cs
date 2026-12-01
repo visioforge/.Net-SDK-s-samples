@@ -27,6 +27,11 @@ namespace WebRTC_Browser_Streamer_Demo
     /// </summary>
     public partial class MainWindow : Window
     {
+        // Window_Loaded is still starting the SDK: the init and the device enumeration after it.
+        private bool _loading;
+
+        private bool _closeAfterInit;
+
         private MediaBlocksPipeline _pipeline;
 
         private WebRTCSinkBlock _webrtcSink;
@@ -57,11 +62,14 @@ namespace WebRTC_Browser_Streamer_Demo
 
         private async void Window_Loaded(object sender, RoutedEventArgs e)
         {
+            _loading = true;
             try
             {
                 Title += " [FIRST TIME LOAD, BUILDING THE REGISTRY...]";
                 IsEnabled = false;
                 await VisioForgeX.InitSDKAsync();
+                if (_closeAfterInit) return;
+
                 IsEnabled = true;
                 Title = Title.Replace(" [FIRST TIME LOAD, BUILDING THE REGISTRY...]", "");
                 Title += $" (SDK v{MediaBlocksPipeline.SDK_Version})";
@@ -99,7 +107,20 @@ namespace WebRTC_Browser_Streamer_Demo
                 Debug.WriteLine(ex);
                 IsEnabled = true;
                 Title = Title.Replace(" [FIRST TIME LOAD, BUILDING THE REGISTRY...]", "");
-                MessageBox.Show(this, $"Initialization failed: {ex.Message}");
+
+                if (!_closeAfterInit)
+                {
+                    MessageBox.Show(this, $"Initialization failed: {ex.Message}");
+                }
+            }
+            finally
+            {
+                _loading = false;
+
+                if (_closeAfterInit)
+                {
+                    Close();
+                }
             }
         }
 
@@ -312,6 +333,14 @@ namespace WebRTC_Browser_Streamer_Demo
 
         private async void Window_Closing(object sender, System.ComponentModel.CancelEventArgs e)
         {
+            // Closed while the SDK starts: close once it is up, the Loaded handler does it.
+            if (_loading)
+            {
+                e.Cancel = true;
+                _closeAfterInit = true;
+                return;
+            }
+
             if (_canClose)
             {
                 return;

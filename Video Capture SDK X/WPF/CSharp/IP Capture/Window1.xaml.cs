@@ -38,6 +38,13 @@ namespace IP_Capture
     /// </summary>
     public partial class Window1 : IDisposable
     {
+
+        // The teardown is running: the first close is cancelled and re-issued when it ends.
+        private bool _closing;
+
+        // The teardown is done and the window closes for real: let that close through.
+        private bool _readyToClose;
+
         private UniversalOutputDialog mpegTSSettingsDialog;
 
         private UniversalOutputDialog movSettingsDialog;
@@ -64,6 +71,11 @@ namespace IP_Capture
         private VideoCaptureCoreX VideoCapture1;
 
         private bool disposedValue;
+
+        /// <summary>
+        /// Set when the user presses Stop, so a Start cancelled by it is not reported as a failed connection.
+        /// </summary>
+        private bool _stopRequested;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="Window1"/> class.
@@ -210,6 +222,12 @@ namespace IP_Capture
                 MessageBox.Show(this, "Enter the camera URL, or select the NDI engine to use a listed NDI source.");
                 return;
             }
+
+            // A Start on a running engine is refused by the SDK ("already running" or "paused, call ResumeAsync"),
+            // so the button is the guard: disabled until Stop or a failed start.
+            _stopRequested = false;
+            btStart.IsEnabled = false;
+            var started = false;
 
             try
             {
@@ -401,19 +419,40 @@ namespace IP_Capture
 
                 VideoCapture1.Snapshot_Grabber_Enabled = true;
 
-                await VideoCapture1.StartAsync();
+                if (!await VideoCapture1.StartAsync())
+                {
+                    // Stop during the start cancels it and returns false; that is not a connection error.
+                    if (_stopRequested)
+                    {
+                        return;
+                    }
+
+                    // A refused connection (an RTSP 401, say) fails the start instead of throwing; the source error is in the Log tab.
+                    tcMain.SelectedIndex = 2;
+                    MessageBox.Show(this, "Unable to start the capture. The Log tab shows the reason.", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+
+                    return;
+                }
+
+                started = true;
 
                 //if (rbCapture.IsChecked == true)
                 //{
                 //    await VideoCapture1.StartCaptureAsync(0, edOutput.Text);
                 //}
 
-                tcMain.SelectedIndex = 3;
                 tmRecording.Start();
             }
             catch (Exception ex)
             {
                 MessageBox.Show(ex.Message, "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+            finally
+            {
+                if (!started)
+                {
+                    btStart.IsEnabled = true;
+                }
             }
         }
 
@@ -425,6 +464,7 @@ namespace IP_Capture
         /// <param name="e">The <see cref="RoutedEventArgs"/> instance containing the event data.</param>
         private async void btStop_Click(object sender, RoutedEventArgs e)
         {
+            _stopRequested = true;
             tmRecording.Stop();
 
             if (rbCapture.IsChecked == true)
@@ -433,6 +473,8 @@ namespace IP_Capture
             }
 
             await VideoCapture1.StopAsync();
+
+            btStart.IsEnabled = true;
         }
 
         /// <summary>
@@ -984,9 +1026,39 @@ namespace IP_Capture
         /// <param name="e">The <see cref="System.ComponentModel.CancelEventArgs"/> instance containing the event data.</param>
         private async void Window_Closing(object sender, System.ComponentModel.CancelEventArgs e)
         {
-            await DestroyEngineAsync();
+            if (_readyToClose)
+            {
+                return; // our own Close() after the teardown: let it through
+            }
 
-            VisioForgeX.DestroySDK();
+            if (_closing)
+            {
+                // The teardown is still running: block the repeated close, or the window
+                // vanishes before the SDK shutdown completes.
+                e.Cancel = true;
+                return;
+            }
+
+            // The teardown awaits: hold the window open until it ends, then close for real.
+            e.Cancel = true;
+            _closing = true;
+
+            try
+            {
+                await DestroyEngineAsync();
+
+                VisioForgeX.DestroySDK();
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine(ex);
+            }
+            finally
+            {
+                // The teardown is done: close for real.
+                _readyToClose = true;
+                _ = Dispatcher.BeginInvoke(new Action(Close));
+            }
         }
 
         /// <summary>

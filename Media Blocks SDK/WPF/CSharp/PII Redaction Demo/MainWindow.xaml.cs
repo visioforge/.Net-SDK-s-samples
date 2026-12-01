@@ -26,6 +26,11 @@ namespace PII_Redaction_Demo
     /// </summary>
     public partial class MainWindow : Window
     {
+        // Window_Loaded is still starting the SDK: the init and the device enumeration after it.
+        private bool _loading;
+
+        private bool _closeAfterInit;
+
         private MediaBlocksPipeline _pipeline;
 
         private VideoRendererBlock _videoRenderer;
@@ -112,19 +117,13 @@ namespace PII_Redaction_Demo
 
         private async void Window_Loaded(object sender, RoutedEventArgs e)
         {
+            _loading = true;
             try
             {
                 Title += "[FIRST TIME LOAD, BUILDING THE REGISTRY...]";
                 this.IsEnabled = false;
-                try
-                {
-                    await VisioForgeX.InitSDKAsync();
-                }
-                finally
-                {
-                    this.IsEnabled = true;
-                    Title = Title.Replace("[FIRST TIME LOAD, BUILDING THE REGISTRY...]", string.Empty);
-                }
+                await VisioForgeX.InitSDKAsync();
+                if (_closeAfterInit) return;
 
                 _timer = new System.Windows.Threading.DispatcherTimer
                 {
@@ -174,6 +173,23 @@ namespace PII_Redaction_Demo
             catch (Exception ex)
             {
                 Debug.WriteLine(ex);
+
+                if (!_closeAfterInit)
+                {
+                    MessageBox.Show(this, $"Error during initialization: {ex.Message}", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                }
+            }
+            finally
+            {
+                _loading = false;
+
+                this.IsEnabled = true;
+                Title = Title.Replace("[FIRST TIME LOAD, BUILDING THE REGISTRY...]", string.Empty);
+
+                if (_closeAfterInit)
+                {
+                    Close();
+                }
             }
         }
 
@@ -307,6 +323,14 @@ namespace PII_Redaction_Demo
 
         private async void Window_Closing(object sender, System.ComponentModel.CancelEventArgs e)
         {
+            // Closed while the SDK starts: close once it is up, the Loaded handler does it.
+            if (_loading)
+            {
+                e.Cancel = true;
+                _closeAfterInit = true;
+                return;
+            }
+
             // Once cleanup has completed, let the real close proceed.
             if (_cleanupFinished)
             {

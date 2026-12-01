@@ -15,6 +15,13 @@ namespace ONVIF_Manager
     /// </summary>
     public partial class MainWindow : Window
     {
+
+        // The teardown is running: the first close is cancelled and re-issued when it ends.
+        private bool _closing;
+
+        // The teardown is done and the window closes for real: let that close through.
+        private bool _readyToClose;
+
         private ONVIFClientX? onvifClient;
 
         public MainWindow()
@@ -329,8 +336,38 @@ namespace ONVIF_Manager
         /// <param name="e">The <see cref="CancelEventArgs"/> instance containing the event data.</param>
         private async void MainWindow_Closing(object sender, CancelEventArgs e)
         {
-            await CleanupDeviceAsync();
-            VisioForgeX.DestroySDK();
+            if (_readyToClose)
+            {
+                return; // our own Close() after the teardown: let it through
+            }
+
+            if (_closing)
+            {
+                // The teardown is still running: block the repeated close, or the window
+                // vanishes before the SDK shutdown completes.
+                e.Cancel = true;
+                return;
+            }
+
+            // The teardown awaits: hold the window open until it ends, then close for real.
+            e.Cancel = true;
+            _closing = true;
+
+            try
+            {
+                await CleanupDeviceAsync();
+                VisioForgeX.DestroySDK();
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine(ex);
+            }
+            finally
+            {
+                // The teardown is done: close for real.
+                _readyToClose = true;
+                _ = Dispatcher.BeginInvoke(new Action(Close));
+            }
         }
     }
 

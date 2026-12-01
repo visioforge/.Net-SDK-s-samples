@@ -27,6 +27,11 @@ namespace GenICam_Source_Demo
     /// </summary>
     public partial class MainWindow : Window
     {
+        // Window_Loaded is still starting the SDK: the init and the device enumeration after it.
+        private bool _loading;
+
+        private bool _closeAfterInit;
+
         private MediaBlocksPipeline _pipeline;
         private VideoRendererBlock _videoRenderer;
         private MediaBlock _source;
@@ -339,36 +344,46 @@ namespace GenICam_Source_Demo
         /// </summary>
         private async void Window_Loaded(object sender, RoutedEventArgs e)
         {
+            _loading = true;
             try
             {
                 // We have to initialize the engine on start
                 Title += "[FIRST TIME LOAD, BUILDING THE REGISTRY...]";
                 this.IsEnabled = false;
 
-                try
-                {
-                    await VisioForgeX.InitSDKAsync();
-                    this.IsEnabled = true;
-                    Title = Title.Replace("[FIRST TIME LOAD, BUILDING THE REGISTRY...]", "");
+                await VisioForgeX.InitSDKAsync();
+                if (_closeAfterInit) return;
 
-                    CreateEngine();
+                this.IsEnabled = true;
+                Title = Title.Replace("[FIRST TIME LOAD, BUILDING THE REGISTRY...]", "");
 
-                    Title += $" (SDK v{MediaBlocksPipeline.SDK_Version})";
+                CreateEngine();
 
-                    tmRecording.Elapsed += (senderx, args) => { UpdateRecordingTime(); };
+                Title += $" (SDK v{MediaBlocksPipeline.SDK_Version})";
 
-                    await LoadCameraList();
-                }
-                catch (Exception ex)
-                {
-                    MessageBox.Show($"Error initializing SDK: {ex.Message}");
-                    this.IsEnabled = true;
-                    Title = Title.Replace("[FIRST TIME LOAD, BUILDING THE REGISTRY...]", " - ERROR");
-                }
+                tmRecording.Elapsed += (senderx, args) => { UpdateRecordingTime(); };
+
+                await LoadCameraList();
             }
             catch (Exception ex)
             {
                 Debug.WriteLine(ex);
+                this.IsEnabled = true;
+                Title = Title.Replace("[FIRST TIME LOAD, BUILDING THE REGISTRY...]", " - ERROR");
+
+                if (!_closeAfterInit)
+                {
+                    MessageBox.Show($"Error initializing SDK: {ex.Message}");
+                }
+            }
+            finally
+            {
+                _loading = false;
+
+                if (_closeAfterInit)
+                {
+                    Close();
+                }
             }
         }
 
@@ -377,6 +392,14 @@ namespace GenICam_Source_Demo
         /// </summary>
         private void Window_Closing(object sender, System.ComponentModel.CancelEventArgs e)
         {
+            // Closed while the SDK starts: close once it is up, the Loaded handler does it.
+            if (_loading)
+            {
+                e.Cancel = true;
+                _closeAfterInit = true;
+                return;
+            }
+
             try
             {
                 if (!string.IsNullOrEmpty(_currentCameraDeviceId))

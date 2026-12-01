@@ -26,6 +26,11 @@ namespace VLM_Captioning_Demo
     /// </summary>
     public partial class MainWindow : Window
     {
+        // Window_Loaded is still starting the SDK: the init and the device enumeration after it.
+        private bool _loading;
+
+        private bool _closeAfterInit;
+
         // Base URL for the downloadable ONNX model assets (weights are not shipped with the SDK).
         private const string ModelsReleaseUrl =
             "https://github.com/visioforge/.Net-SDK-s-samples/releases/download/onnx-models-v2";
@@ -96,12 +101,14 @@ namespace VLM_Captioning_Demo
 
         private async void Window_Loaded(object sender, RoutedEventArgs e)
         {
+            _loading = true;
             try
             {
                 Title += "[FIRST TIME LOAD, BUILDING THE REGISTRY...]";
                 IsEnabled = false;
                 try { await VisioForgeX.InitSDKAsync(); }
                 finally { IsEnabled = true; Title = Title.Replace("[FIRST TIME LOAD, BUILDING THE REGISTRY...]", string.Empty); }
+                if (_closeAfterInit) return;
 
                 _timer = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(500) };
                 _timer.Tick += Timer_Tick;
@@ -128,7 +135,24 @@ namespace VLM_Captioning_Demo
                 mmLog.Text += "ONNX Runtime providers: " + string.Join(", ", providers) + Environment.NewLine;
                 mmLog.Text += "Models are cached under %USERPROFILE%/VisioForge/models/vlm. Weights are NOT shipped with the SDK." + Environment.NewLine;
             }
-            catch (Exception ex) { Debug.WriteLine(ex); }
+            catch (Exception ex)
+            {
+                Debug.WriteLine(ex);
+
+                if (!_closeAfterInit)
+                {
+                    MessageBox.Show(this, $"Error during initialization: {ex.Message}", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                }
+            }
+            finally
+            {
+                _loading = false;
+
+                if (_closeAfterInit)
+                {
+                    Close();
+                }
+            }
         }
 
         private async void Timer_Tick(object sender, EventArgs e)
@@ -145,6 +169,14 @@ namespace VLM_Captioning_Demo
 
         private async void Window_Closing(object sender, System.ComponentModel.CancelEventArgs e)
         {
+            // Closed while the SDK starts: close once it is up, the Loaded handler does it.
+            if (_loading)
+            {
+                e.Cancel = true;
+                _closeAfterInit = true;
+                return;
+            }
+
             if (_cleanupFinished) return;
             e.Cancel = true;
             if (_isClosing) return;

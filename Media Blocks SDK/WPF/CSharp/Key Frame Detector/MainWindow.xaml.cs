@@ -24,6 +24,11 @@ namespace key_frame_detector_mb
     /// </summary>
     public partial class MainWindow : Window
     {
+        // Window_Loaded is still starting the SDK: the init and the device enumeration after it.
+        private bool _loading;
+
+        private bool _closeAfterInit;
+
         private MediaBlocksPipeline _pipeline;
 
         private System.Timers.Timer _timer;
@@ -38,9 +43,11 @@ namespace key_frame_detector_mb
         /// </summary>
         private async void Window_Loaded(object sender, RoutedEventArgs e)
         {
+            _loading = true;
             try
             {
                 await VisioForgeX.InitSDKAsync();
+                if (_closeAfterInit) return;
 
                 Title += $" (SDK v{MediaBlocksPipeline.SDK_Version})";
 
@@ -69,6 +76,20 @@ namespace key_frame_detector_mb
             catch (Exception ex)
             {
                 Debug.WriteLine(ex);
+
+                if (!_closeAfterInit)
+                {
+                    MessageBox.Show(this, $"Error during initialization: {ex.Message}", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                }
+            }
+            finally
+            {
+                _loading = false;
+
+                if (_closeAfterInit)
+                {
+                    Close();
+                }
             }
         }
 
@@ -77,6 +98,14 @@ namespace key_frame_detector_mb
         /// </summary>
         private void Window_Closing(object sender, System.ComponentModel.CancelEventArgs e)
         {
+            // Closed while the SDK starts: close once it is up, the Loaded handler does it.
+            if (_loading)
+            {
+                e.Cancel = true;
+                _closeAfterInit = true;
+                return;
+            }
+
             VisioForgeX.DestroySDK();
         }
 

@@ -43,6 +43,11 @@ namespace Main_Demo
         private volatile bool _closing;
 
         /// <summary>
+        /// Set when the user presses Stop, so the OnStop it raises is not reported as the end of the file.
+        /// </summary>
+        private bool _stopRequested;
+
+        /// <summary>
         /// Initializes a new instance of the <see cref="Form1"/> class.
         /// </summary>
         public Form1()
@@ -423,6 +428,11 @@ namespace Main_Demo
 
                 mmLog.Text = "";
 
+                // A Start on a playing player stops it first; that stop is not the end of the file.
+                _stopRequested = true;
+                await _player.StopAsync();
+                _stopRequested = false;
+
                 tbSpeed.Value = 10;
                 _player.Debug_Mode = cbDebugMode.Checked;
                 _player.Debug_Dir = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "VisioForge");
@@ -590,8 +600,10 @@ namespace Main_Demo
         {
             tmPosition.Stop();
 
-            if (_closing)
+            // OnStop also reports a stop the user asked for; only the end of the file is "playback complete".
+            if (_closing || _stopRequested)
             {
+                _stopRequested = false;
                 return;
             }
 
@@ -625,6 +637,8 @@ namespace Main_Demo
         private async void btStop_Click(object sender, EventArgs e)
         {
             tmPosition.Stop();
+
+            _stopRequested = true;
 
             await _player.StopAsync();
 

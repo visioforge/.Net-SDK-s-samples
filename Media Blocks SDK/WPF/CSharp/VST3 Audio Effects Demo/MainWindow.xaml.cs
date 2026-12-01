@@ -28,6 +28,11 @@ namespace VST3_Audio_Effects_Demo_MB
     /// </summary>
     public partial class MainWindow : Window
     {
+        // Window_Loaded is still starting the SDK: the init and the device enumeration after it.
+        private bool _loading;
+
+        private bool _closeAfterInit;
+
         private const int MaxEffects = 4;
 
         /// <summary>
@@ -67,10 +72,13 @@ namespace VST3_Audio_Effects_Demo_MB
 
         private async void Window_Loaded(object sender, RoutedEventArgs e)
         {
+            _loading = true;
             try
             {
                 IsEnabled = false;
                 await VisioForgeX.InitSDKAsync();
+                if (_closeAfterInit) return;
+
                 IsEnabled = true;
                 Title += $" (SDK v{MediaBlocksPipeline.SDK_Version})";
 
@@ -116,6 +124,20 @@ namespace VST3_Audio_Effects_Demo_MB
             catch (Exception ex)
             {
                 Log(ex.Message);
+
+                if (!_closeAfterInit)
+                {
+                    MessageBox.Show(this, $"Error during initialization: {ex.Message}", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                }
+            }
+            finally
+            {
+                _loading = false;
+
+                if (_closeAfterInit)
+                {
+                    Close();
+                }
             }
         }
 
@@ -508,6 +530,14 @@ namespace VST3_Audio_Effects_Demo_MB
 
         private async void Window_Closing(object sender, CancelEventArgs e)
         {
+            // Closed while the SDK starts: close once it is up, the Loaded handler does it.
+            if (_loading)
+            {
+                e.Cancel = true;
+                _closeAfterInit = true;
+                return;
+            }
+
             if (_closed)
             {
                 return;

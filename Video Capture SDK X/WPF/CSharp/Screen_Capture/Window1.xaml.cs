@@ -38,6 +38,13 @@ namespace Screen_Capture_X
     /// </summary>
     public partial class Window1 : IDisposable
     {
+
+        // The teardown is running: the first close is cancelled and re-issued when it ends.
+        private bool _closing;
+
+        // The teardown is done and the window closes for real: let that close through.
+        private bool _readyToClose;
+
         private UniversalOutputDialog mpegTSSettingsDialog;
 
         private UniversalOutputDialog movSettingsDialog;
@@ -49,6 +56,8 @@ namespace Screen_Capture_X
         private UniversalOutputDialog webMSettingsDialog;
 
         private System.Timers.Timer tmRecording = new System.Timers.Timer(1000);
+
+        private readonly Stopwatch _recordingWatch = new Stopwatch();
 
         private VideoCaptureCoreX VideoCapture1;
 
@@ -88,6 +97,25 @@ namespace Screen_Capture_X
             VideoCapture1 = new VideoCaptureCoreX(VideoView1 as IVideoView);
 
             VideoCapture1.OnError += VideoCapture1_OnError;
+            VideoCapture1.OnOutputStarted += VideoCapture1_OnOutputStarted;
+            VideoCapture1.OnOutputStopped += VideoCapture1_OnOutputStopped;
+        }
+
+        /// <summary>
+        /// Starts the recording timer when an output starts writing.
+        /// </summary>
+        private void VideoCapture1_OnOutputStarted(object sender, int index)
+        {
+            _recordingWatch.Restart();
+            tmRecording.Start();
+        }
+
+        /// <summary>
+        /// Stops the recording timer when an output stops writing.
+        /// </summary>
+        private void VideoCapture1_OnOutputStopped(object sender, int index)
+        {
+            tmRecording.Stop();
         }
 
         /// <summary>
@@ -99,6 +127,8 @@ namespace Screen_Capture_X
             if (VideoCapture1 != null)
             {
                 VideoCapture1.OnError -= VideoCapture1_OnError;
+                VideoCapture1.OnOutputStarted -= VideoCapture1_OnOutputStarted;
+                VideoCapture1.OnOutputStopped -= VideoCapture1_OnOutputStopped;
 
                 await VideoCapture1.DisposeAsync();
                 VideoCapture1 = null;
@@ -411,6 +441,10 @@ namespace Screen_Capture_X
         /// <param name="e">The <see cref="RoutedEventArgs"/> instance containing the event data.</param>
         private async void btStart_Click(object sender, RoutedEventArgs e)
         {
+            // A second Start while the pipeline is building would clear the outputs mid-build and throw, so the
+            // button is the guard: disabled until Stop or a failed start.
+            btStart.IsEnabled = false;
+
             mmLog.Clear();
 
             VideoCapture1.Debug_Mode = cbDebugMode.IsChecked == true;
@@ -466,6 +500,7 @@ namespace Screen_Capture_X
                         var deviceItem = (await DeviceEnumerator.Shared.AudioOutputsAsync(AudioOutputDeviceAPI.WASAPI2)).FirstOrDefault(device => device.Name == cbAudioLoopbackDevice.Text);
                         if (deviceItem == null)
                         {
+                            btStart.IsEnabled = true;
                             return;
                         }
 
@@ -547,12 +582,20 @@ namespace Screen_Capture_X
                             break;
                         }
                 }
+
+                // Outputs_Clear stopped any running output without its event; nothing records until Start capture.
+                tmRecording.Stop();
+                _recordingWatch.Reset();
+                lbTimestamp.Text = "Recording time: 00:00:00";
             }
 
-            await VideoCapture1.StartAsync();
+            if (!await VideoCapture1.StartAsync())
+            {
+                btStart.IsEnabled = true;
+                return;
+            }
 
             tcMain.SelectedIndex = 2;
-            tmRecording.Start();
 
             //VideoCapture1.Debug_SavePipeline("videocapturex");
         }
@@ -562,12 +605,7 @@ namespace Screen_Capture_X
         /// </summary>
         private void UpdateRecordingTime()
         {
-            var ts = VideoCapture1.Duration();
-
-            if (Math.Abs(ts.TotalMilliseconds) < 0.01)
-            {
-                return;
-            }
+            var ts = _recordingWatch.Elapsed;
 
             Dispatcher.BeginInvoke((Action)(() =>
            {
@@ -586,6 +624,8 @@ namespace Screen_Capture_X
             tmRecording.Stop();
 
             await VideoCapture1.StopAsync();
+
+            btStart.IsEnabled = true;
         }
 
         /// <summary>
@@ -753,9 +793,39 @@ namespace Screen_Capture_X
         /// <param name="e">The <see cref="System.ComponentModel.CancelEventArgs"/> instance containing the event data.</param>
         private async void Window_Closing(object sender, System.ComponentModel.CancelEventArgs e)
         {
-            await DestroyEngineAsync();
+            if (_readyToClose)
+            {
+                return; // our own Close() after the teardown: let it through
+            }
 
-            VisioForgeX.DestroySDK();
+            if (_closing)
+            {
+                // The teardown is still running: block the repeated close, or the window
+                // vanishes before the SDK shutdown completes.
+                e.Cancel = true;
+                return;
+            }
+
+            // The teardown awaits: hold the window open until it ends, then close for real.
+            e.Cancel = true;
+            _closing = true;
+
+            try
+            {
+                await DestroyEngineAsync();
+
+                VisioForgeX.DestroySDK();
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine(ex);
+            }
+            finally
+            {
+                // The teardown is done: close for real.
+                _readyToClose = true;
+                _ = Dispatcher.BeginInvoke(new Action(Close));
+            }
         }
 
         /// <summary>

@@ -19,6 +19,11 @@ namespace ASIO_Audio_Demo_MB
     /// </summary>
     public partial class MainWindow : Window
     {
+        // Window_Loaded is still starting the SDK: the init and the device enumeration after it.
+        private bool _loading;
+
+        private bool _closeAfterInit;
+
         private MediaBlocksPipeline _pipeline;
 
         public MainWindow()
@@ -28,31 +33,55 @@ namespace ASIO_Audio_Demo_MB
 
         private async void Window_Loaded(object sender, RoutedEventArgs e)
         {
-            IsEnabled = false;
-            await VisioForgeX.InitSDKAsync();
-            IsEnabled = true;
-
-            Title += $" (SDK v{MediaBlocksPipeline.SDK_Version})";
-            edOutputFile.Text = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyMusic), "asio.wav");
-
-            // ASIO devices come from the regular device enumerator, filtered by API.
-            foreach (var device in await ASIOSourceBlock.GetDevicesAsync())
+            _loading = true;
+            try
             {
-                cbInputDevice.Items.Add(device.DisplayName);
+                IsEnabled = false;
+                await VisioForgeX.InitSDKAsync();
+                if (_closeAfterInit) return;
+
+                IsEnabled = true;
+
+                Title += $" (SDK v{MediaBlocksPipeline.SDK_Version})";
+                edOutputFile.Text = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyMusic), "asio.wav");
+
+                // ASIO devices come from the regular device enumerator, filtered by API.
+                foreach (var device in await ASIOSourceBlock.GetDevicesAsync())
+                {
+                    cbInputDevice.Items.Add(device.DisplayName);
+                }
+
+                foreach (var device in await ASIOSinkBlock.GetDevicesAsync())
+                {
+                    cbOutputDevice.Items.Add(device.DisplayName);
+                }
+
+                cbInputDevice.SelectedIndex = cbInputDevice.Items.Count > 0 ? 0 : -1;
+                cbOutputDevice.SelectedIndex = cbOutputDevice.Items.Count > 0 ? 0 : -1;
+
+                if (cbInputDevice.Items.Count == 0 || cbOutputDevice.Items.Count == 0)
+                {
+                    Log("No ASIO input or output device found. Install the device's ASIO driver, or FlexASIO / ASIO4ALL.");
+                    btStart.IsEnabled = false;
+                }
             }
-
-            foreach (var device in await ASIOSinkBlock.GetDevicesAsync())
+            catch (Exception ex)
             {
-                cbOutputDevice.Items.Add(device.DisplayName);
+                System.Diagnostics.Debug.WriteLine(ex);
+
+                if (!_closeAfterInit)
+                {
+                    MessageBox.Show(this, $"Error during initialization: {ex.Message}", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                }
             }
-
-            cbInputDevice.SelectedIndex = cbInputDevice.Items.Count > 0 ? 0 : -1;
-            cbOutputDevice.SelectedIndex = cbOutputDevice.Items.Count > 0 ? 0 : -1;
-
-            if (cbInputDevice.Items.Count == 0 || cbOutputDevice.Items.Count == 0)
+            finally
             {
-                Log("No ASIO input or output device found. Install the device's ASIO driver, or FlexASIO / ASIO4ALL.");
-                btStart.IsEnabled = false;
+                _loading = false;
+
+                if (_closeAfterInit)
+                {
+                    Close();
+                }
             }
         }
 
@@ -153,6 +182,14 @@ namespace ASIO_Audio_Demo_MB
 
         private async void Window_Closing(object sender, System.ComponentModel.CancelEventArgs e)
         {
+            // Closed while the SDK starts: close once it is up, the Loaded handler does it.
+            if (_loading)
+            {
+                e.Cancel = true;
+                _closeAfterInit = true;
+                return;
+            }
+
             if (_pipeline == null)
             {
                 VisioForgeX.DestroySDK();

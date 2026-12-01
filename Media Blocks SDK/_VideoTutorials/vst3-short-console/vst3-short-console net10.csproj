@@ -21,10 +21,10 @@
   </ItemGroup>
   <!-- Adds carries the VST 3 host: VST3AudioBlock. -->
   <ItemGroup>
-    <PackageReference Include="VisioForge.CrossPlatform.Core.Windows.x64" Version="[2026.11.30]" />
-    <PackageReference Include="VisioForge.CrossPlatform.Core.Windows.Adds.x64" Version="[2026.11.29]" />
+    <PackageReference Include="VisioForge.CrossPlatform.Core.Windows.x64" Version="[2026.12.1]" />
+    <PackageReference Include="VisioForge.CrossPlatform.Core.Windows.Adds.x64" Version="[2026.12.1]" />
   </ItemGroup>
   <ItemGroup>
-    <PackageReference Include="VisioForge.DotNet.MediaBlocks" Version="[2026.11.30]" />
+    <PackageReference Include="VisioForge.DotNet.MediaBlocks" Version="[2026.12.1]" />
   </ItemGroup>
 </Project>

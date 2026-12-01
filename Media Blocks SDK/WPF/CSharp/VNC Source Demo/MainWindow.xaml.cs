@@ -19,6 +19,11 @@ namespace VNC_Source_Demo
     /// </summary>
     public partial class MainWindow : Window
     {
+        // Window_Loaded is still starting the SDK: the init and the device enumeration after it.
+        private bool _loading;
+
+        private bool _closeAfterInit;
+
         private MediaBlocksPipeline _pipeline;
 
         private VideoRendererBlock _videoRenderer;
@@ -152,12 +157,15 @@ namespace VNC_Source_Demo
         /// </summary>
         private async void Window_Loaded(object sender, RoutedEventArgs e)
         {
+            _loading = true;
             try
             {
                 // We have to initialize the engine on start
                 Title += "[FIRST TIME LOAD, BUILDING THE REGISTRY...]";
                 this.IsEnabled = false;
                 await VisioForgeX.InitSDKAsync();
+                if (_closeAfterInit) return;
+
                 this.IsEnabled = true;
                 Title = Title.Replace("[FIRST TIME LOAD, BUILDING THE REGISTRY...]", "");
 
@@ -170,6 +178,20 @@ namespace VNC_Source_Demo
             catch (Exception ex)
             {
                 Debug.WriteLine(ex);
+
+                if (!_closeAfterInit)
+                {
+                    MessageBox.Show(this, $"Error during initialization: {ex.Message}", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                }
+            }
+            finally
+            {
+                _loading = false;
+
+                if (_closeAfterInit)
+                {
+                    Close();
+                }
             }
         }
 
@@ -178,6 +200,14 @@ namespace VNC_Source_Demo
         /// </summary>
         private void Window_Closing(object sender, System.ComponentModel.CancelEventArgs e)
         {
+            // Closed while the SDK starts: close once it is up, the Loaded handler does it.
+            if (_loading)
+            {
+                e.Cancel = true;
+                _closeAfterInit = true;
+                return;
+            }
+
             VisioForgeX.DestroySDK();
         }
     }

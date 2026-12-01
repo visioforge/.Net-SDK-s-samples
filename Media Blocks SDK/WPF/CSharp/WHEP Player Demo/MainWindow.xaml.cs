@@ -16,6 +16,11 @@ namespace WHEP_Player_Demo
 {
     public partial class MainWindow : Window
     {
+        // Window_Loaded is still starting the SDK: the init and the device enumeration after it.
+        private bool _loading;
+
+        private bool _closeAfterInit;
+
         private MediaBlocksPipeline _pipeline;
 
         private Task<bool> _start = Task.FromResult(true);
@@ -29,23 +34,34 @@ namespace WHEP_Player_Demo
 
         private async void Window_Loaded(object sender, RoutedEventArgs e)
         {
+            _loading = true;
             try
             {
                 await VisioForgeX.InitSDKAsync();
+                if (_closeAfterInit) return;
+                if (!WHEPSourceBlock.IsAvailable())
+                {
+                    lbStatus.Text = "whepclientsrc is missing: add the VisioForge.CrossPlatform.Core.Windows.Adds.x64 package.";
+                    return;
+                }
+                btStart.IsEnabled = true;
             }
             catch (Exception ex)
             {
-                lbStatus.Text = ex.Message;
-                return;
+                if (!_closeAfterInit)
+                {
+                    lbStatus.Text = ex.Message;
+                }
             }
-
-            if (!WHEPSourceBlock.IsAvailable())
+            finally
             {
-                lbStatus.Text = "whepclientsrc is missing: add the VisioForge.CrossPlatform.Core.Windows.Adds.x64 package.";
-                return;
-            }
+                _loading = false;
 
-            btStart.IsEnabled = true;
+                if (_closeAfterInit)
+                {
+                    Close();
+                }
+            }
         }
 
         private async void btStart_Click(object sender, RoutedEventArgs e)
@@ -179,6 +195,14 @@ namespace WHEP_Player_Demo
 
         private async void Window_Closing(object sender, CancelEventArgs e)
         {
+            // Closed while the SDK starts: close once it is up, the Loaded handler does it.
+            if (_loading)
+            {
+                e.Cancel = true;
+                _closeAfterInit = true;
+                return;
+            }
+
             // Stop the pipeline first, then close for real.
             if (_pipeline != null || !_stop.IsCompleted)
             {

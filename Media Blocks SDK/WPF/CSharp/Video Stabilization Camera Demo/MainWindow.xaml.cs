@@ -25,6 +25,11 @@ namespace Video_Stabilization_Camera_Demo
     /// </summary>
     public partial class MainWindow : Window
     {
+        // Window_Loaded is still starting the SDK: the init and the device enumeration after it.
+        private bool _loading;
+
+        private bool _closeAfterInit;
+
         private MediaBlocksPipeline _pipeline;
         private SystemVideoSourceBlock _videoSource;
         private VideoStabilizationBlock _stab;
@@ -52,20 +57,18 @@ namespace Video_Stabilization_Camera_Demo
 
         private async void Window_Loaded(object sender, RoutedEventArgs e)
         {
+            _loading = true;
             try
             {
                 IsEnabled = false;
                 await VisioForgeX.InitSDKAsync();
-
-                // The registry build takes a while on a fresh machine - the user may have closed the window by now.
-                if (_isClosing) return;
+                if (_closeAfterInit) return;
 
                 _pipeline = new MediaBlocksPipeline();
                 _pipeline.OnError += Pipeline_OnError;
                 _pipeline.OnStop += Pipeline_OnStop;
 
                 _cameras = await DeviceEnumerator.Shared.VideoSourcesAsync();
-                if (_isClosing) return;
 
                 foreach (var camera in _cameras ?? Array.Empty<VideoCaptureDeviceInfo>())
                 {
@@ -88,13 +91,25 @@ namespace Video_Stabilization_Camera_Demo
             catch (Exception ex)
             {
                 Log("load error: " + ex.Message);
+
+                if (!_closeAfterInit)
+                {
+                    MessageBox.Show(this, $"Error during initialization: {ex.Message}", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                }
             }
             finally
             {
+                _loading = false;
+
                 if (!_isClosing)
                 {
                     IsEnabled = true;
                     UpdateSettingsLabels();
+                }
+
+                if (_closeAfterInit)
+                {
+                    Close();
                 }
             }
         }
@@ -317,6 +332,14 @@ namespace Video_Stabilization_Camera_Demo
 
         private async void Window_Closing(object sender, System.ComponentModel.CancelEventArgs e)
         {
+            // Closed while the SDK starts: close once it is up, the Loaded handler does it.
+            if (_loading)
+            {
+                e.Cancel = true;
+                _closeAfterInit = true;
+                return;
+            }
+
             if (_isClosing) return;
 
             // Cancel the close, tear the pipeline down asynchronously, then close for real.

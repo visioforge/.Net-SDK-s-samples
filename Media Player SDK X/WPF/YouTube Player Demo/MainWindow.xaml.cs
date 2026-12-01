@@ -26,6 +26,13 @@ namespace youtube_player_x
     /// </summary>
     public partial class MainWindow : Window
     {
+
+        // The teardown is running: the first close is cancelled and re-issued when it ends.
+        private bool _closing;
+
+        // The teardown is done and the window closes for real: let that close through.
+        private bool _readyToClose;
+
         /// <summary>
         /// Video-only format list populated by Read Formats.
         /// </summary>
@@ -1125,6 +1132,23 @@ namespace youtube_player_x
         /// </summary>
         private async void Window_Closing(object sender, System.ComponentModel.CancelEventArgs e)
         {
+            if (_readyToClose)
+            {
+                return; // our own Close() after the teardown: let it through
+            }
+
+            if (_closing)
+            {
+                // The teardown is still running: block the repeated close, or the window
+                // vanishes before the SDK shutdown completes.
+                e.Cancel = true;
+                return;
+            }
+
+            // The teardown awaits: hold the window open until it ends, then close for real.
+            e.Cancel = true;
+            _closing = true;
+
             try
             {
                 StopTimer();
@@ -1144,6 +1168,9 @@ namespace youtube_player_x
                 {
                     Debug.WriteLine(ex);
                 }
+                // The teardown is done: close for real.
+                _readyToClose = true;
+                _ = Dispatcher.BeginInvoke(new Action(Close));
             }
         }
     }

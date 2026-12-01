@@ -21,6 +21,11 @@ namespace MediaBlocks_UNC_Player_Demo_WPF
     /// </summary>
     public partial class MainWindow : Window
     {
+        // Window_Loaded is still starting the SDK: the init and the device enumeration after it.
+        private bool _loading;
+
+        private bool _closeAfterInit;
+
         private System.Timers.Timer _timer;
 
         private volatile bool _timerFlag;
@@ -49,11 +54,14 @@ namespace MediaBlocks_UNC_Player_Demo_WPF
 
         private async void Window_Loaded(object sender, RoutedEventArgs e)
         {
+            _loading = true;
             try
             {
                 Title += " [FIRST TIME LOAD, BUILDING THE REGISTRY...]";
                 this.IsEnabled = false;
                 await VisioForgeX.InitSDKAsync();
+                if (_closeAfterInit) return;
+
                 this.IsEnabled = true;
                 Title = Title.Replace(" [FIRST TIME LOAD, BUILDING THE REGISTRY...]", "");
 
@@ -77,6 +85,20 @@ namespace MediaBlocks_UNC_Player_Demo_WPF
             catch (Exception ex)
             {
                 Debug.WriteLine(ex);
+
+                if (!_closeAfterInit)
+                {
+                    MessageBox.Show(this, $"Error during initialization: {ex.Message}", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                }
+            }
+            finally
+            {
+                _loading = false;
+
+                if (_closeAfterInit)
+                {
+                    Close();
+                }
             }
         }
 
@@ -346,6 +368,14 @@ namespace MediaBlocks_UNC_Player_Demo_WPF
 
         private void Window_Closing(object sender, System.ComponentModel.CancelEventArgs e)
         {
+            // Closed while the SDK starts: close once it is up, the Loaded handler does it.
+            if (_loading)
+            {
+                e.Cancel = true;
+                _closeAfterInit = true;
+                return;
+            }
+
             _timer?.Stop();
 
             DestroyEngine();

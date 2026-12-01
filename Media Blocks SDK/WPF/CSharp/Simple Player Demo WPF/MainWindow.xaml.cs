@@ -25,6 +25,11 @@ namespace MediaBlocks_Simple_Player_Demo_WPF
     /// </summary>
     public partial class MainWindow : Window
     {
+        private bool _closeAfterInit;
+
+        // Window_Loaded is still starting the SDK: the init and the device enumeration after it.
+        private bool _loading;
+
         /// <summary>
         /// The update timer.
         /// </summary>
@@ -75,12 +80,15 @@ namespace MediaBlocks_Simple_Player_Demo_WPF
         /// <param name="e">The <see cref="RoutedEventArgs"/> instance containing the event data.</param>
         private async void Window_Loaded(object sender, RoutedEventArgs e)
         {
+            _loading = true;
             try
             {
                 // We have to initialize the engine on start
                 Title += " [FIRST TIME LOAD, BUILDING THE REGISTRY...]";
                 this.IsEnabled = false;
                 await VisioForgeX.InitSDKAsync();
+                if (_closeAfterInit) return;
+
                 this.IsEnabled = true;
                 Title = Title.Replace(" [FIRST TIME LOAD, BUILDING THE REGISTRY...]", "");
 
@@ -104,6 +112,20 @@ namespace MediaBlocks_Simple_Player_Demo_WPF
             catch (Exception ex)
             {
                 Debug.WriteLine(ex);
+
+                if (!_closeAfterInit)
+                {
+                    MessageBox.Show(this, $"Error during initialization: {ex.Message}", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                }
+            }
+            finally
+            {
+                _loading = false;
+
+                if (_closeAfterInit)
+                {
+                    Close();
+                }
             }
         }
 
@@ -386,7 +408,15 @@ namespace MediaBlocks_Simple_Player_Demo_WPF
         /// <param name="e">The <see cref="System.ComponentModel.CancelEventArgs"/> instance containing the event data.</param>
         private void Window_Closing(object sender, System.ComponentModel.CancelEventArgs e)
         {
-            _timer.Stop();
+            // Closed while the SDK starts: close once it is up, the Loaded handler does it.
+            if (_loading)
+            {
+                e.Cancel = true;
+                _closeAfterInit = true;
+                return;
+            }
+
+            _timer?.Stop();
 
             if (_pipeline != null)
             {

@@ -33,6 +33,17 @@ namespace Overlay_Manager_Demo
     /// </summary>
     public partial class MainWindow : Window
     {
+        // Window_Loaded is still starting the SDK: the init and the device enumeration after it.
+        private bool _loading;
+
+        private bool _closeAfterInit;
+
+        // The teardown is running: the first close is cancelled and re-issued when it ends.
+        private bool _closing;
+
+        // The teardown is done and the window closes for real: let that close through.
+        private bool _readyToClose;
+
         private System.Timers.Timer _timer;
 
         private volatile bool _timerFlag;
@@ -89,19 +100,46 @@ namespace Overlay_Manager_Demo
         /// </summary>
         private async void Window_Loaded(object sender, RoutedEventArgs e)
         {
-            // We have to initialize the engine on start
-            Title += "[FIRST TIME LOAD, BUILDING THE REGISTRY...]";
-            this.IsEnabled = false;
-            await VisioForgeX.InitSDKAsync();
-            this.IsEnabled = true;
-            Title = Title.Replace("[FIRST TIME LOAD, BUILDING THE REGISTRY...]", "");
+            _loading = true;
+            try
+            {
+                // We have to initialize the engine on start
+                Title += "[FIRST TIME LOAD, BUILDING THE REGISTRY...]";
+                this.IsEnabled = false;
+                await VisioForgeX.InitSDKAsync();
+                if (_closeAfterInit) return;
 
-            _timer = new System.Timers.Timer(500);
-            _timer.Elapsed += _timer_Elapsed;
+                this.IsEnabled = true;
+                Title = Title.Replace("[FIRST TIME LOAD, BUILDING THE REGISTRY...]", "");
 
-            Title += $" (SDK v{MediaBlocksPipeline.SDK_Version})";
+                _timer = new System.Timers.Timer(500);
+                _timer.Elapsed += _timer_Elapsed;
 
-            _overlayManager = new OverlayManagerBlock();
+                Title += $" (SDK v{MediaBlocksPipeline.SDK_Version})";
+
+                _overlayManager = new OverlayManagerBlock();
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine(ex);
+
+                // A failed start leaves the window open: it must stay usable.
+                this.IsEnabled = true;
+
+                if (!_closeAfterInit)
+                {
+                    MessageBox.Show(this, ex.Message, "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                }
+            }
+            finally
+            {
+                _loading = false;
+
+                if (_closeAfterInit)
+                {
+                    Close();
+                }
+            }
         }
 
         /// <summary>
@@ -160,36 +198,44 @@ namespace Overlay_Manager_Demo
         /// </summary>
         private async void _timer_Elapsed(object sender, System.Timers.ElapsedEventArgs e)
         {
-            _timerFlag = true;
-
-            var position = await _pipeline.Position_GetAsync();
-            var duration = await _pipeline.DurationAsync();
-
-            Dispatcher.Invoke((Action)(() =>
+            try
             {
-                // Playback has stopped: keep the reset label.
-                if (!_timer.Enabled)
+                _timerFlag = true;
+
+                var position = await _pipeline.Position_GetAsync();
+                var duration = await _pipeline.DurationAsync();
+
+                Dispatcher.Invoke((Action)(() =>
                 {
-                    return;
-                }
+                    // Playback has stopped: keep the reset label.
+                    if (!_timer.Enabled)
+                    {
+                        return;
+                    }
 
-                // At the end of the file the pipeline may already report 0: keep the last real duration.
-                if (duration > TimeSpan.Zero)
-                {
-                    _duration = duration;
-                }
+                    // At the end of the file the pipeline may already report 0: keep the last real duration.
+                    if (duration > TimeSpan.Zero)
+                    {
+                        _duration = duration;
+                    }
 
-                tbTimeline.Maximum = (int)duration.TotalSeconds;
+                    tbTimeline.Maximum = (int)duration.TotalSeconds;
 
-                lbTime.Text = position.ToString("hh\\:mm\\:ss") + " | " + duration.ToString("hh\\:mm\\:ss");
+                    lbTime.Text = position.ToString("hh\\:mm\\:ss") + " | " + duration.ToString("hh\\:mm\\:ss");
 
-                if (tbTimeline.Maximum >= position.TotalSeconds)
-                {
-                    tbTimeline.Value = (int)position.TotalSeconds;
-                }
-            }));
+                    if (tbTimeline.Maximum >= position.TotalSeconds)
+                    {
+                        tbTimeline.Value = (int)position.TotalSeconds;
+                    }
+                }));
 
-            _timerFlag = false;
+                _timerFlag = false;
+            }
+            catch (Exception ex)
+            {
+                // A failed tick (a pipeline disposed under it) must not take the process down.
+                System.Diagnostics.Debug.WriteLine(ex);
+            }
         }
 
         /// <summary>
@@ -333,84 +379,121 @@ namespace Overlay_Manager_Demo
         /// </summary>
         private async void Window_Closing(object sender, System.ComponentModel.CancelEventArgs e)
         {
-            _timer.Stop();
-
-            Thread.Sleep(100);
-
-            // Dispose video overlays
-            foreach (var videoOverlay in _videoOverlays)
+            // Closed while the SDK starts: close once it is up, the Loaded handler does it.
+            if (_loading)
             {
-                videoOverlay?.Dispose();
-            }
-            _videoOverlays.Clear();
-
-            // Close all external VideoView windows
-            foreach (var window in _videoOverlayWindows.Values)
-            {
-                window?.ForceClose();
-            }
-            _videoOverlayWindows.Clear();
-
-            // Dispose Decklink overlays
-            foreach (var decklinkOverlay in _decklinkOverlays)
-            {
-                decklinkOverlay?.Dispose();
-            }
-            _decklinkOverlays.Clear();
-
-            // Dispose NDI overlays
-            foreach (var ndiOverlay in _ndiOverlays)
-            {
-                ndiOverlay?.Dispose();
-            }
-            _ndiOverlays.Clear();
-
-            // Dispose WebView2 overlays
-            foreach (var wv2Overlay in _webView2Overlays)
-            {
-                wv2Overlay?.Dispose();
-            }
-            _webView2Overlays.Clear();
-
-            // Dispose overlay groups
-            foreach (var overlayGroup in _overlayGroups)
-            {
-                overlayGroup?.Dispose();
-            }
-            _overlayGroups.Clear();
-
-            // Clear image sequence overlays
-            _imageSequenceOverlays.Clear();
-
-            // Dispose WPF overlays
-            foreach (var wpfOverlay in _wpfOverlays)
-            {
-                wpfOverlay?.Dispose();
-            }
-            _wpfOverlays.Clear();
-
-            // Dispose cached SkiaSharp resources (fonts, paints for overlay callbacks)
-            foreach (var resource in _skiaResources)
-            {
-                resource?.Dispose();
-            }
-            _skiaResources.Clear();
-
-            // Clear zoom/pan/fade overlays
-            _currentZoom = null;
-            _panOverlays.Clear();
-            _fadeOverlays.Clear();
-
-            if (_pipeline != null)
-            {
-                _pipeline.OnStop -= Pipeline_OnStop;
-                _pipeline.OnError -= Pipeline_OnError;
-                _pipeline.Stop();
+                e.Cancel = true;
+                _closeAfterInit = true;
+                return;
             }
 
-            await DestroyEngineAsync();
+            if (_readyToClose)
+            {
+                return; // our own Close() after the teardown: let it through
+            }
 
-            VisioForgeX.DestroySDK();
+            if (_closing)
+            {
+                // The teardown is still running: block the repeated close, or the window
+                // vanishes before the SDK shutdown completes.
+                e.Cancel = true;
+                return;
+            }
+
+            // The teardown awaits: hold the window open until it ends, then close for real.
+            e.Cancel = true;
+            _closing = true;
+
+            try
+            {
+                _timer?.Stop();
+
+                // Dispose video overlays
+                foreach (var videoOverlay in _videoOverlays)
+                {
+                    videoOverlay?.Dispose();
+                }
+                _videoOverlays.Clear();
+
+                // Close all external VideoView windows
+                foreach (var window in _videoOverlayWindows.Values)
+                {
+                    window?.ForceClose();
+                }
+                _videoOverlayWindows.Clear();
+
+                // Dispose Decklink overlays
+                foreach (var decklinkOverlay in _decklinkOverlays)
+                {
+                    decklinkOverlay?.Dispose();
+                }
+                _decklinkOverlays.Clear();
+
+                // Dispose NDI overlays
+                foreach (var ndiOverlay in _ndiOverlays)
+                {
+                    ndiOverlay?.Dispose();
+                }
+                _ndiOverlays.Clear();
+
+                // Dispose WebView2 overlays
+                foreach (var wv2Overlay in _webView2Overlays)
+                {
+                    wv2Overlay?.Dispose();
+                }
+                _webView2Overlays.Clear();
+
+                // Dispose overlay groups
+                foreach (var overlayGroup in _overlayGroups)
+                {
+                    overlayGroup?.Dispose();
+                }
+                _overlayGroups.Clear();
+
+                // Clear image sequence overlays
+                _imageSequenceOverlays.Clear();
+
+                // Dispose WPF overlays
+                foreach (var wpfOverlay in _wpfOverlays)
+                {
+                    wpfOverlay?.Dispose();
+                }
+                _wpfOverlays.Clear();
+
+                // Dispose cached SkiaSharp resources (fonts, paints for overlay callbacks)
+                foreach (var resource in _skiaResources)
+                {
+                    resource?.Dispose();
+                }
+                _skiaResources.Clear();
+
+                // Clear zoom/pan/fade overlays
+                _currentZoom = null;
+                _panOverlays.Clear();
+                _fadeOverlays.Clear();
+
+                if (_pipeline != null)
+                {
+                    _pipeline.OnStop -= Pipeline_OnStop;
+                    _pipeline.OnError -= Pipeline_OnError;
+                    _pipeline.Stop();
+                }
+
+                await DestroyEngineAsync();
+
+                VisioForgeX.DestroySDK();
+            }
+            catch (Exception ex)
+            {
+                // A failed teardown must not take the process down on close.
+                System.Diagnostics.Debug.WriteLine(ex);
+            }
+            finally
+            {
+                // The teardown is done: close for real.
+                _readyToClose = true;
+                _ = Dispatcher.BeginInvoke(new Action(Close));
+            }
         }
 
         /// <summary>

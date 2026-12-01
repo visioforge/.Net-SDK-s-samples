@@ -25,6 +25,17 @@ namespace Decklink_Player_Demo_X
     /// </summary>
     public partial class MainWindow : Window
     {
+        private bool _closeAfterInit;
+
+        // The teardown is running: the first close is cancelled and re-issued when it ends.
+        private bool _closing;
+
+        // The teardown is done and the window closes for real: let that close through.
+        private bool _readyToClose;
+
+        // Window_Loaded is still starting the SDK: the init and the device enumeration after it.
+        private bool _loading;
+
         /// <summary>
         /// The timer for UI updates.
         /// </summary>
@@ -63,12 +74,15 @@ namespace Decklink_Player_Demo_X
         /// </summary>
         private async void Window_Loaded(object sender, RoutedEventArgs e)
         {
+            _loading = true;
             try
             {
                 // We have to initialize the engine on start
                 Title += " [FIRST TIME LOAD, BUILDING THE REGISTRY...]";
                 this.IsEnabled = false;
                 await VisioForgeX.InitSDKAsync();
+                if (_closeAfterInit) return;
+
                 this.IsEnabled = true;
                 Title = Title.Replace(" [FIRST TIME LOAD, BUILDING THE REGISTRY...]", "");
 
@@ -121,6 +135,20 @@ namespace Decklink_Player_Demo_X
             catch (Exception ex)
             {
                 System.Diagnostics.Debug.WriteLine($"Window_Loaded error: {ex.Message}");
+
+                if (!_closeAfterInit)
+                {
+                    MessageBox.Show(this, $"Error during initialization: {ex.Message}", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                }
+            }
+            finally
+            {
+                _loading = false;
+
+                if (_closeAfterInit)
+                {
+                    Close();
+                }
             }
         }
 
@@ -392,9 +420,34 @@ namespace Decklink_Player_Demo_X
         /// </summary>
         private async void Window_Closing(object sender, System.ComponentModel.CancelEventArgs e)
         {
+            // Closed while the SDK starts: close once it is up, the Loaded handler does it.
+            if (_loading)
+            {
+                e.Cancel = true;
+                _closeAfterInit = true;
+                return;
+            }
+
+            if (_readyToClose)
+            {
+                return; // our own Close() after the teardown: let it through
+            }
+
+            if (_closing)
+            {
+                // The teardown is still running: block the repeated close, or the window
+                // vanishes before the SDK shutdown completes.
+                e.Cancel = true;
+                return;
+            }
+
+            // The teardown awaits: hold the window open until it ends, then close for real.
+            e.Cancel = true;
+            _closing = true;
+
             try
             {
-                _timer.Stop();
+                _timer?.Stop();
 
                 _isClosing = true;
 
@@ -405,6 +458,12 @@ namespace Decklink_Player_Demo_X
             catch (Exception ex)
             {
                 System.Diagnostics.Debug.WriteLine($"Window closing error: {ex.Message}");
+            }
+            finally
+            {
+                // The teardown is done: close for real.
+                _readyToClose = true;
+                _ = Dispatcher.BeginInvoke(new Action(Close));
             }
         }
     }
