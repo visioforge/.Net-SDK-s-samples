@@ -1,0 +1,48 @@
+<Window x:Class="HttpSourceAuthWpf.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vf="clr-namespace:VisioForge.Core.UI.WPF;assembly=VisioForge.Core"
+        Title="HTTP Stream Player" Height="600" Width="1000"
+        Loaded="Window_Loaded" Closing="Window_Closing">
+    <Grid Margin="10">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="280" />
+        </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <vf:VideoView x:Name="VideoView1" Background="Black" />
+
+        <TextBlock x:Name="lbTime" Grid.Row="1" Margin="0,10,0,0" Text="00:00:00 / 00:00:00" />
+
+        <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,10,0,0">
+            <Button x:Name="btPlay" Content="Play" Width="90" IsEnabled="False" Click="btPlay_Click" />
+            <Button x:Name="btStop" Content="Stop" Width="90" Margin="10,0,0,0" IsEnabled="False"
+                    Click="btStop_Click" />
+        </StackPanel>
+
+        <StackPanel Grid.Column="1" Grid.RowSpan="3" Margin="10,0,0,0">
+            <Label Content="URL" />
+            <TextBox x:Name="edUrl" Text="http://localhost:8080/movie.mp4" />
+            <CheckBox x:Name="cbLive" Content="Live stream" Margin="0,5,0,0" />
+
+            <Label Content="User name" Margin="0,10,0,0" />
+            <TextBox x:Name="edUser" />
+            <Label Content="Password" />
+            <PasswordBox x:Name="edPassword" />
+
+            <Label Content="Header name" Margin="0,10,0,0" />
+            <TextBox x:Name="edHeaderName" />
+            <Label Content="Header value" />
+            <TextBox x:Name="edHeaderValue" />
+
+            <Label Content="Log" Margin="0,10,0,0" />
+            <TextBox x:Name="edLog" Height="120" IsReadOnly="True" TextWrapping="Wrap"
+                     VerticalScrollBarVisibility="Auto" />
+        </StackPanel>
+    </Grid>
+</Window>
