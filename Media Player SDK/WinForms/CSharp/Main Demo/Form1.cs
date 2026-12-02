@@ -606,8 +606,8 @@ namespace Media_Player_Demo
                 (MediaPlayer1.Source_Mode == MediaPlayerSourceMode.FFMPEG) ||
                 (MediaPlayer1.Source_Mode == MediaPlayerSourceMode.Encrypted_File_DS))
             {
-                // "Read info" button
-                if (sender != null)
+                // "Read info" button; IsFilePlayable answers for the FFMPEG source mode
+                if (sender != null && MediaPlayer1.Source_Mode == MediaPlayerSourceMode.FFMPEG)
                 {
                     FilePlaybackError ErrorCode;
                     string ErrorText;

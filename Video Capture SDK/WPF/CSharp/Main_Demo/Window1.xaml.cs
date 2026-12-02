@@ -1455,40 +1455,6 @@ namespace Main_Demo
 
                     case 6:
                         {
-                            if (rbNetworkSSSoftware.IsChecked == true)
-                            {
-                                VideoCapture1.Network_Streaming_Format = NetworkStreamingFormat.SSF_H264_AAC_SW;
-
-                                var mp4Output = new MP4Output();
-                                SetMP4Output(ref mp4Output);
-                                VideoCapture1.Network_Streaming_Output = mp4Output;
-                            }
-                            else
-                            {
-                                VideoCapture1.Network_Streaming_Format = NetworkStreamingFormat.SSF_FFMPEG_EXE;
-
-                                var ffmpegOutput = new FFMPEGEXEOutput();
-
-                                if (rbNetworkSSFFMPEGDefault.IsChecked == true)
-                                {
-                                    ffmpegOutput.FillDefaults(DefaultsProfile.MP4_H264_AAC, true);
-                                }
-                                else
-                                {
-                                    SetFFMPEGEXEOutput(ref ffmpegOutput);
-                                }
-
-                                ffmpegOutput.OutputMuxer = OutputMuxer.ISMV;
-                                ffmpegOutput.UsePipe = cbNetworkSSUsePipes.IsChecked == true;
-                                VideoCapture1.Network_Streaming_Output = ffmpegOutput;
-                            }
-
-                            VideoCapture1.Network_Streaming_URL = edNetworkSSURL.Text;
-
-                            break;
-                        }
-                    case 7:
-                        {
                             VideoCapture1.Network_Streaming_Format = NetworkStreamingFormat.HLS;
 
                             var hls = new HLSOutput
@@ -1516,7 +1482,7 @@ namespace Main_Demo
 
                             break;
                         }
-                    case 8:
+                    case 7:
                         {
                             VideoCapture1.Network_Streaming_Format = NetworkStreamingFormat.External;
 
@@ -4254,17 +4220,6 @@ namespace Main_Demo
                 edFaceTrackingFaces.Text += "(" + faceRectangle.Left + ", " + faceRectangle.Top + "), ("
                                             + faceRectangle.Width + ", " + faceRectangle.Height + ")" + Environment.NewLine;
             }
-        }
-
-        /// <summary>
-        /// Label 1291 copy mouse down.
-        /// </summary>
-        /// <param name="sender">The sender.</param>
-        /// <param name="e">The <see cref="MouseButtonEventArgs"/> instance containing the event data.</param>
-        private void label1291_Copy_MouseDown(object sender, MouseButtonEventArgs e)
-        {
-            var startInfo = new ProcessStartInfo("explorer.exe", HelpLinks.IISSmoothStreaming);
-            Process.Start(startInfo);
         }
 
         #region Full screen

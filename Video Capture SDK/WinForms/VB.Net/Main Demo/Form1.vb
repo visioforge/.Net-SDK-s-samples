@@ -1828,30 +1828,6 @@ Public Class Form1
 
                 VideoCapture1.Network_Streaming_URL = edNetworkUDPURL.Text
             Case 5
-                If (rbNetworkSSSoftware.Checked) Then
-                    VideoCapture1.Network_Streaming_Format = NetworkStreamingFormat.SSF_H264_AAC_SW
-
-                    Dim mp4Output As MP4Output = New MP4Output()
-                    SetMP4Output(mp4Output)
-                    VideoCapture1.Network_Streaming_Output = mp4Output
-                Else
-                    VideoCapture1.Network_Streaming_Format = NetworkStreamingFormat.SSF_FFMPEG_EXE
-
-                    Dim ffmpegOutput As FFMPEGEXEOutput = New FFMPEGEXEOutput()
-
-                    If (rbNetworkSSFFMPEGDefault.Checked) Then
-                        ffmpegOutput.FillDefaults(DefaultsProfile.MP4_H264_AAC, True)
-                    Else
-                        SetFFMPEGEXEOutput(ffmpegOutput)
-                    End If
-
-                    ffmpegOutput.OutputMuxer = OutputMuxer.ISMV
-                    ffmpegOutput.UsePipe = cbNetworkSSUsePipes.Checked
-                    VideoCapture1.Network_Streaming_Output = ffmpegOutput
-                End If
-
-                VideoCapture1.Network_Streaming_URL = edNetworkSSURL.Text
-            Case 6
                 VideoCapture1.Network_Streaming_Format = NetworkStreamingFormat.HLS
 
                 Dim hls As HLSOutput = New HLSOutput()
@@ -1868,7 +1844,7 @@ Public Class Form1
                 Else
                     edHLSURL.Text = String.Empty
                 End If
-            Case 7
+            Case 6
                 VideoCapture1.Network_Streaming_Format = NetworkStreamingFormat.External
         End Select
 
@@ -3716,14 +3692,6 @@ Public Class Form1
 
 #End Region
 
-
-        ''' <summary>
-        ''' Link label 5 link clicked.
-        ''' </summary>
-    Private Sub linkLabel5_LinkClicked(sender As Object, e As LinkLabelLinkClickedEventArgs) Handles linkLabel5.LinkClicked
-        Dim startInfo = New ProcessStartInfo("explorer.exe", HelpLinks.IISSmoothStreaming)
-        Process.Start(startInfo)
-    End Sub
 
         ''' <summary>
         ''' Tb vu meter amplification scroll.

@@ -2384,41 +2384,6 @@ namespace VideoCapture_CSharp_Demo
 
                 case 6:
                     {
-                        if (rbNetworkSSSoftware.Checked)
-                        {
-                            VideoCapture1.Network_Streaming_Format = NetworkStreamingFormat.SSF_H264_AAC_SW;
-
-                            var mp4Output = new MP4Output();
-                            SetMP4Output(ref mp4Output);
-                            VideoCapture1.Network_Streaming_Output = mp4Output;
-                        }
-                        else
-                        {
-                            VideoCapture1.Network_Streaming_Format = NetworkStreamingFormat.SSF_FFMPEG_EXE;
-
-                            var ffmpegOutput = new FFMPEGEXEOutput();
-
-                            if (rbNetworkSSFFMPEGDefault.Checked)
-                            {
-                                ffmpegOutput.FillDefaults(DefaultsProfile.MP4_H264_AAC, true);
-                            }
-                            else
-                            {
-                                SetFFMPEGEXEOutput(ref ffmpegOutput);
-                            }
-
-                            ffmpegOutput.OutputMuxer = OutputMuxer.ISMV;
-                            ffmpegOutput.UsePipe = cbNetworkSSUsePipes.Checked;
-                            VideoCapture1.Network_Streaming_Output = ffmpegOutput;
-                        }
-
-                        VideoCapture1.Network_Streaming_URL = edNetworkSSURL.Text;
-
-                        break;
-                    }
-
-                case 7:
-                    {
                         VideoCapture1.Network_Streaming_Format = NetworkStreamingFormat.HLS;
 
                         var hls = new HLSOutput
@@ -2448,14 +2413,14 @@ namespace VideoCapture_CSharp_Demo
                         break;
                     }
 
-                case 8:
+                case 7:
                     {
                         VideoCapture1.Network_Streaming_Format = NetworkStreamingFormat.External;
 
                         break;
                     }
 
-                case 9:
+                case 8:
                     {
                         VideoCapture1.Network_Streaming_Format = NetworkStreamingFormat.Icecast_FFMPEG_EXE;
 
@@ -4939,17 +4904,6 @@ namespace VideoCapture_CSharp_Demo
         }
 
         #endregion
-
-        /// <summary>
-        /// Link label 5 link clicked.
-        /// </summary>
-        /// <param name="sender"> The sender. </param>
-        /// <param name="e"> The <see cref="LinkLabelLinkClickedEventArgs"/> instance containing the event data. </param>
-        private void linkLabel5_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
-        {
-            var startInfo = new ProcessStartInfo("explorer.exe", HelpLinks.IISSmoothStreaming);
-            Process.Start(startInfo);
-        }
 
 
         /// <summary>

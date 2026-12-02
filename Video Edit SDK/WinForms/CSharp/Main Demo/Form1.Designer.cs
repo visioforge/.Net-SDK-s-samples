@@ -516,14 +516,6 @@ namespace VideoEdit_CS_Demo
             label372 = new System.Windows.Forms.Label();
             rbNetworkUDPFFMPEGCustom = new System.Windows.Forms.RadioButton();
             rbNetworkUDPFFMPEG = new System.Windows.Forms.RadioButton();
-            tabPage51 = new System.Windows.Forms.TabPage();
-            rbNetworkSSFFMPEGCustom = new System.Windows.Forms.RadioButton();
-            rbNetworkSSFFMPEGDefault = new System.Windows.Forms.RadioButton();
-            linkLabel6 = new System.Windows.Forms.LinkLabel();
-            edNetworkSSURL = new System.Windows.Forms.TextBox();
-            label370 = new System.Windows.Forms.Label();
-            label371 = new System.Windows.Forms.Label();
-            rbNetworkSSSoftware = new System.Windows.Forms.RadioButton();
             tabPage33 = new System.Windows.Forms.TabPage();
             linkLabel4 = new System.Windows.Forms.LinkLabel();
             linkLabel5 = new System.Windows.Forms.LinkLabel();
@@ -824,7 +816,6 @@ namespace VideoEdit_CS_Demo
             tabPage50.SuspendLayout();
             tabPage4.SuspendLayout();
             tabPage77.SuspendLayout();
-            tabPage51.SuspendLayout();
             tabPage33.SuspendLayout();
             tabPage5.SuspendLayout();
             tabPage34.SuspendLayout();
@@ -5386,7 +5377,7 @@ namespace VideoEdit_CS_Demo
             // 
             cbNetworkStreamingMode.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             cbNetworkStreamingMode.FormattingEnabled = true;
-            cbNetworkStreamingMode.Items.AddRange(new object[] { "Windows Media Video", "RTSP", "RTMP (including YouTube and Facebook)", "NDI", "UDP", "Smooth Streaming to Microsoft IIS", "Output to external virtual devices", "HTTP Live Streaming (HLS)" });
+            cbNetworkStreamingMode.Items.AddRange(new object[] { "Windows Media Video", "RTSP", "RTMP (including YouTube and Facebook)", "NDI", "UDP", "Output to external virtual devices", "HTTP Live Streaming (HLS)" });
             cbNetworkStreamingMode.Location = new System.Drawing.Point(27, 75);
             cbNetworkStreamingMode.Margin = new System.Windows.Forms.Padding(4, 6, 4, 6);
             cbNetworkStreamingMode.Name = "cbNetworkStreamingMode";
@@ -5400,7 +5391,6 @@ namespace VideoEdit_CS_Demo
             tabControl5.Controls.Add(tabPage50);
             tabControl5.Controls.Add(tabPage4);
             tabControl5.Controls.Add(tabPage77);
-            tabControl5.Controls.Add(tabPage51);
             tabControl5.Controls.Add(tabPage33);
             tabControl5.Controls.Add(tabPage5);
             tabControl5.Location = new System.Drawing.Point(7, 120);
@@ -5901,100 +5891,6 @@ namespace VideoEdit_CS_Demo
             rbNetworkUDPFFMPEG.TabStop = true;
             rbNetworkUDPFFMPEG.Text = "H264 / AAC using FFMPEG EXE";
             rbNetworkUDPFFMPEG.UseVisualStyleBackColor = true;
-            // 
-            // tabPage51
-            // 
-            tabPage51.Controls.Add(rbNetworkSSFFMPEGCustom);
-            tabPage51.Controls.Add(rbNetworkSSFFMPEGDefault);
-            tabPage51.Controls.Add(linkLabel6);
-            tabPage51.Controls.Add(edNetworkSSURL);
-            tabPage51.Controls.Add(label370);
-            tabPage51.Controls.Add(label371);
-            tabPage51.Controls.Add(rbNetworkSSSoftware);
-            tabPage51.Location = new System.Drawing.Point(4, 34);
-            tabPage51.Margin = new System.Windows.Forms.Padding(4, 6, 4, 6);
-            tabPage51.Name = "tabPage51";
-            tabPage51.Padding = new System.Windows.Forms.Padding(4, 6, 4, 6);
-            tabPage51.Size = new System.Drawing.Size(479, 690);
-            tabPage51.TabIndex = 4;
-            tabPage51.Text = "IIS Smooth Streaming";
-            tabPage51.UseVisualStyleBackColor = true;
-            // 
-            // rbNetworkSSFFMPEGCustom
-            // 
-            rbNetworkSSFFMPEGCustom.AutoSize = true;
-            rbNetworkSSFFMPEGCustom.Location = new System.Drawing.Point(33, 118);
-            rbNetworkSSFFMPEGCustom.Margin = new System.Windows.Forms.Padding(4, 6, 4, 6);
-            rbNetworkSSFFMPEGCustom.Name = "rbNetworkSSFFMPEGCustom";
-            rbNetworkSSFFMPEGCustom.Size = new System.Drawing.Size(318, 29);
-            rbNetworkSSFFMPEGCustom.TabIndex = 22;
-            rbNetworkSSFFMPEGCustom.Text = "Custom settings using FFMPEG EXE";
-            rbNetworkSSFFMPEGCustom.UseVisualStyleBackColor = true;
-            // 
-            // rbNetworkSSFFMPEGDefault
-            // 
-            rbNetworkSSFFMPEGDefault.AutoSize = true;
-            rbNetworkSSFFMPEGDefault.Location = new System.Drawing.Point(33, 72);
-            rbNetworkSSFFMPEGDefault.Margin = new System.Windows.Forms.Padding(4, 6, 4, 6);
-            rbNetworkSSFFMPEGDefault.Name = "rbNetworkSSFFMPEGDefault";
-            rbNetworkSSFFMPEGDefault.Size = new System.Drawing.Size(284, 29);
-            rbNetworkSSFFMPEGDefault.TabIndex = 21;
-            rbNetworkSSFFMPEGDefault.Text = "H264 / AAC using FFMPEG EXE";
-            rbNetworkSSFFMPEGDefault.UseVisualStyleBackColor = true;
-            // 
-            // linkLabel6
-            // 
-            linkLabel6.AutoSize = true;
-            linkLabel6.Location = new System.Drawing.Point(29, 456);
-            linkLabel6.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
-            linkLabel6.Name = "linkLabel6";
-            linkLabel6.Size = new System.Drawing.Size(301, 25);
-            linkLabel6.TabIndex = 20;
-            linkLabel6.TabStop = true;
-            linkLabel6.Text = "IIS Smooth Streaming usage manual";
-            linkLabel6.LinkClicked += linkLabel6_LinkClicked;
-            // 
-            // edNetworkSSURL
-            // 
-            edNetworkSSURL.Location = new System.Drawing.Point(33, 365);
-            edNetworkSSURL.Margin = new System.Windows.Forms.Padding(4, 6, 4, 6);
-            edNetworkSSURL.Name = "edNetworkSSURL";
-            edNetworkSSURL.Size = new System.Drawing.Size(408, 31);
-            edNetworkSSURL.TabIndex = 19;
-            edNetworkSSURL.Text = "http://localhost/LiveStream.isml";
-            // 
-            // label370
-            // 
-            label370.AutoSize = true;
-            label370.Location = new System.Drawing.Point(29, 335);
-            label370.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
-            label370.Name = "label370";
-            label370.Size = new System.Drawing.Size(177, 25);
-            label370.TabIndex = 18;
-            label370.Text = "Publishing point URL";
-            // 
-            // label371
-            // 
-            label371.AutoSize = true;
-            label371.Location = new System.Drawing.Point(29, 622);
-            label371.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
-            label371.Name = "label371";
-            label371.Size = new System.Drawing.Size(374, 25);
-            label371.TabIndex = 17;
-            label371.Text = "Format settings located on output format tab";
-            // 
-            // rbNetworkSSSoftware
-            // 
-            rbNetworkSSSoftware.AutoSize = true;
-            rbNetworkSSSoftware.Checked = true;
-            rbNetworkSSSoftware.Location = new System.Drawing.Point(33, 29);
-            rbNetworkSSSoftware.Margin = new System.Windows.Forms.Padding(4, 6, 4, 6);
-            rbNetworkSSSoftware.Name = "rbNetworkSSSoftware";
-            rbNetworkSSSoftware.Size = new System.Drawing.Size(322, 29);
-            rbNetworkSSSoftware.TabIndex = 15;
-            rbNetworkSSSoftware.TabStop = true;
-            rbNetworkSSSoftware.Text = "H264 / AAC using software encoder";
-            rbNetworkSSSoftware.UseVisualStyleBackColor = true;
             // 
             // tabPage33
             // 
@@ -8306,8 +8202,6 @@ namespace VideoEdit_CS_Demo
             tabPage4.PerformLayout();
             tabPage77.ResumeLayout(false);
             tabPage77.PerformLayout();
-            tabPage51.ResumeLayout(false);
-            tabPage51.PerformLayout();
             tabPage33.ResumeLayout(false);
             tabPage33.PerformLayout();
             tabPage5.ResumeLayout(false);
@@ -8654,12 +8548,6 @@ namespace VideoEdit_CS_Demo
         private System.Windows.Forms.ComboBox cbNetworkStreamingMode;
         private System.Windows.Forms.TabPage tabPage50;
         private System.Windows.Forms.Label label369;
-        private System.Windows.Forms.TabPage tabPage51;
-        private System.Windows.Forms.TextBox edNetworkSSURL;
-        private System.Windows.Forms.Label label370;
-        private System.Windows.Forms.Label label371;
-        private System.Windows.Forms.RadioButton rbNetworkSSSoftware;
-        private System.Windows.Forms.LinkLabel linkLabel6;
         private System.Windows.Forms.TabControl tabControl3;
         private System.Windows.Forms.TabPage tabPage52;
         private System.Windows.Forms.GroupBox groupBox7;
@@ -8837,8 +8725,6 @@ namespace VideoEdit_CS_Demo
         private System.Windows.Forms.Label label167;
         private System.Windows.Forms.CheckBox cbMuxStreamsShortest;
         private System.Windows.Forms.Label label168;
-        private System.Windows.Forms.RadioButton rbNetworkSSFFMPEGCustom;
-        private System.Windows.Forms.RadioButton rbNetworkSSFFMPEGDefault;
         private System.Windows.Forms.TabPage tabPage81;
         private System.Windows.Forms.Button btAudioChannelMapperClear;
         private System.Windows.Forms.GroupBox groupBox41;

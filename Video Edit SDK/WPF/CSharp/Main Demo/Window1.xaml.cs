@@ -826,40 +826,11 @@ namespace Main_Demo
                         }
                     case 5:
                         {
-                            if (rbNetworkSSSoftware.IsChecked == true)
-                            {
-                                VideoEdit1.Network_Streaming_Format = NetworkStreamingFormat.SSF_H264_AAC_SW;
-                            }
-                            else
-                            {
-                                VideoEdit1.Network_Streaming_Format = NetworkStreamingFormat.SSF_FFMPEG_EXE;
-
-                                var ffmpegOutput = new FFMPEGEXEOutput();
-
-                                if (rbNetworkSSFFMPEGDefault.IsChecked == true)
-                                {
-                                    ffmpegOutput.FillDefaults(DefaultsProfile.MP4_H264_AAC, true);
-                                }
-                                else
-                                {
-                                    SetFFMPEGEXEOutput(ref ffmpegOutput);
-                                }
-
-                                ffmpegOutput.OutputMuxer = OutputMuxer.ISMV;
-                                VideoEdit1.Network_Streaming_Output = ffmpegOutput;
-                            }
-
-                            VideoEdit1.Network_Streaming_URL = edNetworkSSURL.Text;
-
-                            break;
-                        }
-                    case 6:
-                        {
                             VideoEdit1.Network_Streaming_Format = NetworkStreamingFormat.External;
 
                             break;
                         }
-                    case 7:
+                    case 6:
                         {
                             VideoEdit1.Network_Streaming_Format = NetworkStreamingFormat.HLS;
 
@@ -2920,17 +2891,6 @@ namespace Main_Demo
         }
 
         #endregion
-
-        /// <summary>
-        /// Handles the MouseLeftButtonDown event of the label1291_Copy control to open IIS Smooth Streaming documentation.
-        /// </summary>
-        /// <param name="sender">The source of the event.</param>
-        /// <param name="e">The <see cref="MouseButtonEventArgs"/> instance containing the event data.</param>
-        private void label1291_Copy_MouseDown(object sender, MouseButtonEventArgs e)
-        {
-            var startInfo = new ProcessStartInfo("explorer.exe", HelpLinks.IISSmoothStreaming);
-            Process.Start(startInfo);
-        }
 
         /// <summary>
         /// Handles the Click event of the btAddInputFile2 control to select the source file for cutting.

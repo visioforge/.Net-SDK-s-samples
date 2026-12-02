@@ -848,15 +848,6 @@ Partial Class Form1
         Me.label484 = New System.Windows.Forms.Label()
         Me.rbNetworkUDPFFMPEGCustom = New System.Windows.Forms.RadioButton()
         Me.rbNetworkUDPFFMPEG = New System.Windows.Forms.RadioButton()
-        Me.tpSSF = New System.Windows.Forms.TabPage()
-        Me.cbNetworkSSUsePipes = New System.Windows.Forms.CheckBox()
-        Me.rbNetworkSSFFMPEGCustom = New System.Windows.Forms.RadioButton()
-        Me.rbNetworkSSFFMPEGDefault = New System.Windows.Forms.RadioButton()
-        Me.linkLabel5 = New System.Windows.Forms.LinkLabel()
-        Me.edNetworkSSURL = New System.Windows.Forms.TextBox()
-        Me.label370 = New System.Windows.Forms.Label()
-        Me.label371 = New System.Windows.Forms.Label()
-        Me.rbNetworkSSSoftware = New System.Windows.Forms.RadioButton()
         Me.tpHLS = New System.Windows.Forms.TabPage()
         Me.edHLSURL = New System.Windows.Forms.TextBox()
         Me.label19 = New System.Windows.Forms.Label()
@@ -1218,7 +1209,6 @@ Partial Class Form1
         Me.tpRTMP.SuspendLayout
         Me.tpNDI.SuspendLayout
         Me.tpUDP.SuspendLayout
-        Me.tpSSF.SuspendLayout
         Me.tpHLS.SuspendLayout
         Me.tpExternal.SuspendLayout
         Me.tabPage28.SuspendLayout
@@ -9192,7 +9182,7 @@ Partial Class Form1
         '
         Me.cbNetworkStreamingMode.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList
         Me.cbNetworkStreamingMode.FormattingEnabled = True
-        Me.cbNetworkStreamingMode.Items.AddRange(New Object() {"Windows Media Video", "RTSP", "RTMP (including YouTube and Facebook)", "NDI", "UDP", "Smooth Streaming to Microsoft IIS", "HTTP Live Streaming (HLS)", "Output to external virtual devices"})
+        Me.cbNetworkStreamingMode.Items.AddRange(New Object() {"Windows Media Video", "RTSP", "RTMP (including YouTube and Facebook)", "NDI", "UDP", "HTTP Live Streaming (HLS)", "Output to external virtual devices"})
         Me.cbNetworkStreamingMode.Location = New System.Drawing.Point(28, 55)
         Me.cbNetworkStreamingMode.Margin = New System.Windows.Forms.Padding(4)
         Me.cbNetworkStreamingMode.Name = "cbNetworkStreamingMode"
@@ -9206,7 +9196,6 @@ Partial Class Form1
         Me.tabControl5.Controls.Add(Me.tpRTMP)
         Me.tabControl5.Controls.Add(Me.tpNDI)
         Me.tabControl5.Controls.Add(Me.tpUDP)
-        Me.tabControl5.Controls.Add(Me.tpSSF)
         Me.tabControl5.Controls.Add(Me.tpHLS)
         Me.tabControl5.Controls.Add(Me.tpExternal)
         Me.tabControl5.Location = New System.Drawing.Point(10, 105)
@@ -9730,113 +9719,6 @@ Partial Class Form1
         Me.rbNetworkUDPFFMPEG.TabStop = True
         Me.rbNetworkUDPFFMPEG.Text = "H264 / AAC using FFMPEG EXE"
         Me.rbNetworkUDPFFMPEG.UseVisualStyleBackColor = True
-        '
-        'tpSSF
-        '
-        Me.tpSSF.Controls.Add(Me.cbNetworkSSUsePipes)
-        Me.tpSSF.Controls.Add(Me.rbNetworkSSFFMPEGCustom)
-        Me.tpSSF.Controls.Add(Me.rbNetworkSSFFMPEGDefault)
-        Me.tpSSF.Controls.Add(Me.linkLabel5)
-        Me.tpSSF.Controls.Add(Me.edNetworkSSURL)
-        Me.tpSSF.Controls.Add(Me.label370)
-        Me.tpSSF.Controls.Add(Me.label371)
-        Me.tpSSF.Controls.Add(Me.rbNetworkSSSoftware)
-        Me.tpSSF.Location = New System.Drawing.Point(4, 29)
-        Me.tpSSF.Margin = New System.Windows.Forms.Padding(4)
-        Me.tpSSF.Name = "tpSSF"
-        Me.tpSSF.Padding = New System.Windows.Forms.Padding(4)
-        Me.tpSSF.Size = New System.Drawing.Size(430, 518)
-        Me.tpSSF.TabIndex = 4
-        Me.tpSSF.Text = "IIS Smooth Streaming"
-        Me.tpSSF.UseVisualStyleBackColor = True
-        '
-        'cbNetworkSSUsePipes
-        '
-        Me.cbNetworkSSUsePipes.AutoSize = True
-        Me.cbNetworkSSUsePipes.Checked = True
-        Me.cbNetworkSSUsePipes.CheckState = System.Windows.Forms.CheckState.Checked
-        Me.cbNetworkSSUsePipes.Location = New System.Drawing.Point(63, 124)
-        Me.cbNetworkSSUsePipes.Margin = New System.Windows.Forms.Padding(4)
-        Me.cbNetworkSSUsePipes.Name = "cbNetworkSSUsePipes"
-        Me.cbNetworkSSUsePipes.Size = New System.Drawing.Size(274, 24)
-        Me.cbNetworkSSUsePipes.TabIndex = 24
-        Me.cbNetworkSSUsePipes.Text = "Use pipes for FFMPEG streaming"
-        Me.cbNetworkSSUsePipes.UseVisualStyleBackColor = True
-        '
-        'rbNetworkSSFFMPEGCustom
-        '
-        Me.rbNetworkSSFFMPEGCustom.AutoSize = True
-        Me.rbNetworkSSFFMPEGCustom.Location = New System.Drawing.Point(30, 91)
-        Me.rbNetworkSSFFMPEGCustom.Margin = New System.Windows.Forms.Padding(4)
-        Me.rbNetworkSSFFMPEGCustom.Name = "rbNetworkSSFFMPEGCustom"
-        Me.rbNetworkSSFFMPEGCustom.Size = New System.Drawing.Size(299, 24)
-        Me.rbNetworkSSFFMPEGCustom.TabIndex = 22
-        Me.rbNetworkSSFFMPEGCustom.Text = "Custom settings using FFMPEG EXE"
-        Me.rbNetworkSSFFMPEGCustom.UseVisualStyleBackColor = True
-        '
-        'rbNetworkSSFFMPEGDefault
-        '
-        Me.rbNetworkSSFFMPEGDefault.AutoSize = True
-        Me.rbNetworkSSFFMPEGDefault.Location = New System.Drawing.Point(30, 58)
-        Me.rbNetworkSSFFMPEGDefault.Margin = New System.Windows.Forms.Padding(4)
-        Me.rbNetworkSSFFMPEGDefault.Name = "rbNetworkSSFFMPEGDefault"
-        Me.rbNetworkSSFFMPEGDefault.Size = New System.Drawing.Size(268, 24)
-        Me.rbNetworkSSFFMPEGDefault.TabIndex = 21
-        Me.rbNetworkSSFFMPEGDefault.Text = "H264 / AAC using FFMPEG EXE"
-        Me.rbNetworkSSFFMPEGDefault.UseVisualStyleBackColor = True
-        '
-        'linkLabel5
-        '
-        Me.linkLabel5.AutoSize = True
-        Me.linkLabel5.Location = New System.Drawing.Point(26, 291)
-        Me.linkLabel5.Margin = New System.Windows.Forms.Padding(4, 0, 4, 0)
-        Me.linkLabel5.Name = "linkLabel5"
-        Me.linkLabel5.Size = New System.Drawing.Size(271, 20)
-        Me.linkLabel5.TabIndex = 20
-        Me.linkLabel5.TabStop = True
-        Me.linkLabel5.Text = "IIS Smooth Streaming usage manual"
-        '
-        'edNetworkSSURL
-        '
-        Me.edNetworkSSURL.Location = New System.Drawing.Point(30, 222)
-        Me.edNetworkSSURL.Margin = New System.Windows.Forms.Padding(4)
-        Me.edNetworkSSURL.Name = "edNetworkSSURL"
-        Me.edNetworkSSURL.Size = New System.Drawing.Size(368, 26)
-        Me.edNetworkSSURL.TabIndex = 19
-        Me.edNetworkSSURL.Text = "http://localhost/LiveSmoothStream.isml"
-        '
-        'label370
-        '
-        Me.label370.AutoSize = True
-        Me.label370.Location = New System.Drawing.Point(26, 199)
-        Me.label370.Margin = New System.Windows.Forms.Padding(4, 0, 4, 0)
-        Me.label370.Name = "label370"
-        Me.label370.Size = New System.Drawing.Size(157, 20)
-        Me.label370.TabIndex = 18
-        Me.label370.Text = "Publishing point URL"
-        '
-        'label371
-        '
-        Me.label371.AutoSize = True
-        Me.label371.Location = New System.Drawing.Point(26, 470)
-        Me.label371.Margin = New System.Windows.Forms.Padding(4, 0, 4, 0)
-        Me.label371.Name = "label371"
-        Me.label371.Size = New System.Drawing.Size(325, 20)
-        Me.label371.TabIndex = 17
-        Me.label371.Text = "Format settings located on output format tab"
-        '
-        'rbNetworkSSSoftware
-        '
-        Me.rbNetworkSSSoftware.AutoSize = True
-        Me.rbNetworkSSSoftware.Checked = True
-        Me.rbNetworkSSSoftware.Location = New System.Drawing.Point(30, 25)
-        Me.rbNetworkSSSoftware.Margin = New System.Windows.Forms.Padding(4)
-        Me.rbNetworkSSSoftware.Name = "rbNetworkSSSoftware"
-        Me.rbNetworkSSSoftware.Size = New System.Drawing.Size(354, 24)
-        Me.rbNetworkSSSoftware.TabIndex = 15
-        Me.rbNetworkSSSoftware.TabStop = True
-        Me.rbNetworkSSSoftware.Text = "H264 / AAC using software encoder / NVENC"
-        Me.rbNetworkSSSoftware.UseVisualStyleBackColor = True
         '
         'tpHLS
         '
@@ -12408,8 +12290,6 @@ Partial Class Form1
         Me.tpNDI.PerformLayout
         Me.tpUDP.ResumeLayout(false)
         Me.tpUDP.PerformLayout
-        Me.tpSSF.ResumeLayout(false)
-        Me.tpSSF.PerformLayout
         Me.tpHLS.ResumeLayout(false)
         Me.tpHLS.PerformLayout
         Me.tpExternal.ResumeLayout(false)
@@ -13037,13 +12917,7 @@ End Sub
     Private WithEvents label367 As System.Windows.Forms.Label
     Private WithEvents label366 As System.Windows.Forms.Label
     Friend WithEvents tpRTMP As System.Windows.Forms.TabPage
-    Friend WithEvents tpSSF As System.Windows.Forms.TabPage
-    Private WithEvents edNetworkSSURL As System.Windows.Forms.TextBox
-    Private WithEvents label370 As System.Windows.Forms.Label
-    Private WithEvents label371 As System.Windows.Forms.Label
-    Private WithEvents rbNetworkSSSoftware As System.Windows.Forms.RadioButton
     Private WithEvents cbNetworkStreamingMode As System.Windows.Forms.ComboBox
-    Private WithEvents linkLabel5 As System.Windows.Forms.LinkLabel
     Private WithEvents label376 As System.Windows.Forms.Label
     Private WithEvents edSeparateCaptureFileSize As System.Windows.Forms.TextBox
     Private WithEvents label375 As System.Windows.Forms.Label
@@ -13208,8 +13082,6 @@ End Sub
     Friend WithEvents TabPage26 As TabPage
     Private WithEvents pbAFMotionLevel As ProgressBar
     Private WithEvents label65 As Label
-    Private WithEvents rbNetworkSSFFMPEGCustom As RadioButton
-    Private WithEvents rbNetworkSSFFMPEGDefault As RadioButton
     Friend WithEvents TabPage61 As TabPage
     Private WithEvents cbDecklinkSourceTimecode As ComboBox
     Private WithEvents label341 As Label
@@ -13395,7 +13267,6 @@ End Sub
     Private WithEvents rbScreenCaptureWindow As RadioButton
     Private WithEvents cbNetworkRTMPFFMPEGUsePipes As CheckBox
     Private WithEvents cbNetworkUDPFFMPEGUsePipes As CheckBox
-    Private WithEvents cbNetworkSSUsePipes As CheckBox
     Private WithEvents label5 As Label
     Private WithEvents tbGPUBlur As TrackBar
     Private WithEvents cbMergeTextLogos As CheckBox

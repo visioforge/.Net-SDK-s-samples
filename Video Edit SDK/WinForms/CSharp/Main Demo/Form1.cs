@@ -819,41 +819,11 @@ namespace VideoEdit_CS_Demo
 
                     case 5:
                         {
-                            if (rbNetworkSSSoftware.Checked)
-                            {
-                                VideoEdit1.Network_Streaming_Format = NetworkStreamingFormat.SSF_H264_AAC_SW;
-                            }
-                            else
-                            {
-                                VideoEdit1.Network_Streaming_Format = NetworkStreamingFormat.SSF_FFMPEG_EXE;
-
-                                var ffmpegOutput = new FFMPEGEXEOutput();
-
-                                if (rbNetworkSSFFMPEGDefault.Checked)
-                                {
-                                    ffmpegOutput.FillDefaults(DefaultsProfile.MP4_H264_AAC, true);
-                                }
-                                else
-                                {
-                                    SetFFMPEGEXEOutput(ref ffmpegOutput);
-                                }
-
-                                ffmpegOutput.OutputMuxer = OutputMuxer.ISMV;
-                                VideoEdit1.Network_Streaming_Output = ffmpegOutput;
-                            }
-
-                            VideoEdit1.Network_Streaming_URL = edNetworkSSURL.Text;
-
-                            break;
-                        }
-
-                    case 6:
-                        {
                             VideoEdit1.Network_Streaming_Format = NetworkStreamingFormat.External;
 
                             break;
                         }
-                    case 7:
+                    case 6:
                         // HLS
                         {
                             VideoEdit1.Network_Streaming_Format = NetworkStreamingFormat.HLS;
@@ -2805,15 +2775,6 @@ namespace VideoEdit_CS_Demo
         private void linkLabel4_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
         {
             var startInfo = new ProcessStartInfo("explorer.exe", HelpLinks.StreamingMSExpressionEncoder);
-            Process.Start(startInfo);
-        }
-
-        /// <summary>
-        /// Link label 6 link clicked.
-        /// </summary>
-        private void linkLabel6_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
-        {
-            var startInfo = new ProcessStartInfo("explorer.exe", HelpLinks.IISSmoothStreaming);
             Process.Start(startInfo);
         }
 

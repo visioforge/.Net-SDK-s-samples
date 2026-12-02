@@ -744,33 +744,6 @@ Public Class Form1
 
                     VideoEdit1.Network_Streaming_URL = edNetworkUDPURL.Text
                 Case 5
-                    If (rbNetworkSSSoftware.Checked) Then
-
-                        VideoEdit1.Network_Streaming_Format = NetworkStreamingFormat.SSF_H264_AAC_SW
-
-                    Else
-
-                        VideoEdit1.Network_Streaming_Format = NetworkStreamingFormat.SSF_FFMPEG_EXE
-
-                        Dim ffmpegOutput As FFMPEGEXEOutput = New FFMPEGEXEOutput()
-
-                        If (rbNetworkSSFFMPEGDefault.Checked) Then
-
-                            ffmpegOutput.FillDefaults(DefaultsProfile.MP4_H264_AAC, True)
-
-                        Else
-
-                            SetFFMPEGEXEOutput(ffmpegOutput)
-
-                        End If
-
-                        ffmpegOutput.OutputMuxer = OutputMuxer.ISMV
-                        VideoEdit1.Network_Streaming_Output = ffmpegOutput
-
-                    End If
-
-                    VideoEdit1.Network_Streaming_URL = edNetworkSSURL.Text
-                Case 6
                     VideoEdit1.Network_Streaming_Format = NetworkStreamingFormat.External
             End Select
 
@@ -2321,16 +2294,6 @@ Public Class Form1
     End Sub
 
 #End Region
-
-        ''' <summary>
-        ''' Link label 5 link clicked.
-        ''' </summary>
-    Private Sub linkLabel5_LinkClicked(sender As Object, e As LinkLabelLinkClickedEventArgs) Handles linkLabel5.LinkClicked
-
-        Dim startInfo = New ProcessStartInfo("explorer.exe", HelpLinks.IISSmoothStreaming)
-        Process.Start(startInfo)
-
-    End Sub
 
     Private Async Sub pnVideoRendererBGColor_Click(sender As Object, e As EventArgs) Handles pnVideoRendererBGColor.Click
 
