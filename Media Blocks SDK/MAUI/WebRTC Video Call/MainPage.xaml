@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="WebRTCVideoCallMB.MainPage"
+             xmlns:my="clr-namespace:VisioForge.Core.UI.MAUI;assembly=VisioForge.Core.UI.MAUI"
+             BackgroundColor="#1e1e1e">
+
+    <Grid RowDefinitions="*,Auto">
+
+        <!-- The browser's video fills the page, this side's camera sits in the bottom-right corner. -->
+        <Grid RowDefinitions="*,0.3*" ColumnDefinitions="*,0.3*" BackgroundColor="Black">
+            <my:VideoView x:Name="remoteView" Grid.RowSpan="2" Grid.ColumnSpan="2" />
+            <my:VideoView x:Name="localView" Grid.Row="1" Grid.Column="1" Margin="0,0,10,10" />
+        </Grid>
+
+        <VerticalStackLayout Grid.Row="1" Padding="5" Spacing="5">
+            <FlexLayout Wrap="Wrap" JustifyContent="Center">
+                <Button x:Name="btCamera" Text="CAMERA" Margin="5" Clicked="btCamera_Clicked" />
+                <Button x:Name="btMic" Text="MICROPHONE" Margin="5" Clicked="btMic_Clicked" />
+            </FlexLayout>
+
+            <FlexLayout Wrap="Wrap" JustifyContent="Center">
+                <Button x:Name="btStart" Text="START" Margin="5" IsEnabled="False" Clicked="btStart_Clicked" />
+                <Button x:Name="btStop" Text="STOP" Margin="5" IsEnabled="False" Clicked="btStop_Clicked" />
+                <Button x:Name="btMute" Text="MUTE" Margin="5" IsEnabled="False" Clicked="btMute_Clicked" />
+                <Button x:Name="btCameraOff" Text="CAMERA OFF" Margin="5" IsEnabled="False" Clicked="btCameraOff_Clicked" />
+                <Button x:Name="btOpen" Text="OPEN CALL PAGE" Margin="5" IsEnabled="False" Clicked="btOpen_Clicked" />
+            </FlexLayout>
+
+            <Label x:Name="lbCallUrl" Text="Call page: press START first" TextColor="White" HorizontalOptions="Center" />
+            <Editor x:Name="edLog" IsReadOnly="True" HeightRequest="70" TextColor="#aaaaaa" FontSize="12" />
+        </VerticalStackLayout>
+    </Grid>
+
+</ContentPage>
