@@ -1,0 +1,24 @@
+{
+  "solution": {
+    "path": "VisioForge.MediaBlocks.Demos.CS MAUI.sln",
+    "projects": [
+      "MAUI\\Face Recognition MB\\FaceRecognitionMB.csproj",
+      "MAUI\\HLS Player\\HLSPlayerMB.csproj",
+      "MAUI\\Live Subtitles MB\\LiveSubtitlesMB.csproj",
+      "MAUI\\Live Video Compositor\\LiveVideoCompositorMB.csproj",
+      "MAUI\\MobileStreamer\\MobileStreamerMB.csproj",
+      "MAUI\\NDIPlayer\\NDIPlayerMB.csproj",
+      "MAUI\\OCR Text Recognition MB\\OcrTextRecognitionMB.csproj",
+      "MAUI\\Open Vocabulary Detection MB\\OpenVocabularyDetectionMB.csproj",
+      "MAUI\\RTSPViewer\\RTSPViewerMB.csproj",
+      "MAUI\\ScreenCaptureMB\\ScreenCaptureMB.csproj",
+      "MAUI\\Semantic Video Search MB\\SemanticVideoSearchMB.csproj",
+      "MAUI\\SimpleCapture\\SimpleCaptureMB.csproj",
+      "MAUI\\SimplePlayer\\SimplePlayerMB.csproj",
+      "MAUI\\VLM Captioning MB\\VlmCaptioningMB.csproj",
+      "MAUI\\VR360 Player\\VR360PlayerMB.csproj",
+      "MAUI\\VideoOverlayRecorder\\VideoOverlayRecorderMB.csproj",
+      "MAUI\\YOLO Object Detection MB\\YoloObjectDetectionMB.csproj"
+    ]
+  }
+}

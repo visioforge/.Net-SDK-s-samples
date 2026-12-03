@@ -17,7 +17,8 @@
       "MAUI\\Face Recognition MB\\FaceRecognitionMB.csproj",
       "MAUI\\Open Vocabulary Detection MB\\OpenVocabularyDetectionMB.csproj",
       "MAUI\\Semantic Video Search MB\\SemanticVideoSearchMB.csproj",
-      "MAUI\\VLM Captioning MB\\VlmCaptioningMB.csproj"
+      "MAUI\\VLM Captioning MB\\VlmCaptioningMB.csproj",
+      "MAUI\\WebRTC Video Call\\WebRTCVideoCallMB.csproj"
     ]
   }
 }

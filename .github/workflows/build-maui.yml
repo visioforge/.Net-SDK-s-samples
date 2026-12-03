@@ -36,6 +36,8 @@ jobs:
       Solution_Name_VC: "Video Capture SDK X/VisioForge.VideoCaptureX.Demos.CS MAUI.sln"
       # iOS builds skip the NDI Player samples: NDI is not available on iOS.
       Solution_Filter_MB_iOS: "Media Blocks SDK/VisioForge.MediaBlocks.Demos.CS MAUI.iOS.slnf"
+      # WebRTC Video Call has no Android head: its redist does not ship the WebRTC plugins there.
+      Solution_Filter_MB_Android: "Media Blocks SDK/VisioForge.MediaBlocks.Demos.CS MAUI.Android.slnf"
       Solution_Filter_VC_iOS: "Video Capture SDK X/VisioForge.VideoCaptureX.Demos.CS MAUI.iOS.slnf"
 
     steps:
@@ -117,7 +119,7 @@ jobs:
 
     - name: Build Media Blocks (Android)
       if: runner.os == 'Windows' || matrix.sdk == 'media-blocks'
-      run: dotnet build "${{ env.Solution_Name_MB }}" --configuration Release --no-restore -f net10.0-android
+      run: dotnet build "${{ env.Solution_Filter_MB_Android }}" --configuration Release --no-restore -f net10.0-android
 
     # Media Player SDK X
     - name: Restore (Media Player)
