@@ -4012,7 +4012,7 @@ Public Class Form1
 
             If (cbDecklinkCaptureVideoFormat.Items.Count = 0) Then
 
-                cbDecklinkCaptureVideoFormat.Items.Add("No input connected")
+                cbDecklinkCaptureVideoFormat.Items.Add("No input connected, the card does not detect its input format, or it is in use")
 
             End If
 

@@ -636,7 +636,7 @@ Public Class Form1
             (MediaPlayer1.Source_Mode = MediaPlayerSourceMode.Encrypted_File_DS)) Then
 
             ' "Read info" button; IsFilePlayable answers for the FFMPEG source mode
-            If IsDBNull(sender) AndAlso MediaPlayer1.Source_Mode = MediaPlayerSourceMode.FFMPEG Then
+            If sender IsNot Nothing AndAlso MediaPlayer1.Source_Mode = MediaPlayerSourceMode.FFMPEG Then
                 Dim errorCode As FilePlaybackError
                 Dim errorText As String = ""
 
