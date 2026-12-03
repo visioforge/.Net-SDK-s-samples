@@ -68,7 +68,7 @@
             <!-- Decklink Configuration -->
             <TabItem Header="Decklink Setup">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
-                    <StackPanel Orientation="Vertical" Margin="10,10,0,0">
+                    <StackPanel x:Name="pnDecklinkSetup" Orientation="Vertical" Margin="10,10,0,0">
                         <Label Content="Decklink Output Device" FontWeight="Bold"/>
                         <ComboBox x:Name="cbDecklinkDevice" Width="360" Margin="0,5,0,0"/>
                         <Button x:Name="btRefreshDevices" Content="Refresh Devices" Width="120" HorizontalAlignment="Left" Margin="0,5,0,0" Click="btRefreshDevices_Click"/>
@@ -154,7 +154,7 @@
             <!-- Video Background Source -->
             <TabItem Header="Background Source">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
-                    <StackPanel Orientation="Vertical" Margin="10,10,0,0">
+                    <StackPanel x:Name="pnBackground" Orientation="Vertical" Margin="10,10,0,0">
                         <Label Content="Background Video Source" FontWeight="Bold"/>
                         
                         <RadioButton x:Name="rbNoBackground" Content="No Background (Graphics Only)" IsChecked="True" Margin="0,10,0,0"/>
@@ -185,14 +185,11 @@
             <TabItem Header="Advanced">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <StackPanel Orientation="Vertical" Margin="10,10,0,0">
-                        <Label Content="Performance" FontWeight="Bold"/>
-                        <Label Content="Buffer Size (frames)" Margin="0,10,0,0"/>
-                        <Slider x:Name="slBufferSize" Minimum="1" Maximum="10" Value="5" Width="360" TickFrequency="1" IsSnapToTickEnabled="True"/>
-                        <TextBlock Text="{Binding ElementName=slBufferSize, Path=Value, StringFormat=Buffer: {0:F0} frames}" HorizontalAlignment="Center" Margin="0,5,0,0"/>
-
-                        <Label Content="Alpha Handling" FontWeight="Bold" Margin="0,20,0,0"/>
-                        <CheckBox x:Name="cbPremultipliedAlpha" Content="Use Pre-multiplied Alpha" IsChecked="False" Margin="0,5,0,0"/>
-                        <CheckBox x:Name="cbStraightAlpha" Content="Convert to Straight Alpha" IsChecked="True" Margin="0,5,0,0"/>
+                        <Label Content="Alpha Handling" FontWeight="Bold"/>
+                        <CheckBox x:Name="cbPremultipliedAlpha" Content="Send pre-multiplied alpha (graphics only, no background)" IsChecked="False" Margin="0,5,0,0"/>
+                        <TextBlock Margin="0,5,10,0" TextWrapping="Wrap" Foreground="DarkBlue" FontStyle="Italic">
+                            Off: straight alpha. On: pre-multiplied only when Background Source is "No Background"; with any background the card gets straight alpha, even with the keyer on: the card and the video mixer get the same graphics frames, and the mixer takes straight alpha only.
+                        </TextBlock>
 
                         <Label Content="Debugging" FontWeight="Bold" Margin="0,20,0,0"/>
                         <CheckBox x:Name="cbDebugMode" Content="Enable Debug Mode" Margin="0,5,0,0"/>

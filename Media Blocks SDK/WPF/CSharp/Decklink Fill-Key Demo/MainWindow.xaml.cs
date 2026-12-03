@@ -47,6 +47,13 @@ namespace DecklinkFillKeyDemo
         private bool _readyToClose;
 
         private MediaBlocksPipeline _pipeline;
+
+        // The start or stop in flight, awaited by Window_Closing
+        private System.Threading.Tasks.Task _operation;
+
+        // Set at start: push WPF's pre-multiplied pixels as they are (graphics only, no mixer)
+        private bool _sendPremultiplied;
+
         private PushVideoSourceBlock _graphicsSource;
         private int _debugFrameCount;
 
@@ -436,44 +443,65 @@ namespace DecklinkFillKeyDemo
         /// </summary>
         private async void btStart_Click(object sender, RoutedEventArgs e)
         {
+            if (cbDecklinkDevice.SelectedIndex < 0)
+            {
+                MessageBox.Show("Please select a Decklink output device.", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                return;
+            }
+
+            // Window_Closing awaits this before it tears down
+            _operation = StartClickAsync();
+            await _operation;
+        }
+
+        private async System.Threading.Tasks.Task StartClickAsync()
+        {
+            btStart.IsEnabled = false;
+            // Device, keyer, background, alpha and debug settings are read once, at start
+            pnDecklinkSetup.IsEnabled = false;
+            pnBackground.IsEnabled = false;
+            cbPremultipliedAlpha.IsEnabled = false;
+            cbDebugMode.IsEnabled = false;
+            lbStatus.Text = "Initializing...";
+            lbStatus.Foreground = Brushes.Orange;
+
+            string error = "the pipeline did not start";
+            bool started = false;
             try
             {
-                if (cbDecklinkDevice.SelectedIndex < 0)
-                {
-                    MessageBox.Show("Please select a Decklink output device.", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
-                    return;
-                }
+                started = await StartBroadcast();
+            }
+            catch (Exception ex)
+            {
+                error = ex.Message;
+            }
 
-                btStart.IsEnabled = false;
-                cbVideoMode.IsEnabled = false;
-                lbStatus.Text = "Initializing...";
-                lbStatus.Foreground = Brushes.Orange;
-
-                await StartBroadcast();
-
-                btStart.IsEnabled = false;
+            if (started)
+            {
                 btStop.IsEnabled = true;
                 lbStatus.Text = "Broadcasting";
                 lbStatus.Foreground = Brushes.Red;
                 _startTime = DateTime.Now;
-
                 Log("Broadcast started successfully");
+                return;
             }
-            catch (Exception ex)
+
+            // A failed start still holds the pipeline (and maybe the device): stop and dispose it
+            Log($"Error starting broadcast: {error}");
+            await StopBroadcast();
+            lbStatus.Text = "Error";
+            lbStatus.Foreground = Brushes.Red;
+
+            if (!_closing)
             {
-                Log($"Error starting broadcast: {ex.Message}");
-                MessageBox.Show($"Failed to start broadcast: {ex.Message}", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
-                btStart.IsEnabled = true;
-                btStop.IsEnabled = false;
-                cbVideoMode.IsEnabled = true;
-                lbStatus.Text = "Error";
-                lbStatus.Foreground = Brushes.Red;
+                MessageBox.Show($"Failed to start broadcast: {error}\nSee the Log tab.", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
 
-        private async System.Threading.Tasks.Task StartBroadcast()
+        private async System.Threading.Tasks.Task<bool> StartBroadcast()
         {
-            // Create pipeline
+            // Create pipeline; the mixer is created below only when a background needs one
+            _videoMixer = null;
             _pipeline = new MediaBlocksPipeline();
             _pipeline.OnError += Pipeline_OnError;
             _pipeline.Debug_Mode = cbDebugMode.IsChecked == true;
@@ -610,6 +638,12 @@ namespace DecklinkFillKeyDemo
                 program = _videoMixer.Output;
             }
 
+            _sendPremultiplied = cbPremultipliedAlpha.IsChecked == true && _videoMixer == null;
+            if (cbPremultipliedAlpha.IsChecked == true && !_sendPremultiplied)
+            {
+                Log("Pre-multiplied alpha ignored: a background is selected, and the card and the video mixer get the same graphics frames while the mixer takes straight alpha only");
+            }
+
             if (!keyerOn)
             {
                 // Without the keyer, the card and the preview get the same mixed picture
@@ -627,8 +661,12 @@ namespace DecklinkFillKeyDemo
                 _pipeline.Connect(program, _previewRenderer.Input);
             }
 
-            // Start pipeline
-            await _pipeline.StartAsync();
+            // Start pipeline: false means it did not start, the reason is in OnError
+            if (!await _pipeline.StartAsync())
+            {
+                return false;
+            }
+
             _isRunning = true;
 
             // Start capture timer at the selected frame rate
@@ -637,6 +675,7 @@ namespace DecklinkFillKeyDemo
             _captureTimer.Start();
             _clockTimer.Start();
             _positionTimer.Start();
+            return true;
         }
 
         /// <summary>
@@ -644,11 +683,14 @@ namespace DecklinkFillKeyDemo
         /// </summary>
         private async void btStop_Click(object sender, RoutedEventArgs e)
         {
-            await StopBroadcast();
+            btStop.IsEnabled = false;
+            _operation = StopBroadcast();
+            await _operation;
         }
 
         private async System.Threading.Tasks.Task StopBroadcast()
         {
+            bool wasRunning = _isRunning;
             try
             {
                 _isRunning = false;
@@ -660,21 +702,30 @@ namespace DecklinkFillKeyDemo
                 {
                     await _pipeline.StopAsync();
                     await _pipeline.DisposeAsync();
-                    _pipeline = null;
                 }
 
-                btStart.IsEnabled = true;
-                btStop.IsEnabled = false;
-                cbVideoMode.IsEnabled = true;
-                lbStatus.Text = "Stopped";
-                lbStatus.Foreground = Brushes.Green;
-                lbTime.Text = "00:00:00";
-
-                Log("Broadcast stopped");
+                if (wasRunning)
+                {
+                    Log("Broadcast stopped");
+                }
             }
             catch (Exception ex)
             {
                 Log($"Error stopping broadcast: {ex.Message}");
+            }
+            finally
+            {
+                // Even after a failed stop the UI is ready for the next start
+                _pipeline = null;
+                btStart.IsEnabled = true;
+                btStop.IsEnabled = false;
+                pnDecklinkSetup.IsEnabled = true;
+                pnBackground.IsEnabled = true;
+                cbPremultipliedAlpha.IsEnabled = true;
+                cbDebugMode.IsEnabled = true;
+                lbStatus.Text = "Stopped";
+                lbStatus.Foreground = Brushes.Green;
+                lbTime.Text = "00:00:00";
             }
         }
 
@@ -723,12 +774,9 @@ namespace DecklinkFillKeyDemo
                 _renderBitmap.Render(control);
             }
 
-            // Convert alpha if needed: WPF converts pre-multiplied to straight natively
-            BitmapSource source = _renderBitmap;
-            if (cbStraightAlpha.IsChecked == true && !cbPremultipliedAlpha.IsChecked == true)
-            {
-                source = _straightBitmap;
-            }
+            // WPF renders pre-multiplied (Pbgra32); BGRA in GStreamer is straight, and the video mixer
+            // multiplies by alpha itself, so pre-multiplied pixels go out only when no mixer is in the graph
+            BitmapSource source = _sendPremultiplied ? _renderBitmap : _straightBitmap;
 
             // Copy the pixels straight into the frame's buffer; PushFrame takes its own copy
             source.CopyPixels(new Int32Rect(0, 0, 1920, 1080), _frame.Data, _frame.DataSize, _frame.Stride);
@@ -863,10 +911,22 @@ namespace DecklinkFillKeyDemo
         /// </summary>
         private void Pipeline_OnError(object sender, ErrorsEventArgs e)
         {
-            Dispatcher.Invoke(() =>
+            Dispatcher.BeginInvoke(new Action(async () =>
             {
                 Log($"Pipeline Error: {e.Message}");
-            });
+
+                // An error while broadcasting ends it; a failed start is cleaned up by StartClickAsync
+                if (!_isRunning)
+                {
+                    return;
+                }
+
+                btStop.IsEnabled = false;
+                _operation = StopBroadcast();
+                await _operation;
+                lbStatus.Text = "Error";
+                lbStatus.Foreground = Brushes.Red;
+            }));
         }
 
         /// <summary>
@@ -982,10 +1042,17 @@ namespace DecklinkFillKeyDemo
             // The teardown awaits: hold the window open until it ends, then close for real.
             e.Cancel = true;
             _closing = true;
+            IsEnabled = false; // no Start/Stop clicks during the teardown
 
             try
             {
-                if (_isRunning)
+                // A start or stop still running finishes first, then whatever pipeline is left goes
+                if (_operation != null)
+                {
+                    await _operation;
+                }
+
+                if (_pipeline != null)
                 {
                     await StopBroadcast();
                 }
