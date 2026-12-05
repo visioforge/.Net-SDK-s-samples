@@ -30,12 +30,12 @@ public partial class MainWindow : Window
         // Show SDK errors in the title bar
         videoCapture1.OnError += (_, args) => Dispatcher.InvokeAsync(() => Title = args.Message);
 
-        // One entry per microphone: the WASAPI2 inputs, without their loopback (speaker) entries
+        // The WASAPI2 inputs, without their loopback (speaker) entries
         microphones = (await DeviceEnumerator.Shared.AudioSourcesAsync(AudioCaptureDeviceAPI.WASAPI2)).Where(device => !device.IsLoopback).ToArray();
         foreach (var device in microphones)
             cbMicrophone.Items.Add(device.DisplayName);
 
-        // Preselect the system's default microphone
+        // Preselect WASAPI2's default entry, which follows the system's default microphone
         if (cbMicrophone.Items.Count > 0) cbMicrophone.SelectedIndex = Math.Max(0, Array.FindIndex(microphones, device => device.IsDefault));
 
         speakers = await DeviceEnumerator.Shared.AudioOutputsAsync(AudioOutputDeviceAPI.WASAPI2);
