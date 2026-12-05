@@ -8,9 +8,9 @@ using System.Windows;
 
 namespace LibVisual_Demo
 {
-    /// &lt;summary&gt;
+    /// <summary>
     /// Interaction logic for App.xaml
-    /// &lt;/summary&gt;
+    /// </summary>
     public partial class App : Application
     {
     }
