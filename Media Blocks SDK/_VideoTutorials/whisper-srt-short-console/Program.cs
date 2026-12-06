@@ -1,9 +1,5 @@
 // Models in the current folder
-if (args.Length == 0)
-{
-    Console.WriteLine("Pass a media file");
-    return;
-}
+if (args.Length == 0) return; // pass a file
 await VisioForgeX.InitSDKAsync();
 await using var p = new MediaBlocksPipeline();
 var done = new TaskCompletionSource();
