@@ -5,10 +5,7 @@ await using var p = new MediaBlocksPipeline();
 var done = new TaskCompletionSource();
 p.OnStop += (_, _) => done.TrySetResult();
 p.OnError += (_, e) =>
-{
     Console.WriteLine(e.Message);
-    done.TrySetResult();
-};
 var file = new UniversalSourceBlock(
     await UniversalSourceSettings.CreateAsync(
         args[0], renderVideo: false,
