@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <PlatformTarget>x64</PlatformTarget>
+    <RootNamespace>WhisperSrtShort</RootNamespace>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <ApplicationIcon>visioforge_main_icon.ico</ApplicationIcon>
+  </PropertyGroup>
+  <ItemGroup>
+    <Content Include="visioforge_main_icon.ico" />
+  </ItemGroup>
+  <ItemGroup>
+    <Using Include="VisioForge.Core" />
+    <Using Include="VisioForge.Core.MediaBlocks" />
+    <Using Include="VisioForge.Core.MediaBlocks.AI" />
+    <Using Include="VisioForge.Core.MediaBlocks.Special" />
+    <Using Include="VisioForge.Core.MediaBlocks.Sources" />
+    <Using Include="VisioForge.Core.Types.X.AI" />
+    <Using Include="VisioForge.Core.Types.X.Sources" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="VisioForge.CrossPlatform.Core.Windows.x64" Version="[2026.12.2]" />
+    <PackageReference Include="VisioForge.CrossPlatform.Libav.Windows.x64" Version="[2026.12.2]" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="VisioForge.DotNet.MediaBlocks" Version="[2026.12.3]" />
+    <PackageReference Include="VisioForge.DotNet.Core.AI.Whisper" Version="[2026.12.3]" />
+  </ItemGroup>
+</Project>

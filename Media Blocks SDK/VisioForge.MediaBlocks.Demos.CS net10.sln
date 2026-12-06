@@ -269,6 +269,8 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "decklink-capture-short-cons
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "RTSP Camera Wall Demo net10", "WPF\CSharp\RTSP Camera Wall Demo\RTSP Camera Wall Demo net10.csproj", "{D89956A6-FA9B-4FF9-93A4-EF7AC7AF5323}"
 EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "whisper-srt-short-console net10", "_VideoTutorials\whisper-srt-short-console\whisper-srt-short-console net10.csproj", "{127FCF77-9CC1-4158-9CAA-C00AA449010A}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -1839,11 +1841,24 @@ Global
 		{D89956A6-FA9B-4FF9-93A4-EF7AC7AF5323}.Release|x64.Build.0 = Release|Any CPU
 		{D89956A6-FA9B-4FF9-93A4-EF7AC7AF5323}.Release|x86.ActiveCfg = Release|Any CPU
 		{D89956A6-FA9B-4FF9-93A4-EF7AC7AF5323}.Release|x86.Build.0 = Release|Any CPU
+		{127FCF77-9CC1-4158-9CAA-C00AA449010A}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{127FCF77-9CC1-4158-9CAA-C00AA449010A}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{127FCF77-9CC1-4158-9CAA-C00AA449010A}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{127FCF77-9CC1-4158-9CAA-C00AA449010A}.Debug|x64.Build.0 = Debug|Any CPU
+		{127FCF77-9CC1-4158-9CAA-C00AA449010A}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{127FCF77-9CC1-4158-9CAA-C00AA449010A}.Debug|x86.Build.0 = Debug|Any CPU
+		{127FCF77-9CC1-4158-9CAA-C00AA449010A}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{127FCF77-9CC1-4158-9CAA-C00AA449010A}.Release|Any CPU.Build.0 = Release|Any CPU
+		{127FCF77-9CC1-4158-9CAA-C00AA449010A}.Release|x64.ActiveCfg = Release|Any CPU
+		{127FCF77-9CC1-4158-9CAA-C00AA449010A}.Release|x64.Build.0 = Release|Any CPU
+		{127FCF77-9CC1-4158-9CAA-C00AA449010A}.Release|x86.ActiveCfg = Release|Any CPU
+		{127FCF77-9CC1-4158-9CAA-C00AA449010A}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
 	EndGlobalSection
 	GlobalSection(NestedProjects) = preSolution
+		{127FCF77-9CC1-4158-9CAA-C00AA449010A} = {A6AA6B28-F1AF-4837-A38D-F45D98C4FF81}
 		{473CF44A-6FCE-4553-AE3E-CF056E761095} = {743796DD-6F87-4CD9-8419-0B8CE16B4CB9}
 		{A24ED407-998B-4A6F-83BE-E908DC61758B} = {743796DD-6F87-4CD9-8419-0B8CE16B4CB9}
 		{6072919F-08E7-4842-B541-03ED5B3E56AC} = {743796DD-6F87-4CD9-8419-0B8CE16B4CB9}
