@@ -6,6 +6,10 @@ var done = new TaskCompletionSource();
 p.OnStop += (_, _) => done.TrySetResult();
 p.OnError += (_, e) =>
     Console.WriteLine(e.Message);
+// An error pauses it: the first Ctrl+C stops
+// it cleanly, a second one ends the process
+Console.CancelKeyPress += (_, e) =>
+    e.Cancel = done.TrySetResult();
 var file = new UniversalSourceBlock(
     await UniversalSourceSettings.CreateAsync(
         args[0], renderVideo: false,
@@ -34,3 +38,4 @@ p.Connect(file.AudioOutput, stt.Input);
 p.Connect(stt.Output, sink.Input);
 if (!await p.StartAsync()) return;
 await done.Task;
+await p.StopAsync();
