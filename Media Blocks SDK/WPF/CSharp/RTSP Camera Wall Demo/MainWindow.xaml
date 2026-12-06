@@ -1,0 +1,29 @@
+<Window x:Class="RTSP_Camera_Wall_Demo.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Media Blocks SDK .Net - RTSP Camera Wall 4x4 Demo"
+        Width="1600" Height="900" Icon="visioforge_main_icon.ico"
+        Loaded="Window_Loaded" Closing="Window_Closing">
+    <DockPanel>
+        <StackPanel DockPanel.Dock="Left" Width="300" Margin="10">
+            <Label Content="RTSP URLs, one per line (up to 16)" />
+            <TextBox x:Name="edURLs" Height="320" AcceptsReturn="True" TextWrapping="NoWrap"
+                     HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto"
+                     ToolTip="rtsp://&lt;camera-ip&gt;:554/..." />
+
+            <Label Content="User name" Margin="0,10,0,0" />
+            <TextBox x:Name="edUserName" />
+
+            <Label Content="Password" />
+            <PasswordBox x:Name="edPassword" />
+
+            <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                <Button x:Name="btStart" Content="Start all" Width="80" Click="btStart_Click" />
+                <Button x:Name="btStop" Content="Stop all" Width="80" Margin="10,0,0,0" Click="btStop_Click" />
+            </StackPanel>
+        </StackPanel>
+
+        <!-- 16 tiles, built in code: a VideoView with a status line under it. -->
+        <UniformGrid x:Name="wall" Rows="4" Columns="4" Background="Black" />
+    </DockPanel>
+</Window>
