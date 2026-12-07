@@ -46,7 +46,7 @@ namespace Main_Demo_MP_X_WPF
 
         private bool _readyToClose;
 
-        // The SDK is starting, or Start or Read info runs (both buttons disabled); a close asked for meanwhile waits for it.
+        // The SDK is starting, Start runs (window disabled) or Read info runs (Start and Read info disabled); a close asked for meanwhile waits for it.
         private bool _loading;
 
         private bool _closeAfterInit;
@@ -117,7 +117,7 @@ namespace Main_Demo_MP_X_WPF
 
         private async void btStart_Click(object sender, RoutedEventArgs e)
         {
-            btStart.IsEnabled = btReadInfo.IsEnabled = false;
+            IsEnabled = false;
             _loading = true;
             try
             {
@@ -151,6 +151,7 @@ namespace Main_Demo_MP_X_WPF
                 AddMotionDetection();
                 AddBarcodeReader();
 
+                bool opened;
                 string source = edFilenameOrURL.Text;
                 if (source.StartsWith("rtsp://", StringComparison.OrdinalIgnoreCase))
                 {
@@ -172,7 +173,7 @@ namespace Main_Demo_MP_X_WPF
                             break;
                     }
 
-                    await _player.OpenAsync(rtspSource);
+                    opened = await _player.OpenAsync(rtspSource);
                 }
                 else
                 {
@@ -184,10 +185,14 @@ namespace Main_Demo_MP_X_WPF
                     }
 
                     var uniSource = await UniversalSourceSettings.CreateAsync(uri);
-                    await _player.OpenAsync(uniSource);
+                    opened = await _player.OpenAsync(uniSource);
                 }
 
-                await _player.PlayAsync();
+                if (!opened || !await _player.PlayAsync())
+                {
+                    MessageBox.Show(this, "Unable to open or play the source. The Log tab has the details.");
+                    return;
+                }
 
                 volumeMeter1.Start();
                 volumeMeter2.Start();
@@ -200,7 +205,7 @@ namespace Main_Demo_MP_X_WPF
             finally
             {
                 _loading = false;
-                btStart.IsEnabled = btReadInfo.IsEnabled = true;
+                IsEnabled = true;
                 if (_closeAfterInit)
                 {
                     Close();
