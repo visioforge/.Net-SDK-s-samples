@@ -68,9 +68,9 @@ namespace Main_Demo_MP_X_WPF
             IsEnabled = false;
             _loading = true;
             await VisioForgeX.InitSDKAsync();
-            _loading = false;
             if (_closeAfterInit)
             {
+                _loading = false;
                 Close();
                 return;
             }
@@ -102,6 +102,12 @@ namespace Main_Demo_MP_X_WPF
             if (cbAudioOutputDevice.Items.Count > 0)
             {
                 cbAudioOutputDevice.SelectedIndex = 0;
+            }
+
+            _loading = false;
+            if (_closeAfterInit)
+            {
+                Close();
             }
         }
 
@@ -265,11 +271,15 @@ namespace Main_Demo_MP_X_WPF
                 return;
             }
 
-            // Rate 0 is not a playback rate.
+            // Rate 0 is not a playback rate: a rejected rate moves the slider back.
             var speed = tbSpeed.Value / 10.0;
             if (speed != 0 && _player.Rate_Set(speed))
             {
                 lbSpeed.Text = FormattableString.Invariant($"Speed: {speed:F1}");
+            }
+            else
+            {
+                ShowRate(_player.Rate_Get());
             }
         }
 
@@ -385,7 +395,7 @@ namespace Main_Demo_MP_X_WPF
         {
             _player.Subtitles_Settings.Font = cbSubtitlesCustomSettings.IsChecked == true
                 ? new FontSettings(cbTextOverlayFontName.Text, cbTextOverlayFontFace.Text, Convert.ToInt32(cbTextOverlayFontSize.Text))
-                : null;
+                : new FontSettings();
             _player.Subtitles_Settings_Update();
         }
 
@@ -721,9 +731,9 @@ namespace Main_Demo_MP_X_WPF
             {
                 frame = BitmapFrame.Create(new Uri(Path.GetFullPath(filename)), BitmapCreateOptions.None, BitmapCacheOption.OnLoad);
             }
-            catch (NotSupportedException)
+            catch (Exception ex)
             {
-                MessageBox.Show(this, "The logo file is not an image.");
+                MessageBox.Show(this, "Unable to read the logo file: " + ex.Message);
                 return;
             }
 
