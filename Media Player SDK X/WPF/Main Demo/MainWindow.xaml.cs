@@ -46,8 +46,8 @@ namespace Main_Demo_MP_X_WPF
 
         private bool _readyToClose;
 
-        // The SDK is starting, or Start is opening a source; a close asked for meanwhile waits for it.
-        private bool _loading;
+        // How many of SDK start, Start and Read info are running; a close asked for meanwhile waits for them.
+        private int _busy;
 
         private bool _closeAfterInit;
 
@@ -66,11 +66,11 @@ namespace Main_Demo_MP_X_WPF
             // We have to initialize the engine on start.
             Title += " [FIRST TIME LOAD, BUILDING THE REGISTRY...]";
             IsEnabled = false;
-            _loading = true;
+            _busy++;
             await VisioForgeX.InitSDKAsync();
             if (_closeAfterInit)
             {
-                _loading = false;
+                _busy--;
                 Close();
                 return;
             }
@@ -103,7 +103,7 @@ namespace Main_Demo_MP_X_WPF
                 cbAudioOutputDevice.SelectedIndex = 0;
             }
 
-            _loading = false;
+            _busy--;
             if (_closeAfterInit)
             {
                 Close();
@@ -117,9 +117,9 @@ namespace Main_Demo_MP_X_WPF
 
         private async void btStart_Click(object sender, RoutedEventArgs e)
         {
-            // One Start at a time: a second one would end the close guard while the first still opens.
+            // One Start at a time.
             btStart.IsEnabled = false;
-            _loading = true;
+            _busy++;
             try
             {
                 if (string.IsNullOrWhiteSpace(edFilenameOrURL.Text))
@@ -200,9 +200,9 @@ namespace Main_Demo_MP_X_WPF
             }
             finally
             {
-                _loading = false;
+                _busy--;
                 btStart.IsEnabled = true;
-                if (_closeAfterInit)
+                if (_closeAfterInit && _busy == 0)
                 {
                     Close();
                 }
@@ -461,6 +461,7 @@ namespace Main_Demo_MP_X_WPF
 
             // Keeps a second click during the read from filling the box twice.
             btReadInfo.IsEnabled = false;
+            _busy++;
 
             try
             {
@@ -495,7 +496,12 @@ namespace Main_Demo_MP_X_WPF
             }
             finally
             {
+                _busy--;
                 btReadInfo.IsEnabled = true;
+                if (_closeAfterInit && _busy == 0)
+                {
+                    Close();
+                }
             }
         }
 
@@ -1034,8 +1040,8 @@ namespace Main_Demo_MP_X_WPF
 
         private async void Window_Closing(object sender, System.ComponentModel.CancelEventArgs e)
         {
-            // Closed while the SDK starts or Start opens a source: the window closes once that ends.
-            if (_loading)
+            // Closed while the SDK starts, Start opens a source or Read info reads: the window closes once they end.
+            if (_busy > 0)
             {
                 e.Cancel = true;
                 if (!_closeAfterInit)
@@ -1060,6 +1066,7 @@ namespace Main_Demo_MP_X_WPF
             }
 
             _closing = true;
+            IsEnabled = false;
             _timer.Stop();
 
             if (_player != null)
