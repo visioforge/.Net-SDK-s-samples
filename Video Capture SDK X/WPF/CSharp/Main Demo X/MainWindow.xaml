@@ -1,0 +1,458 @@
+<Window x:Class="Main_Demo_VC_X_WPF.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:WPF="clr-namespace:VisioForge.Core.UI.WPF;assembly=VisioForge.Core"
+        xmlns:VolumeMeterPro="clr-namespace:VisioForge.Core.UI.WPF.VolumeMeterPro;assembly=VisioForge.Core"
+        Title="Video Capture SDK .Net (Cross-platform) - Main Demo" Height="820" Width="1300" MinHeight="600" MinWidth="1000"
+        Icon="visioforge_main_icon.ico"
+        Loaded="Window_Loaded" Closing="Window_Closing">
+    <Grid Margin="10">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="560" />
+        </Grid.ColumnDefinitions>
+
+        <!-- Engine control -->
+        <DockPanel Grid.Row="0" Grid.ColumnSpan="2" Margin="0,0,0,10" LastChildFill="False">
+            <Button x:Name="btStart" Content="Start" DockPanel.Dock="Left" Click="btStart_Click" />
+            <Button x:Name="btPause" Content="Pause" Margin="6,0,0,0" DockPanel.Dock="Left" Click="btPause_Click" />
+            <Button x:Name="btResume" Content="Resume" Margin="6,0,0,0" DockPanel.Dock="Left" Click="btResume_Click" />
+            <Button x:Name="btStop" Content="Stop" Margin="6,0,0,0" DockPanel.Dock="Left" IsEnabled="False" Click="btStop_Click" />
+            <TextBlock x:Name="lbDuration" Text="Duration: 00:00:00" VerticalAlignment="Center" Margin="16,0,0,0" DockPanel.Dock="Left" />
+            <Button x:Name="btSaveDiagram" Content="Save pipeline diagram" DockPanel.Dock="Right" Click="btSaveDiagram_Click" />
+            <Button x:Name="btSaveSnapshot" Content="Save snapshot" Margin="0,0,6,0" DockPanel.Dock="Right" Click="btSaveSnapshot_Click" />
+        </DockPanel>
+
+        <!-- Video -->
+        <WPF:VideoView x:Name="videoView1" Grid.Row="1" Grid.Column="0" Margin="0,0,10,0" Background="Black" />
+
+        <!-- Recording control while the preview runs -->
+        <DockPanel Grid.Row="2" Grid.ColumnSpan="2" Margin="0,10,0,0" LastChildFill="False">
+            <Button x:Name="btStartCapture" Content="Start capture" DockPanel.Dock="Left" Click="btStartCapture_Click" />
+            <Button x:Name="btStopCapture" Content="Stop capture" Margin="6,0,0,0" DockPanel.Dock="Left" Click="btStopCapture_Click" />
+            <TextBlock Text="Starts or stops the file output while the preview runs (Output page, 'Start with the preview' unticked)." Style="{StaticResource Hint}" Margin="12,0,0,0" VerticalAlignment="Center" DockPanel.Dock="Left" />
+        </DockPanel>
+
+        <!-- Settings: one page per area, the page list on the left -->
+        <TabControl x:Name="tcMain" Grid.Row="1" Grid.Column="1" TabStripPlacement="Left">
+            <TabControl.Resources>
+                <Style TargetType="TabItem">
+                    <Setter Property="Padding" Value="10,7" />
+                    <Setter Property="MinWidth" Value="120" />
+                </Style>
+            </TabControl.Resources>
+
+            <TabItem Header="Source">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="10">
+                        <GroupBox Header="Video">
+                            <StackPanel>
+                                <DockPanel Style="{StaticResource Row}">
+                                    <TextBlock Text="Source" Style="{StaticResource RowLabel}" />
+                                    <ComboBox x:Name="cbVideoSourceType" SelectedIndex="0" SelectionChanged="cbVideoSourceType_SelectionChanged">
+                                        <ComboBoxItem Content="Capture device" />
+                                        <ComboBoxItem Content="Screen" />
+                                        <ComboBoxItem Content="IP camera or network stream" />
+                                        <ComboBoxItem Content="NDI" />
+                                    </ComboBox>
+                                </DockPanel>
+
+                                <StackPanel x:Name="spVideoDevice">
+                                    <DockPanel Style="{StaticResource Row}">
+                                        <TextBlock Text="Device" Style="{StaticResource RowLabel}" />
+                                        <ComboBox x:Name="cbVideoDevice" SelectionChanged="cbVideoDevice_SelectionChanged" />
+                                    </DockPanel>
+                                    <DockPanel Style="{StaticResource Row}">
+                                        <TextBlock Text="Format" Style="{StaticResource RowLabel}" />
+                                        <ComboBox x:Name="cbVideoFormat" SelectionChanged="cbVideoFormat_SelectionChanged" />
+                                    </DockPanel>
+                                    <DockPanel Style="{StaticResource Row}">
+                                        <TextBlock Text="Frame rate" Style="{StaticResource RowLabel}" />
+                                        <ComboBox x:Name="cbVideoFrameRate" />
+                                    </DockPanel>
+                                </StackPanel>
+
+                                <StackPanel x:Name="spScreen" Visibility="Collapsed">
+                                    <DockPanel Style="{StaticResource Row}">
+                                        <TextBlock Text="Display" Style="{StaticResource RowLabel}" />
+                                        <ComboBox x:Name="cbScreenDisplay" />
+                                    </DockPanel>
+                                    <DockPanel Style="{StaticResource Row}">
+                                        <TextBlock Text="Frame rate" Style="{StaticResource RowLabel}" />
+                                        <TextBox x:Name="edScreenFrameRate" Text="15" Width="60" HorizontalAlignment="Left" />
+                                    </DockPanel>
+                                    <CheckBox x:Name="cbScreenFullScreen" Content="Whole display" IsChecked="True" />
+                                    <DockPanel Style="{StaticResource Row}">
+                                        <TextBlock Text="Region" Style="{StaticResource RowLabel}" />
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="Left" VerticalAlignment="Center" Margin="0,0,4,0" />
+                                            <TextBox x:Name="edScreenLeft" Text="0" Width="50" />
+                                            <TextBlock Text="Top" VerticalAlignment="Center" Margin="10,0,4,0" />
+                                            <TextBox x:Name="edScreenTop" Text="0" Width="50" />
+                                            <TextBlock Text="Right" VerticalAlignment="Center" Margin="10,0,4,0" />
+                                            <TextBox x:Name="edScreenRight" Text="1280" Width="50" />
+                                            <TextBlock Text="Bottom" VerticalAlignment="Center" Margin="10,0,4,0" />
+                                            <TextBox x:Name="edScreenBottom" Text="720" Width="50" />
+                                        </StackPanel>
+                                    </DockPanel>
+                                    <CheckBox x:Name="cbScreenCursor" Content="Capture the mouse cursor" IsChecked="True" />
+                                </StackPanel>
+
+                                <StackPanel x:Name="spIPCamera" Visibility="Collapsed">
+                                    <DockPanel Style="{StaticResource Row}">
+                                        <TextBlock Text="Type" Style="{StaticResource RowLabel}" />
+                                        <ComboBox x:Name="cbIPType" SelectedIndex="0">
+                                            <ComboBoxItem Content="RTSP camera" />
+                                            <ComboBoxItem Content="Any URL (HTTP, HLS, RTMP, file)" />
+                                            <ComboBoxItem Content="HTTP MJPEG camera" />
+                                            <ComboBoxItem Content="SRT" />
+                                        </ComboBox>
+                                    </DockPanel>
+                                    <DockPanel Style="{StaticResource Row}">
+                                        <TextBlock Text="URL" Style="{StaticResource RowLabel}" />
+                                        <TextBox x:Name="edIPUrl" Text="rtsp://192.168.1.10:554/stream" />
+                                    </DockPanel>
+                                    <DockPanel Style="{StaticResource Row}">
+                                        <TextBlock Text="Login" Style="{StaticResource RowLabel}" />
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBox x:Name="edIPLogin" Width="140" />
+                                            <TextBlock Text="Password" VerticalAlignment="Center" Margin="16,0,6,0" />
+                                            <PasswordBox x:Name="edIPPassword" Width="140" MinHeight="24" VerticalContentAlignment="Center" />
+                                        </StackPanel>
+                                    </DockPanel>
+                                    <CheckBox x:Name="cbIPAudio" Content="Capture the camera's audio (replaces the audio source below)" />
+                                    <CheckBox x:Name="cbIPLowLatency" Content="Low latency (RTSP)" />
+                                </StackPanel>
+
+                                <StackPanel x:Name="spNDI" Visibility="Collapsed">
+                                    <DockPanel Style="{StaticResource Row}">
+                                        <TextBlock Text="Source" Style="{StaticResource RowLabel}" />
+                                        <Button x:Name="btNDIRefresh" Content="Refresh" Margin="6,0,0,0" DockPanel.Dock="Right" Click="btNDIRefresh_Click" />
+                                        <ComboBox x:Name="cbNDISource" />
+                                    </DockPanel>
+                                    <TextBlock Text="NDI sources carry their own audio, so the audio source below is not used." Style="{StaticResource Hint}" />
+                                </StackPanel>
+                            </StackPanel>
+                        </GroupBox>
+
+                        <GroupBox Header="Audio">
+                            <StackPanel>
+                                <DockPanel Style="{StaticResource Row}">
+                                    <TextBlock Text="Source" Style="{StaticResource RowLabel}" />
+                                    <ComboBox x:Name="cbAudioSourceType" SelectedIndex="0" SelectionChanged="cbAudioSourceType_SelectionChanged">
+                                        <ComboBoxItem Content="Capture device" />
+                                        <ComboBoxItem Content="System sound (loopback)" />
+                                        <ComboBoxItem Content="None" />
+                                    </ComboBox>
+                                </DockPanel>
+                                <StackPanel x:Name="spAudioDevice">
+                                    <DockPanel Style="{StaticResource Row}">
+                                        <TextBlock Text="Device" Style="{StaticResource RowLabel}" />
+                                        <ComboBox x:Name="cbAudioDevice" SelectionChanged="cbAudioDevice_SelectionChanged" />
+                                    </DockPanel>
+                                    <DockPanel Style="{StaticResource Row}">
+                                        <TextBlock Text="Format" Style="{StaticResource RowLabel}" />
+                                        <ComboBox x:Name="cbAudioFormat" />
+                                    </DockPanel>
+                                </StackPanel>
+                                <DockPanel x:Name="dpAudioLoopback" Style="{StaticResource Row}" Visibility="Collapsed">
+                                    <TextBlock Text="Output device" Style="{StaticResource RowLabel}" />
+                                    <ComboBox x:Name="cbAudioLoopbackDevice" />
+                                </DockPanel>
+                            </StackPanel>
+                        </GroupBox>
+
+                        <TextBlock Text="Sources are read at Start." Style="{StaticResource Hint}" />
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <TabItem Header="Output">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="10">
+                        <RadioButton x:Name="rbPreview" Content="Preview only" IsChecked="True" Margin="0,3" />
+                        <RadioButton x:Name="rbCapture" Content="Preview and capture to a file" Margin="0,3" />
+
+                        <GroupBox Header="File" Margin="0,8,0,10">
+                            <StackPanel>
+                                <DockPanel Style="{StaticResource Row}">
+                                    <TextBlock Text="Format" Style="{StaticResource RowLabel}" />
+                                    <Button x:Name="btOutputSettings" Content="Settings..." Margin="6,0,0,0" DockPanel.Dock="Right" Click="btOutputSettings_Click" />
+                                    <ComboBox x:Name="cbOutputFormat" SelectedIndex="0" SelectionChanged="cbOutputFormat_SelectionChanged">
+                                        <ComboBoxItem Content="MP4" />
+                                        <ComboBoxItem Content="AVI" />
+                                        <ComboBoxItem Content="WebM" />
+                                        <ComboBoxItem Content="MPEG-TS" />
+                                        <ComboBoxItem Content="MOV" />
+                                    </ComboBox>
+                                </DockPanel>
+                                <DockPanel Style="{StaticResource Row}">
+                                    <TextBlock Text="File name" Style="{StaticResource RowLabel}" />
+                                    <Button x:Name="btSelectOutput" Content="..." MinWidth="0" Width="30" Margin="6,0,0,0" DockPanel.Dock="Right" Click="btSelectOutput_Click" />
+                                    <TextBox x:Name="edOutput" />
+                                </DockPanel>
+                                <CheckBox x:Name="cbOutputAutostart" Content="Start with the preview" IsChecked="True" />
+                                <TextBlock Text="Settings... picks the video and audio encoders (H264, HEVC, AV1, VP8/VP9, AAC, MP3, Opus) the format takes." Style="{StaticResource Hint}" />
+                            </StackPanel>
+                        </GroupBox>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <TabItem Header="Streaming">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="10">
+                        <GroupBox>
+                            <GroupBox.Header>
+                                <CheckBox x:Name="cbStreamingEnabled" Content="Stream" Style="{StaticResource GroupTitle}" />
+                            </GroupBox.Header>
+                            <StackPanel>
+                                <DockPanel Style="{StaticResource Row}">
+                                    <TextBlock Text="Protocol" Style="{StaticResource RowLabel}" />
+                                    <ComboBox x:Name="cbStreamingType" SelectedIndex="0" SelectionChanged="cbStreamingType_SelectionChanged">
+                                        <ComboBoxItem Content="RTMP" />
+                                        <ComboBoxItem Content="SRT" />
+                                        <ComboBoxItem Content="RTSP server" />
+                                        <ComboBoxItem Content="HLS" />
+                                        <ComboBoxItem Content="NDI" />
+                                    </ComboBox>
+                                </DockPanel>
+                                <DockPanel Style="{StaticResource Row}">
+                                    <TextBlock x:Name="lbStreamingTarget" Text="URL" Style="{StaticResource RowLabel}" />
+                                    <TextBox x:Name="edStreamingTarget" Text="rtmp://localhost:1935/live/stream" />
+                                </DockPanel>
+                                <TextBlock x:Name="lbStreamingHint" Text="Server URL with the stream key at the end." Style="{StaticResource Hint}" />
+                            </StackPanel>
+                        </GroupBox>
+                        <TextBlock Text="The stream runs beside the file output and starts with the preview." Style="{StaticResource Hint}" />
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <TabItem Header="Audio">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="10">
+                        <CheckBox x:Name="cbRecordAudio" Content="Record audio" IsChecked="True" />
+                        <CheckBox x:Name="cbPlayAudio" Content="Play audio" IsChecked="True" />
+                        <CheckBox x:Name="cbVUMeter" Content="VU meters" IsChecked="True" />
+                        <GroupBox Header="Output" Margin="0,8,0,10">
+                            <StackPanel>
+                                <DockPanel Style="{StaticResource Row}">
+                                    <TextBlock Text="Device" Style="{StaticResource RowLabel}" />
+                                    <ComboBox x:Name="cbAudioOutputDevice" />
+                                </DockPanel>
+                                <DockPanel Style="{StaticResource Row}">
+                                    <TextBlock Text="Volume" Style="{StaticResource RowLabel}" />
+                                    <Slider x:Name="tbAudioVolume" Maximum="100" Value="80" ValueChanged="tbAudioVolume_ValueChanged" />
+                                </DockPanel>
+                            </StackPanel>
+                        </GroupBox>
+                        <TextBlock Text="Record, play and the meters are read at Start; the volume changes while running." Style="{StaticResource Hint}" />
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <TabItem Header="Video effects">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="10">
+                        <GroupBox>
+                            <GroupBox.Header>
+                                <CheckBox x:Name="cbVideoBalanceEnabled" Content="Color balance" Style="{StaticResource GroupTitle}" Click="cbVideoBalanceEnabled_Click" />
+                            </GroupBox.Header>
+                            <StackPanel>
+                                <DockPanel Style="{StaticResource Row}">
+                                    <TextBlock Text="Brightness" Style="{StaticResource RowLabel}" />
+                                    <Slider x:Name="tbVideoBrightness" Minimum="-100" Maximum="100" Value="0" ValueChanged="tbVideoBalance_ValueChanged" />
+                                </DockPanel>
+                                <DockPanel Style="{StaticResource Row}">
+                                    <TextBlock Text="Contrast" Style="{StaticResource RowLabel}" />
+                                    <Slider x:Name="tbVideoContrast" Maximum="200" Value="100" ValueChanged="tbVideoBalance_ValueChanged" />
+                                </DockPanel>
+                                <DockPanel Style="{StaticResource Row}">
+                                    <TextBlock Text="Saturation" Style="{StaticResource RowLabel}" />
+                                    <Slider x:Name="tbVideoSaturation" Maximum="200" Value="100" ValueChanged="tbVideoBalance_ValueChanged" />
+                                </DockPanel>
+                                <DockPanel Style="{StaticResource Row}">
+                                    <TextBlock Text="Hue" Style="{StaticResource RowLabel}" />
+                                    <Slider x:Name="tbVideoHue" Minimum="-100" Maximum="100" Value="0" ValueChanged="tbVideoBalance_ValueChanged" />
+                                </DockPanel>
+                            </StackPanel>
+                        </GroupBox>
+
+                        <GroupBox>
+                            <GroupBox.Header>
+                                <CheckBox x:Name="cbColorEffectEnabled" Content="Color effect" Style="{StaticResource GroupTitle}" Click="cbColorEffectEnabled_Click" />
+                            </GroupBox.Header>
+                            <DockPanel Style="{StaticResource Row}">
+                                <TextBlock Text="Preset" Style="{StaticResource RowLabel}" />
+                                <ComboBox x:Name="cbColorEffect" SelectedIndex="2" SelectionChanged="cbColorEffect_SelectionChanged">
+                                    <ComboBoxItem Content="None" />
+                                    <ComboBoxItem Content="Heat" />
+                                    <ComboBoxItem Content="Sepia" />
+                                    <ComboBoxItem Content="X-ray" />
+                                    <ComboBoxItem Content="X-pro" />
+                                    <ComboBoxItem Content="Yellow-blue" />
+                                </ComboBox>
+                            </DockPanel>
+                        </GroupBox>
+
+                        <GroupBox>
+                            <GroupBox.Header>
+                                <CheckBox x:Name="cbGrayscaleEnabled" Content="Grayscale" Style="{StaticResource GroupTitle}" Click="cbGrayscaleEnabled_Click" />
+                            </GroupBox.Header>
+                            <TextBlock Text="Turns the video black and white." Style="{StaticResource Hint}" Margin="0" />
+                        </GroupBox>
+
+                        <GroupBox>
+                            <GroupBox.Header>
+                                <CheckBox x:Name="cbFlipRotateEnabled" Content="Flip / rotate" Style="{StaticResource GroupTitle}" Click="cbFlipRotateEnabled_Click" />
+                            </GroupBox.Header>
+                            <DockPanel Style="{StaticResource Row}">
+                                <TextBlock Text="Mode" Style="{StaticResource RowLabel}" />
+                                <ComboBox x:Name="cbFlipRotate" SelectedIndex="4" SelectionChanged="cbFlipRotate_SelectionChanged">
+                                    <ComboBoxItem Content="None" />
+                                    <ComboBoxItem Content="Rotate 90°" />
+                                    <ComboBoxItem Content="Rotate 180°" />
+                                    <ComboBoxItem Content="Rotate -90°" />
+                                    <ComboBoxItem Content="Horizontal flip" />
+                                    <ComboBoxItem Content="Vertical flip" />
+                                </ComboBox>
+                            </DockPanel>
+                        </GroupBox>
+
+                        <GroupBox>
+                            <GroupBox.Header>
+                                <CheckBox x:Name="cbGaussianBlurEnabled" Content="Blur / sharpen" Style="{StaticResource GroupTitle}" Click="cbGaussianBlurEnabled_Click" />
+                            </GroupBox.Header>
+                            <DockPanel Style="{StaticResource Row}">
+                                <TextBlock Text="Sharpen" Width="50" VerticalAlignment="Center" DockPanel.Dock="Left" />
+                                <TextBlock Text="Blur" Width="30" TextAlignment="Right" VerticalAlignment="Center" DockPanel.Dock="Right" />
+                                <Slider x:Name="tbGaussianBlur" Minimum="-200" Maximum="200" Value="12" ValueChanged="tbGaussianBlur_ValueChanged" />
+                            </DockPanel>
+                        </GroupBox>
+
+                        <GroupBox>
+                            <GroupBox.Header>
+                                <CheckBox x:Name="cbDeinterlaceEnabled" Content="Deinterlace" Style="{StaticResource GroupTitle}" />
+                            </GroupBox.Header>
+                            <TextBlock Text="For interlaced sources, such as analog capture cards. Set before Start." Style="{StaticResource Hint}" Margin="0" />
+                        </GroupBox>
+
+                        <TextBlock Text="Effects turn on and off and change while the preview runs, except deinterlace." Style="{StaticResource Hint}" />
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <TabItem Header="Overlays">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="10">
+                        <GroupBox>
+                            <GroupBox.Header>
+                                <CheckBox x:Name="cbTextOverlayEnabled" Content="Text" Style="{StaticResource GroupTitle}" Click="cbTextOverlayEnabled_Click" />
+                            </GroupBox.Header>
+                            <StackPanel>
+                                <DockPanel Style="{StaticResource Row}">
+                                    <TextBlock Text="Mode" Style="{StaticResource RowLabel}" />
+                                    <ComboBox x:Name="cbTextOverlayMode" SelectedIndex="0">
+                                        <ComboBoxItem Content="Custom text" />
+                                        <ComboBoxItem Content="Timestamp" />
+                                        <ComboBoxItem Content="System time" />
+                                    </ComboBox>
+                                </DockPanel>
+                                <DockPanel Style="{StaticResource Row}">
+                                    <TextBlock Text="Text" Style="{StaticResource RowLabel}" />
+                                    <TextBox x:Name="edTextOverlayText" Text="Hello!" />
+                                </DockPanel>
+                                <DockPanel Style="{StaticResource Row}">
+                                    <TextBlock Text="Font size" Style="{StaticResource RowLabel}" />
+                                    <StackPanel Orientation="Horizontal">
+                                        <ComboBox x:Name="cbTextOverlayFontSize" Width="70" SelectedIndex="3">
+                                            <ComboBoxItem Content="16" />
+                                            <ComboBoxItem Content="20" />
+                                            <ComboBoxItem Content="24" />
+                                            <ComboBoxItem Content="32" />
+                                            <ComboBoxItem Content="48" />
+                                            <ComboBoxItem Content="72" />
+                                        </ComboBox>
+                                        <TextBlock Text="Color" VerticalAlignment="Center" Margin="16,0,6,0" />
+                                        <ComboBox x:Name="cbTextOverlayColor" Width="90" SelectedIndex="1">
+                                            <ComboBoxItem Content="White" />
+                                            <ComboBoxItem Content="Yellow" />
+                                            <ComboBoxItem Content="Red" />
+                                            <ComboBoxItem Content="Green" />
+                                            <ComboBoxItem Content="Blue" />
+                                            <ComboBoxItem Content="Black" />
+                                        </ComboBox>
+                                    </StackPanel>
+                                </DockPanel>
+                                <DockPanel Style="{StaticResource Row}">
+                                    <TextBlock Text="Position" Style="{StaticResource RowLabel}" />
+                                    <StackPanel Orientation="Horizontal">
+                                        <ComboBox x:Name="cbTextOverlayHAlign" Width="90" SelectedIndex="0">
+                                            <ComboBoxItem Content="Left" />
+                                            <ComboBoxItem Content="Center" />
+                                            <ComboBoxItem Content="Right" />
+                                        </ComboBox>
+                                        <ComboBox x:Name="cbTextOverlayVAlign" Width="90" Margin="6,0,0,0" SelectedIndex="0">
+                                            <ComboBoxItem Content="Top" />
+                                            <ComboBoxItem Content="Center" />
+                                            <ComboBoxItem Content="Bottom" />
+                                        </ComboBox>
+                                    </StackPanel>
+                                </DockPanel>
+                                <Button x:Name="btTextOverlayUpdate" Content="Update" HorizontalAlignment="Right" Margin="0,6,0,0" Click="btTextOverlayUpdate_Click" />
+                            </StackPanel>
+                        </GroupBox>
+
+                        <GroupBox>
+                            <GroupBox.Header>
+                                <CheckBox x:Name="cbImageOverlayEnabled" Content="Image" Style="{StaticResource GroupTitle}" Click="cbImageOverlayEnabled_Click" />
+                            </GroupBox.Header>
+                            <StackPanel>
+                                <DockPanel Style="{StaticResource Row}">
+                                    <TextBlock Text="File" Style="{StaticResource RowLabel}" />
+                                    <Button x:Name="btImageOverlayOpen" Content="..." MinWidth="0" Width="30" Margin="6,0,0,0" DockPanel.Dock="Right" Click="btImageOverlayOpen_Click" />
+                                    <TextBox x:Name="edImageOverlayFilename" Text="logo.png" />
+                                </DockPanel>
+                                <DockPanel Style="{StaticResource Row}">
+                                    <TextBlock Text="Position" Style="{StaticResource RowLabel}" />
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="Left" VerticalAlignment="Center" Margin="0,0,4,0" />
+                                        <TextBox x:Name="edImageOverlayX" Text="20" Width="50" />
+                                        <TextBlock Text="Top" VerticalAlignment="Center" Margin="10,0,4,0" />
+                                        <TextBox x:Name="edImageOverlayY" Text="20" Width="50" />
+                                    </StackPanel>
+                                </DockPanel>
+                                <DockPanel Style="{StaticResource Row}">
+                                    <TextBlock Text="Opacity" Style="{StaticResource RowLabel}" />
+                                    <Slider x:Name="tbImageOverlayAlpha" Maximum="100" Value="100" />
+                                </DockPanel>
+                                <Button x:Name="btImageOverlayUpdate" Content="Update" HorizontalAlignment="Right" Margin="0,6,0,0" Click="btImageOverlayUpdate_Click" />
+                            </StackPanel>
+                        </GroupBox>
+
+                        <TextBlock Text="Overlays turn on and off while the preview runs; Update applies a change." Style="{StaticResource Hint}" />
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <TabItem Header="Log">
+                <DockPanel Margin="10">
+                    <CheckBox x:Name="cbDebugMode" Content="Debug mode (logs to Documents\VisioForge)" DockPanel.Dock="Top" Margin="0,0,0,6" />
+                    <TextBox x:Name="mmLog" IsReadOnly="True" TextWrapping="Wrap" VerticalContentAlignment="Top" VerticalScrollBarVisibility="Auto" />
+                </DockPanel>
+            </TabItem>
+        </TabControl>
+
+        <!-- VU meters in the free space under the page list -->
+        <StackPanel Grid.Row="1" Grid.Column="1" Orientation="Horizontal" Width="120" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="0,0,0,10">
+            <VolumeMeterPro:VolumeMeter x:Name="volumeMeter1" Width="16" Height="260" Margin="40,0,6,0" />
+            <VolumeMeterPro:VolumeMeter x:Name="volumeMeter2" Width="16" Height="260" />
+        </StackPanel>
+    </Grid>
+</Window>

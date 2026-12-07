@@ -95,6 +95,8 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "PTZ Auto Tracking net5", "W
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Video Stabilization Capture X net5", "WPF\CSharp\Video Stabilization Capture X\Video Stabilization Capture X net5.csproj", "{D2D2965B-101B-4ABA-90BE-A29B637FC83F}"
 EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Main Demo VC X WPF net5", "WPF\CSharp\Main Demo X\Main Demo VC X WPF net5.csproj", "{528868B7-F049-4FF6-935D-DA56F2A2634C}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -633,6 +635,18 @@ Global
 		{D2D2965B-101B-4ABA-90BE-A29B637FC83F}.Release|x64.Build.0 = Release|Any CPU
 		{D2D2965B-101B-4ABA-90BE-A29B637FC83F}.Release|x86.ActiveCfg = Release|Any CPU
 		{D2D2965B-101B-4ABA-90BE-A29B637FC83F}.Release|x86.Build.0 = Release|Any CPU
+		{528868B7-F049-4FF6-935D-DA56F2A2634C}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{528868B7-F049-4FF6-935D-DA56F2A2634C}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{528868B7-F049-4FF6-935D-DA56F2A2634C}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{528868B7-F049-4FF6-935D-DA56F2A2634C}.Debug|x64.Build.0 = Debug|Any CPU
+		{528868B7-F049-4FF6-935D-DA56F2A2634C}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{528868B7-F049-4FF6-935D-DA56F2A2634C}.Debug|x86.Build.0 = Debug|Any CPU
+		{528868B7-F049-4FF6-935D-DA56F2A2634C}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{528868B7-F049-4FF6-935D-DA56F2A2634C}.Release|Any CPU.Build.0 = Release|Any CPU
+		{528868B7-F049-4FF6-935D-DA56F2A2634C}.Release|x64.ActiveCfg = Release|Any CPU
+		{528868B7-F049-4FF6-935D-DA56F2A2634C}.Release|x64.Build.0 = Release|Any CPU
+		{528868B7-F049-4FF6-935D-DA56F2A2634C}.Release|x86.ActiveCfg = Release|Any CPU
+		{528868B7-F049-4FF6-935D-DA56F2A2634C}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -682,6 +696,7 @@ Global
 		{A12B302E-8857-4F25-8E7E-D4AA54C9ED75} = {BEB35102-F434-47CE-A231-2FC3F089F75B}
 		{EBC09A13-F26D-48F9-A378-079339CDA945} = {BEB35102-F434-47CE-A231-2FC3F089F75B}
 		{D2D2965B-101B-4ABA-90BE-A29B637FC83F} = {BEB35102-F434-47CE-A231-2FC3F089F75B}
+		{528868B7-F049-4FF6-935D-DA56F2A2634C} = {BEB35102-F434-47CE-A231-2FC3F089F75B}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {4F46B964-BC4D-4675-AF4A-17347CF13390}
