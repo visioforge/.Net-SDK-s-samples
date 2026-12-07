@@ -206,7 +206,14 @@ namespace Main_Demo_VC_X_WPF
             cbVideoFormat.Items.Clear();
 
             var name = cbVideoDevice.SelectedItem as string;
-            _videoDevice = (await DeviceEnumerator.Shared.VideoSourcesAsync()).FirstOrDefault(device => device.DisplayName == name);
+            var device = (await DeviceEnumerator.Shared.VideoSourcesAsync()).FirstOrDefault(d => d.DisplayName == name);
+            if (cbVideoDevice.SelectedItem as string != name)
+            {
+                // The selection changed again while the list was read; that change fills the formats.
+                return;
+            }
+
+            _videoDevice = device;
             if (_videoDevice == null)
             {
                 return;
@@ -673,13 +680,12 @@ namespace Main_Demo_VC_X_WPF
         private string FreeFileName()
         {
             var name = edOutput.Text;
-            var stem = Path.Combine(Path.GetDirectoryName(name), Path.GetFileNameWithoutExtension(name));
             for (var i = 1; File.Exists(name); i++)
             {
-                name = stem + "_" + i + Path.GetExtension(edOutput.Text);
+                name = Path.Combine(Path.GetDirectoryName(edOutput.Text), Path.GetFileNameWithoutExtension(edOutput.Text) + "_" + i + Path.GetExtension(edOutput.Text));
             }
 
-            Log("Recording to " + name);
+            Log("Output file: " + name);
             return name;
         }
 

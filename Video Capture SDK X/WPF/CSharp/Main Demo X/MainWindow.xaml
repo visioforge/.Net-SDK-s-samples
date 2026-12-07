@@ -125,7 +125,7 @@
                                             <PasswordBox x:Name="edIPPassword" Width="140" MinHeight="24" VerticalContentAlignment="Center" />
                                         </StackPanel>
                                     </DockPanel>
-                                    <CheckBox x:Name="cbIPAudio" Content="Capture the camera's audio (replaces the audio source below)" />
+                                    <CheckBox x:Name="cbIPAudio" Content="Capture the camera's audio, not with HTTP MJPEG (replaces the audio source below)" />
                                     <CheckBox x:Name="cbIPLowLatency" Content="Low latency (RTSP)" />
                                 </StackPanel>
 
