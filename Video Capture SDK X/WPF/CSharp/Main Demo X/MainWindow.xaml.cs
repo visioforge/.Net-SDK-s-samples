@@ -167,17 +167,38 @@ namespace Main_Demo_VC_X_WPF
 
         private void DeviceEnumerator_OnVideoSourceRemoved(object sender, VideoCaptureDeviceInfo e)
         {
-            Dispatcher.Invoke(() => cbVideoDevice.Items.Remove(e.DisplayName));
+            Dispatcher.Invoke(() =>
+            {
+                cbVideoDevice.Items.Remove(e.DisplayName);
+                if (cbVideoDevice.SelectedIndex < 0 && cbVideoDevice.Items.Count > 0)
+                {
+                    cbVideoDevice.SelectedIndex = 0;
+                }
+            });
         }
 
         private void DeviceEnumerator_OnAudioSourceRemoved(object sender, AudioCaptureDeviceInfo e)
         {
-            Dispatcher.Invoke(() => cbAudioDevice.Items.Remove(e.DisplayName));
+            Dispatcher.Invoke(() =>
+            {
+                cbAudioDevice.Items.Remove(e.DisplayName);
+                if (cbAudioDevice.SelectedIndex < 0 && cbAudioDevice.Items.Count > 0)
+                {
+                    cbAudioDevice.SelectedIndex = 0;
+                }
+            });
         }
 
         private void DeviceEnumerator_OnAudioSinkRemoved(object sender, AudioOutputDeviceInfo e)
         {
-            Dispatcher.Invoke(() => cbAudioOutputDevice.Items.Remove(e.DisplayName));
+            Dispatcher.Invoke(() =>
+            {
+                cbAudioOutputDevice.Items.Remove(e.DisplayName);
+                if (cbAudioOutputDevice.SelectedIndex < 0 && cbAudioOutputDevice.Items.Count > 0)
+                {
+                    cbAudioOutputDevice.SelectedIndex = 0;
+                }
+            });
         }
 
         private async void cbVideoDevice_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -411,7 +432,7 @@ namespace Main_Demo_VC_X_WPF
         /// </summary>
         private async Task<IVideoCaptureBaseAudioSourceSettings> CreateAudioSourceAsync()
         {
-            if (cbVideoSourceType.SelectedIndex == 3 || (cbVideoSourceType.SelectedIndex == 2 && cbIPAudio.IsChecked == true))
+            if (cbVideoSourceType.SelectedIndex == 3 || IPCameraAudio)
             {
                 return null;
             }
@@ -433,6 +454,11 @@ namespace Main_Demo_VC_X_WPF
 
             return null;
         }
+
+        /// <summary>
+        /// The IP camera's own audio is used: ticked, and the type carries audio (HTTP MJPEG does not).
+        /// </summary>
+        private bool IPCameraAudio => cbVideoSourceType.SelectedIndex == 2 && cbIPAudio.IsChecked == true && cbIPType.SelectedIndex != 2;
 
         /// <summary>
         /// HMONITOR of the display list entry: DXGI's own output order is not the <c>Screen.AllScreens</c> order.
@@ -478,8 +504,7 @@ namespace Main_Demo_VC_X_WPF
                 _core.Video_Source = videoSource;
                 _core.Audio_Source = await CreateAudioSourceAsync();
 
-                var hasAudio = _core.Audio_Source != null || cbVideoSourceType.SelectedIndex == 3 ||
-                               (cbVideoSourceType.SelectedIndex == 2 && cbIPAudio.IsChecked == true);
+                var hasAudio = _core.Audio_Source != null || cbVideoSourceType.SelectedIndex == 3 || IPCameraAudio;
 
                 var audioOutput = (await DeviceEnumerator.Shared.AudioOutputsAsync()).FirstOrDefault(d => d.DisplayName == cbAudioOutputDevice.SelectedItem as string);
                 _core.Audio_OutputDevice = audioOutput != null ? new AudioRendererSettings(audioOutput) : null;
@@ -498,7 +523,7 @@ namespace Main_Demo_VC_X_WPF
                 _fileOutputAdded = rbCapture.IsChecked == true;
                 if (_fileOutputAdded)
                 {
-                    _core.Outputs_Add(CreateFileOutput(), cbOutputAutostart.IsChecked == true);
+                    _core.Outputs_Add(CreateFileOutput(FreeFileName()), cbOutputAutostart.IsChecked == true);
                 }
 
                 if (cbStreamingEnabled.IsChecked == true)
@@ -642,34 +667,50 @@ namespace Main_Demo_VC_X_WPF
 
         #region Outputs
 
-        private IVideoCaptureXBaseOutput CreateFileOutput()
+        /// <summary>
+        /// The file name of the Output page, or name_1, name_2... when taken, so no recording is overwritten.
+        /// </summary>
+        private string FreeFileName()
+        {
+            var name = edOutput.Text;
+            var stem = Path.Combine(Path.GetDirectoryName(name), Path.GetFileNameWithoutExtension(name));
+            for (var i = 1; File.Exists(name); i++)
+            {
+                name = stem + "_" + i + Path.GetExtension(edOutput.Text);
+            }
+
+            Log("Recording to " + name);
+            return name;
+        }
+
+        private IVideoCaptureXBaseOutput CreateFileOutput(string filename)
         {
             var dialog = _outputDialogs[cbOutputFormat.SelectedIndex];
             if (dialog != null)
             {
                 // The dialog keeps the file name from when it was opened.
                 var configured = dialog.GetOutputVC();
-                configured.SetFilename(edOutput.Text);
+                configured.SetFilename(filename);
                 return configured;
             }
 
-            return NewFileOutput();
+            return NewFileOutput(filename);
         }
 
-        private IVideoCaptureXBaseOutput NewFileOutput()
+        private IVideoCaptureXBaseOutput NewFileOutput(string filename)
         {
             switch (cbOutputFormat.SelectedIndex)
             {
                 case 1:
-                    return new AVIOutput(edOutput.Text);
+                    return new AVIOutput(filename);
                 case 2:
-                    return new WebMOutput(edOutput.Text);
+                    return new WebMOutput(filename);
                 case 3:
-                    return new MPEGTSOutput(edOutput.Text);
+                    return new MPEGTSOutput(filename);
                 case 4:
-                    return new MOVOutput(edOutput.Text);
+                    return new MOVOutput(filename);
                 default:
-                    return new MP4Output(edOutput.Text);
+                    return new MP4Output(filename);
             }
         }
 
@@ -737,15 +778,8 @@ namespace Main_Demo_VC_X_WPF
                 return;
             }
 
-            // Never overwrite the previous recording: a taken name gets the time appended.
-            if (File.Exists(edOutput.Text))
-            {
-                edOutput.Text = Path.Combine(Path.GetDirectoryName(edOutput.Text),
-                    Path.GetFileNameWithoutExtension(edOutput.Text) + DateTime.Now.ToString("_yyyyMMdd_HHmmss", CultureInfo.InvariantCulture) + Path.GetExtension(edOutput.Text));
-            }
-
             // The reason of a failure is in the log.
-            if (!await _core.StartCaptureAsync(0, edOutput.Text))
+            if (!await _core.StartCaptureAsync(0, FreeFileName()))
             {
                 tcMain.SelectedIndex = tcMain.Items.Count - 1;
             }
@@ -762,7 +796,7 @@ namespace Main_Demo_VC_X_WPF
         private void btOutputSettings_Click(object sender, RoutedEventArgs e)
         {
             var index = cbOutputFormat.SelectedIndex;
-            var output = _outputDialogs[index]?.GetOutput() ?? NewFileOutput();
+            var output = _outputDialogs[index]?.GetOutput() ?? NewFileOutput(edOutput.Text);
             _outputDialogs[index] = new UniversalOutputDialog(output) { Owner = this };
             _outputDialogs[index].ShowDialog();
         }
