@@ -219,7 +219,7 @@
                                 </DockPanel>
                             </StackPanel>
                         </GroupBox>
-                        <TextBlock Text="Effects turn on and off and change while the file plays." Style="{StaticResource Hint}" />
+                        <TextBlock Text="Effects turn on and off and change while the file plays; the equalizer bands apply on Update." Style="{StaticResource Hint}" />
                     </StackPanel>
                 </ScrollViewer>
             </TabItem>
@@ -410,7 +410,7 @@
                     <StackPanel Margin="10">
                         <GroupBox>
                             <GroupBox.Header>
-                                <CheckBox x:Name="cbTextOverlayEnabled" Content="Text" Style="{StaticResource GroupTitle}" />
+                                <CheckBox x:Name="cbTextOverlayEnabled" Content="Text" Style="{StaticResource GroupTitle}" Click="cbTextOverlayEnabled_Click" />
                             </GroupBox.Header>
                             <StackPanel>
                                 <DockPanel Style="{StaticResource Row}">

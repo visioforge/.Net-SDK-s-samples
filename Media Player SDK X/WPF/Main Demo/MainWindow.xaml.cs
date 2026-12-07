@@ -117,6 +117,8 @@ namespace Main_Demo_MP_X_WPF
 
         private async void btStart_Click(object sender, RoutedEventArgs e)
         {
+            // One Start at a time: a second one would end the close guard while the first still opens.
+            btStart.IsEnabled = false;
             _loading = true;
             try
             {
@@ -199,6 +201,7 @@ namespace Main_Demo_MP_X_WPF
             finally
             {
                 _loading = false;
+                btStart.IsEnabled = true;
                 if (_closeAfterInit)
                 {
                     Close();
@@ -914,6 +917,11 @@ namespace Main_Demo_MP_X_WPF
             await UpdateGaussianBlurAsync();
         }
 
+        private async void cbTextOverlayEnabled_Click(object sender, RoutedEventArgs e)
+        {
+            await UpdateTextOverlayAsync();
+        }
+
         private async void cbImageOverlayEnabled_Click(object sender, RoutedEventArgs e)
         {
             await UpdateImageOverlayAsync();
@@ -1026,11 +1034,16 @@ namespace Main_Demo_MP_X_WPF
 
         private async void Window_Closing(object sender, System.ComponentModel.CancelEventArgs e)
         {
-            // Closed while the SDK starts: Window_Loaded closes once it is up.
+            // Closed while the SDK starts or Start opens a source: the window closes once that ends.
             if (_loading)
             {
                 e.Cancel = true;
-                _closeAfterInit = true;
+                if (!_closeAfterInit)
+                {
+                    _closeAfterInit = true;
+                    Title += " [CLOSING...]";
+                }
+
                 return;
             }
 
