@@ -46,6 +46,11 @@ namespace Main_Demo_MP_X_WPF
 
         private bool _readyToClose;
 
+        // The SDK is starting; a close asked for meanwhile waits for it.
+        private bool _loading;
+
+        private bool _closeAfterInit;
+
         /// <summary>
         /// Initializes a new instance of the <see cref="MainWindow"/> class.
         /// </summary>
@@ -61,7 +66,15 @@ namespace Main_Demo_MP_X_WPF
             // We have to initialize the engine on start.
             Title += " [FIRST TIME LOAD, BUILDING THE REGISTRY...]";
             IsEnabled = false;
+            _loading = true;
             await VisioForgeX.InitSDKAsync();
+            _loading = false;
+            if (_closeAfterInit)
+            {
+                Close();
+                return;
+            }
+
             IsEnabled = true;
             Title = Title.Replace(" [FIRST TIME LOAD, BUILDING THE REGISTRY...]", "") + $" (SDK v{MediaPlayerCoreX.SDK_Version})";
 
@@ -153,7 +166,14 @@ namespace Main_Demo_MP_X_WPF
                 }
                 else
                 {
-                    var uniSource = await UniversalSourceSettings.CreateAsync(new Uri(source));
+                    var uri = ToUri(source);
+                    if (uri == null)
+                    {
+                        MessageBox.Show(this, "Invalid filename or URL.");
+                        return;
+                    }
+
+                    var uniSource = await UniversalSourceSettings.CreateAsync(uri);
                     await _player.OpenAsync(uniSource);
                 }
 
@@ -187,11 +207,6 @@ namespace Main_Demo_MP_X_WPF
             await _player.StopAsync();
 
             _player.Video_Effects_Clear();
-
-            volumeMeter1.Stop();
-            volumeMeter1.Clear();
-            volumeMeter2.Stop();
-            volumeMeter2.Clear();
         }
 
         private void btSelectFile_Click(object sender, RoutedEventArgs e)
@@ -250,8 +265,9 @@ namespace Main_Demo_MP_X_WPF
                 return;
             }
 
-            var speed = Math.Round(tbSpeed.Value) / 10.0;
-            if (_player.Rate_Set(speed))
+            // Rate 0 is not a playback rate.
+            var speed = tbSpeed.Value / 10.0;
+            if (speed != 0 && _player.Rate_Set(speed))
             {
                 lbSpeed.Text = FormattableString.Invariant($"Speed: {speed:F1}");
             }
@@ -295,6 +311,11 @@ namespace Main_Demo_MP_X_WPF
             Dispatcher.BeginInvoke((Action)(() =>
             {
                 _timer.Stop();
+
+                volumeMeter1.Stop();
+                volumeMeter1.Clear();
+                volumeMeter2.Stop();
+                volumeMeter2.Clear();
 
                 // OnStop also reports a stop the user asked for; only the end of the file is "playback complete".
                 if (_closing || _stopRequested)
@@ -362,8 +383,23 @@ namespace Main_Demo_MP_X_WPF
 
         private void cbSubtitlesCustomSettings_Click(object sender, RoutedEventArgs e)
         {
-            _player.Subtitles_Settings.Font = new FontSettings(cbTextOverlayFontName.Text, cbTextOverlayFontFace.Text, Convert.ToInt32(cbTextOverlayFontSize.Text));
+            _player.Subtitles_Settings.Font = cbSubtitlesCustomSettings.IsChecked == true
+                ? new FontSettings(cbTextOverlayFontName.Text, cbTextOverlayFontFace.Text, Convert.ToInt32(cbTextOverlayFontSize.Text))
+                : null;
             _player.Subtitles_Settings_Update();
+        }
+
+        /// <summary>
+        /// A URL as it is, a file path as a file URI; null for neither.
+        /// </summary>
+        private static Uri ToUri(string input)
+        {
+            if (Uri.TryCreate(input, UriKind.Absolute, out var uri))
+            {
+                return uri;
+            }
+
+            return File.Exists(input) ? new Uri(Path.GetFullPath(input)) : null;
         }
 
         private void btReadTags_Click(object sender, RoutedEventArgs e)
@@ -384,16 +420,11 @@ namespace Main_Demo_MP_X_WPF
                 return;
             }
 
-            // A file path or a URL.
-            if (!Uri.TryCreate(input, UriKind.Absolute, out var uri))
+            var uri = ToUri(input);
+            if (uri == null)
             {
-                if (!File.Exists(input))
-                {
-                    mmInfo.AppendText("Invalid filename or URL" + Environment.NewLine);
-                    return;
-                }
-
-                uri = new Uri(Path.GetFullPath(input));
+                mmInfo.AppendText("Invalid filename or URL" + Environment.NewLine);
+                return;
             }
 
             // Keeps a second click during the read from filling the box twice.
@@ -678,14 +709,29 @@ namespace Main_Demo_MP_X_WPF
                 return;
             }
 
-            // The decoder reads the size from the header without decoding the image.
-            var frame = BitmapFrame.Create(new Uri(Path.GetFullPath(filename)), BitmapCreateOptions.DelayCreation, BitmapCacheOption.None);
+            if (!int.TryParse(edImageOverlayX.Text, out var x) || !int.TryParse(edImageOverlayY.Text, out var y))
+            {
+                MessageBox.Show(this, "Left and Top must be whole numbers.");
+                return;
+            }
+
+            // The overlay needs the image size. OnLoad releases the file once it is read.
+            BitmapFrame frame;
+            try
+            {
+                frame = BitmapFrame.Create(new Uri(Path.GetFullPath(filename)), BitmapCreateOptions.None, BitmapCacheOption.OnLoad);
+            }
+            catch (NotSupportedException)
+            {
+                MessageBox.Show(this, "The logo file is not an image.");
+                return;
+            }
 
             var imageOverlay = new ImageOverlayVideoEffect(filename)
             {
                 Alpha = tbImageOverlayAlpha.Value / 100.0,
-                X = Convert.ToInt32(edImageOverlayX.Text),
-                Y = Convert.ToInt32(edImageOverlayY.Text),
+                X = x,
+                Y = y,
                 Width = frame.PixelWidth,
                 Height = frame.PixelHeight
             };
@@ -830,6 +876,14 @@ namespace Main_Demo_MP_X_WPF
 
         private async void Window_Closing(object sender, System.ComponentModel.CancelEventArgs e)
         {
+            // Closed while the SDK starts: Window_Loaded closes once it is up.
+            if (_loading)
+            {
+                e.Cancel = true;
+                _closeAfterInit = true;
+                return;
+            }
+
             if (_readyToClose)
             {
                 return;
