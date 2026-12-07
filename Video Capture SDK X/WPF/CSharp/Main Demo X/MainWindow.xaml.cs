@@ -36,6 +36,9 @@ namespace Main_Demo_VC_X_WPF
     {
         private static readonly SKColor[] TextOverlayColors = { SKColors.White, SKColors.Yellow, SKColors.Red, SKColors.Green, SKColors.Blue, SKColors.Black };
 
+        // The extension of each entry of the Format list, in its order.
+        private static readonly string[] OutputExtensions = { ".mp4", ".avi", ".webm", ".ts", ".mov" };
+
         private readonly DispatcherTimer _timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
 
         private VideoCaptureCoreX _core;
@@ -813,6 +816,13 @@ namespace Main_Demo_VC_X_WPF
             if (dlg.ShowDialog(this) == true)
             {
                 edOutput.Text = dlg.FileName;
+
+                // The container follows the chosen extension.
+                var index = Array.IndexOf(OutputExtensions, Path.GetExtension(dlg.FileName).ToLowerInvariant());
+                if (index >= 0)
+                {
+                    cbOutputFormat.SelectedIndex = index;
+                }
             }
         }
 
@@ -823,8 +833,7 @@ namespace Main_Demo_VC_X_WPF
                 return;
             }
 
-            string[] extensions = { ".mp4", ".avi", ".webm", ".ts", ".mov" };
-            edOutput.Text = FilenameHelper.ChangeFileExt(edOutput.Text, extensions[cbOutputFormat.SelectedIndex]);
+            edOutput.Text = FilenameHelper.ChangeFileExt(edOutput.Text, OutputExtensions[cbOutputFormat.SelectedIndex]);
         }
 
         private void cbStreamingType_SelectionChanged(object sender, SelectionChangedEventArgs e)

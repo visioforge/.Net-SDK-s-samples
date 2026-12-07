@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:WPF="clr-namespace:VisioForge.Core.UI.WPF;assembly=VisioForge.Core"
         xmlns:VolumeMeterPro="clr-namespace:VisioForge.Core.UI.WPF.VolumeMeterPro;assembly=VisioForge.Core"
-        Title="Video Capture SDK .Net (Cross-platform) - Main Demo" Height="820" Width="1300" MinHeight="600" MinWidth="1000"
+        Title="Video Capture SDK .Net (Cross-platform) - Main Demo" Height="820" Width="1300" MinHeight="640" MinWidth="1000"
         Icon="visioforge_main_icon.ico"
         Loaded="Window_Loaded" Closing="Window_Closing">
     <Grid Margin="10">
