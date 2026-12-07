@@ -46,7 +46,7 @@ namespace Main_Demo_MP_X_WPF
 
         private bool _readyToClose;
 
-        // The SDK is starting; a close asked for meanwhile waits for it.
+        // The SDK is starting, or Start is opening a source; a close asked for meanwhile waits for it.
         private bool _loading;
 
         private bool _closeAfterInit;
@@ -117,6 +117,7 @@ namespace Main_Demo_MP_X_WPF
 
         private async void btStart_Click(object sender, RoutedEventArgs e)
         {
+            _loading = true;
             try
             {
                 if (string.IsNullOrWhiteSpace(edFilenameOrURL.Text))
@@ -194,6 +195,14 @@ namespace Main_Demo_MP_X_WPF
             catch (Exception ex)
             {
                 MessageBox.Show(this, ex.Message, "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+            finally
+            {
+                _loading = false;
+                if (_closeAfterInit)
+                {
+                    Close();
+                }
             }
         }
 
@@ -319,7 +328,10 @@ namespace Main_Demo_MP_X_WPF
             var dlg = new SaveFileDialog { FileName = "snap.jpg" };
             if (dlg.ShowDialog(this) == true)
             {
-                await _player.Snapshot_SaveAsync(dlg.FileName, SKEncodedImageFormat.Jpeg);
+                if (!await _player.Snapshot_SaveAsync(dlg.FileName, SKEncodedImageFormat.Jpeg))
+                {
+                    MessageBox.Show(this, "Unable to save the snapshot. Is a video playing?");
+                }
             }
         }
 
@@ -423,7 +435,7 @@ namespace Main_Demo_MP_X_WPF
         {
             var tags = _player.Tags_Read(edFilenameOrURL.Text);
 
-            mmInfo.Text = tags?.ToString();
+            mmInfo.Text = tags?.ToString() ?? "No tags read.";
         }
 
         private async void btReadInfo_Click(object sender, RoutedEventArgs e)
@@ -474,6 +486,10 @@ namespace Main_Demo_MP_X_WPF
                     }
                 }
             }
+            catch (Exception ex)
+            {
+                mmInfo.AppendText(ex.Message + Environment.NewLine);
+            }
             finally
             {
                 btReadInfo.IsEnabled = true;
@@ -520,43 +536,81 @@ namespace Main_Demo_MP_X_WPF
 
         private void AudioEffectUpdateAmplify()
         {
-            if (_player != null && cbAudAmplifyEnabled.IsChecked == true)
+            if (_player == null)
+            {
+                return;
+            }
+
+            // Effects are found by name, so a new instance removes the one playing.
+            if (cbAudAmplifyEnabled.IsChecked == true)
             {
                 _player.Audio_Effects_AddOrUpdate(new AmplifyAudioEffect(tbAudAmplifyAmp.Value / 100.0));
+            }
+            else
+            {
+                _player.Audio_Effects_Remove(new AmplifyAudioEffect(tbAudAmplifyAmp.Value / 100.0));
             }
         }
 
         private void AudioEffectUpdateBalance()
         {
-            if (_player != null && cbAudBalanceEnabled.IsChecked == true)
+            if (_player == null)
+            {
+                return;
+            }
+
+            // Effects are found by name, so a new instance removes the one playing.
+            if (cbAudBalanceEnabled.IsChecked == true)
             {
                 _player.Audio_Effects_AddOrUpdate(new BalanceAudioEffect(tbAudBalanceLevel.Value / 10.0));
+            }
+            else
+            {
+                _player.Audio_Effects_Remove(new BalanceAudioEffect(tbAudBalanceLevel.Value / 10.0));
             }
         }
 
         private void AudioEffectUpdateEcho()
         {
-            if (_player != null && cbAudEchoEnabled.IsChecked == true)
+            if (_player == null)
             {
-                var echo = new EchoAudioEffect(TimeSpan.FromMilliseconds(tbAudEchoDelay.Value))
-                {
-                    Intensity = (float)(tbAudEchoIntensity.Value / 100.0),
-                    Feedback = (float)(tbAudEchoFeedback.Value / 100.0)
-                };
+                return;
+            }
 
+            var echo = new EchoAudioEffect(TimeSpan.FromMilliseconds(tbAudEchoDelay.Value))
+            {
+                Intensity = (float)(tbAudEchoIntensity.Value / 100.0),
+                Feedback = (float)(tbAudEchoFeedback.Value / 100.0)
+            };
+
+            if (cbAudEchoEnabled.IsChecked == true)
+            {
                 _player.Audio_Effects_AddOrUpdate(echo);
+            }
+            else
+            {
+                _player.Audio_Effects_Remove(echo);
             }
         }
 
         private void AudioEffectUpdateEqualizer()
         {
-            if (_player != null && cbAudEqualizerEnabled.IsChecked == true)
+            if (_player == null)
             {
-                var levels = new[] { tbAudEq0, tbAudEq1, tbAudEq2, tbAudEq3, tbAudEq4, tbAudEq5, tbAudEq6, tbAudEq7, tbAudEq8, tbAudEq9 }
-                    .Select(slider => Math.Round(slider.Value))
-                    .ToArray();
+                return;
+            }
 
+            var levels = new[] { tbAudEq0, tbAudEq1, tbAudEq2, tbAudEq3, tbAudEq4, tbAudEq5, tbAudEq6, tbAudEq7, tbAudEq8, tbAudEq9 }
+                .Select(slider => Math.Round(slider.Value))
+                .ToArray();
+
+            if (cbAudEqualizerEnabled.IsChecked == true)
+            {
                 _player.Audio_Effects_AddOrUpdate(new Equalizer10AudioEffect(levels));
+            }
+            else
+            {
+                _player.Audio_Effects_Remove(new Equalizer10AudioEffect(levels));
             }
         }
 
@@ -580,12 +634,35 @@ namespace Main_Demo_MP_X_WPF
             AudioEffectUpdateEqualizer();
         }
 
+        private void cbAudAmplifyEnabled_Click(object sender, RoutedEventArgs e)
+        {
+            AudioEffectUpdateAmplify();
+        }
+
+        private void cbAudEqualizerEnabled_Click(object sender, RoutedEventArgs e)
+        {
+            AudioEffectUpdateEqualizer();
+        }
+
+        private void cbAudBalanceEnabled_Click(object sender, RoutedEventArgs e)
+        {
+            AudioEffectUpdateBalance();
+        }
+
+        private void cbAudEchoEnabled_Click(object sender, RoutedEventArgs e)
+        {
+            AudioEffectUpdateEcho();
+        }
+
         #endregion
 
         #region Video effects
 
         private async Task AddVideoEffectsAsync()
         {
+            // Effects queued while stopped by a box unticked since are not carried into this session.
+            _player.Video_Effects_Clear();
+
             if (cbResizeEnabled.IsChecked == true)
             {
                 if (!int.TryParse(edResizeWidth.Text, out int width) || !int.TryParse(edResizeHeight.Text, out int height))
@@ -643,7 +720,16 @@ namespace Main_Demo_MP_X_WPF
 
         private async Task UpdateColorBalanceAsync()
         {
-            if (_player != null && cbVideoBalanceEnabled.IsChecked == true)
+            if (_player == null)
+            {
+                return;
+            }
+
+            if (cbVideoBalanceEnabled.IsChecked != true)
+            {
+                await _player.Video_Effects_RemoveAsync(VideoBalanceVideoEffect.DefaultName);
+            }
+            else
             {
                 var colorBalance = new VideoBalanceVideoEffect
                 {
@@ -659,7 +745,16 @@ namespace Main_Demo_MP_X_WPF
 
         private async Task UpdateColorEffectAsync()
         {
-            if (_player != null && cbColorEffectEnabled.IsChecked == true)
+            if (_player == null)
+            {
+                return;
+            }
+
+            if (cbColorEffectEnabled.IsChecked != true)
+            {
+                await _player.Video_Effects_RemoveAsync(ColorEffectsVideoEffect.DefaultName);
+            }
+            else
             {
                 await _player.Video_Effects_AddOrUpdateAsync(new ColorEffectsVideoEffect((ColorEffectsPreset)cbColorEffect.SelectedIndex));
             }
@@ -667,7 +762,16 @@ namespace Main_Demo_MP_X_WPF
 
         private async Task UpdateFlipRotateAsync()
         {
-            if (_player != null && cbFlipRotateEnabled.IsChecked == true)
+            if (_player == null)
+            {
+                return;
+            }
+
+            if (cbFlipRotateEnabled.IsChecked != true)
+            {
+                await _player.Video_Effects_RemoveAsync(FlipRotateVideoEffect.DefaultName);
+            }
+            else
             {
                 await _player.Video_Effects_AddOrUpdateAsync(new FlipRotateVideoEffect((VideoFlipRotateMethod)cbFlipRotate.SelectedIndex));
             }
@@ -675,7 +779,16 @@ namespace Main_Demo_MP_X_WPF
 
         private async Task UpdateGaussianBlurAsync()
         {
-            if (_player != null && cbGaussianBlurEnabled.IsChecked == true)
+            if (_player == null)
+            {
+                return;
+            }
+
+            if (cbGaussianBlurEnabled.IsChecked != true)
+            {
+                await _player.Video_Effects_RemoveAsync(GaussianBlurVideoEffect.DefaultName);
+            }
+            else
             {
                 await _player.Video_Effects_AddOrUpdateAsync(new GaussianBlurVideoEffect(tbGaussianBlur.Value / 10.0));
             }
@@ -779,6 +892,26 @@ namespace Main_Demo_MP_X_WPF
         private async void btTextOverlayUpdate_Click(object sender, RoutedEventArgs e)
         {
             await UpdateTextOverlayAsync();
+        }
+
+        private async void cbVideoBalanceEnabled_Click(object sender, RoutedEventArgs e)
+        {
+            await UpdateColorBalanceAsync();
+        }
+
+        private async void cbColorEffectEnabled_Click(object sender, RoutedEventArgs e)
+        {
+            await UpdateColorEffectAsync();
+        }
+
+        private async void cbFlipRotateEnabled_Click(object sender, RoutedEventArgs e)
+        {
+            await UpdateFlipRotateAsync();
+        }
+
+        private async void cbGaussianBlurEnabled_Click(object sender, RoutedEventArgs e)
+        {
+            await UpdateGaussianBlurAsync();
         }
 
         private async void cbImageOverlayEnabled_Click(object sender, RoutedEventArgs e)

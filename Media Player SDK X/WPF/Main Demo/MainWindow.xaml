@@ -135,7 +135,7 @@
                     <StackPanel Margin="10">
                         <GroupBox>
                             <GroupBox.Header>
-                                <CheckBox x:Name="cbAudAmplifyEnabled" Content="Amplify" Style="{StaticResource GroupTitle}" />
+                                <CheckBox x:Name="cbAudAmplifyEnabled" Content="Amplify" Style="{StaticResource GroupTitle}" Click="cbAudAmplifyEnabled_Click" />
                             </GroupBox.Header>
                             <DockPanel Style="{StaticResource Row}">
                                 <TextBlock Text="Boost" Style="{StaticResource RowLabel}" />
@@ -146,7 +146,7 @@
 
                         <GroupBox>
                             <GroupBox.Header>
-                                <CheckBox x:Name="cbAudEqualizerEnabled" Content="Equalizer" Style="{StaticResource GroupTitle}" />
+                                <CheckBox x:Name="cbAudEqualizerEnabled" Content="Equalizer" Style="{StaticResource GroupTitle}" Click="cbAudEqualizerEnabled_Click" />
                             </GroupBox.Header>
                             <StackPanel>
                                 <UniformGrid Columns="10" Height="140" Margin="0,6,0,0">
@@ -188,7 +188,7 @@
 
                         <GroupBox>
                             <GroupBox.Header>
-                                <CheckBox x:Name="cbAudBalanceEnabled" Content="Balance" Style="{StaticResource GroupTitle}" />
+                                <CheckBox x:Name="cbAudBalanceEnabled" Content="Balance" Style="{StaticResource GroupTitle}" Click="cbAudBalanceEnabled_Click" />
                             </GroupBox.Header>
                             <DockPanel Style="{StaticResource Row}">
                                 <TextBlock Text="Left" Width="30" VerticalAlignment="Center" DockPanel.Dock="Left" />
@@ -199,7 +199,7 @@
 
                         <GroupBox>
                             <GroupBox.Header>
-                                <CheckBox x:Name="cbAudEchoEnabled" Content="Echo" Style="{StaticResource GroupTitle}" />
+                                <CheckBox x:Name="cbAudEchoEnabled" Content="Echo" Style="{StaticResource GroupTitle}" Click="cbAudEchoEnabled_Click" />
                             </GroupBox.Header>
                             <StackPanel>
                                 <DockPanel Style="{StaticResource Row}">
@@ -219,7 +219,7 @@
                                 </DockPanel>
                             </StackPanel>
                         </GroupBox>
-                        <TextBlock Text="Tick an effect before Start, then change its values while the file plays." Style="{StaticResource Hint}" />
+                        <TextBlock Text="Effects turn on and off and change while the file plays." Style="{StaticResource Hint}" />
                     </StackPanel>
                 </ScrollViewer>
             </TabItem>
@@ -229,7 +229,7 @@
                     <StackPanel Margin="10">
                         <GroupBox>
                             <GroupBox.Header>
-                                <CheckBox x:Name="cbVideoBalanceEnabled" Content="Color balance" Style="{StaticResource GroupTitle}" />
+                                <CheckBox x:Name="cbVideoBalanceEnabled" Content="Color balance" Style="{StaticResource GroupTitle}" Click="cbVideoBalanceEnabled_Click" />
                             </GroupBox.Header>
                             <StackPanel>
                                 <DockPanel Style="{StaticResource Row}">
@@ -253,7 +253,7 @@
 
                         <GroupBox>
                             <GroupBox.Header>
-                                <CheckBox x:Name="cbColorEffectEnabled" Content="Color effect" Style="{StaticResource GroupTitle}" />
+                                <CheckBox x:Name="cbColorEffectEnabled" Content="Color effect" Style="{StaticResource GroupTitle}" Click="cbColorEffectEnabled_Click" />
                             </GroupBox.Header>
                             <DockPanel Style="{StaticResource Row}">
                                 <TextBlock Text="Preset" Style="{StaticResource RowLabel}" />
@@ -270,7 +270,7 @@
 
                         <GroupBox>
                             <GroupBox.Header>
-                                <CheckBox x:Name="cbFlipRotateEnabled" Content="Flip / rotate" Style="{StaticResource GroupTitle}" />
+                                <CheckBox x:Name="cbFlipRotateEnabled" Content="Flip / rotate" Style="{StaticResource GroupTitle}" Click="cbFlipRotateEnabled_Click" />
                             </GroupBox.Header>
                             <DockPanel Style="{StaticResource Row}">
                                 <TextBlock Text="Mode" Style="{StaticResource RowLabel}" />
@@ -287,7 +287,7 @@
 
                         <GroupBox>
                             <GroupBox.Header>
-                                <CheckBox x:Name="cbGaussianBlurEnabled" Content="Blur / sharpen" Style="{StaticResource GroupTitle}" />
+                                <CheckBox x:Name="cbGaussianBlurEnabled" Content="Blur / sharpen" Style="{StaticResource GroupTitle}" Click="cbGaussianBlurEnabled_Click" />
                             </GroupBox.Header>
                             <DockPanel Style="{StaticResource Row}">
                                 <TextBlock Text="Sharpen" Width="50" VerticalAlignment="Center" DockPanel.Dock="Left" />
