@@ -46,7 +46,7 @@ namespace Main_Demo_MP_X_WPF
 
         private bool _readyToClose;
 
-        // The SDK is starting, or Start or Read info runs with the window disabled; a close asked for meanwhile waits for it.
+        // The SDK is starting, or Start or Read info runs (both buttons disabled); a close asked for meanwhile waits for it.
         private bool _loading;
 
         private bool _closeAfterInit;
@@ -117,7 +117,7 @@ namespace Main_Demo_MP_X_WPF
 
         private async void btStart_Click(object sender, RoutedEventArgs e)
         {
-            IsEnabled = false;
+            btStart.IsEnabled = btReadInfo.IsEnabled = false;
             _loading = true;
             try
             {
@@ -200,7 +200,7 @@ namespace Main_Demo_MP_X_WPF
             finally
             {
                 _loading = false;
-                IsEnabled = true;
+                btStart.IsEnabled = btReadInfo.IsEnabled = true;
                 if (_closeAfterInit)
                 {
                     Close();
@@ -458,7 +458,7 @@ namespace Main_Demo_MP_X_WPF
                 return;
             }
 
-            IsEnabled = false;
+            btStart.IsEnabled = btReadInfo.IsEnabled = false;
             _loading = true;
 
             try
@@ -495,7 +495,7 @@ namespace Main_Demo_MP_X_WPF
             finally
             {
                 _loading = false;
-                IsEnabled = true;
+                btStart.IsEnabled = btReadInfo.IsEnabled = true;
                 if (_closeAfterInit)
                 {
                     Close();
