@@ -47,6 +47,9 @@ namespace Main_Demo_VC_X_WPF
 
         private NDISourceInfo[] _ndiSources = Array.Empty<NDISourceInfo>();
 
+        // The file output was added at Start, so it is output 0 for Start capture and Stop capture.
+        private bool _fileOutputAdded;
+
         // The teardown is running or done; the second flag lets the final Close() through.
         private bool _closing;
 
@@ -107,6 +110,9 @@ namespace Main_Demo_VC_X_WPF
             DeviceEnumerator.Shared.OnVideoSourceAdded += DeviceEnumerator_OnVideoSourceAdded;
             DeviceEnumerator.Shared.OnAudioSourceAdded += DeviceEnumerator_OnAudioSourceAdded;
             DeviceEnumerator.Shared.OnAudioSinkAdded += DeviceEnumerator_OnAudioSinkAdded;
+            DeviceEnumerator.Shared.OnVideoSourceRemoved += DeviceEnumerator_OnVideoSourceRemoved;
+            DeviceEnumerator.Shared.OnAudioSourceRemoved += DeviceEnumerator_OnAudioSourceRemoved;
+            DeviceEnumerator.Shared.OnAudioSinkRemoved += DeviceEnumerator_OnAudioSinkRemoved;
             await DeviceEnumerator.Shared.StartVideoSourceMonitorAsync();
             await DeviceEnumerator.Shared.StartAudioSourceMonitorAsync();
             await DeviceEnumerator.Shared.StartAudioSinkMonitorAsync();
@@ -157,6 +163,21 @@ namespace Main_Demo_VC_X_WPF
                     cbAudioOutputDevice.SelectedIndex = 0;
                 }
             });
+        }
+
+        private void DeviceEnumerator_OnVideoSourceRemoved(object sender, VideoCaptureDeviceInfo e)
+        {
+            Dispatcher.Invoke(() => cbVideoDevice.Items.Remove(e.DisplayName));
+        }
+
+        private void DeviceEnumerator_OnAudioSourceRemoved(object sender, AudioCaptureDeviceInfo e)
+        {
+            Dispatcher.Invoke(() => cbAudioDevice.Items.Remove(e.DisplayName));
+        }
+
+        private void DeviceEnumerator_OnAudioSinkRemoved(object sender, AudioOutputDeviceInfo e)
+        {
+            Dispatcher.Invoke(() => cbAudioOutputDevice.Items.Remove(e.DisplayName));
         }
 
         private async void cbVideoDevice_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -385,11 +406,12 @@ namespace Main_Demo_VC_X_WPF
         }
 
         /// <summary>
-        /// The audio source of the Source page, or null for none. IP cameras and NDI carry their own audio.
+        /// The audio source of the Source page, or null for none. NDI, and an IP camera with its own audio ticked,
+        /// carry the sound in the video source.
         /// </summary>
         private async Task<IVideoCaptureBaseAudioSourceSettings> CreateAudioSourceAsync()
         {
-            if (cbVideoSourceType.SelectedIndex >= 2)
+            if (cbVideoSourceType.SelectedIndex == 3 || (cbVideoSourceType.SelectedIndex == 2 && cbIPAudio.IsChecked == true))
             {
                 return null;
             }
@@ -473,7 +495,8 @@ namespace Main_Demo_VC_X_WPF
                 _core.Outputs_Clear();
 
                 // The file output is added first: Start capture and Stop capture address it as output 0.
-                if (rbCapture.IsChecked == true)
+                _fileOutputAdded = rbCapture.IsChecked == true;
+                if (_fileOutputAdded)
                 {
                     _core.Outputs_Add(CreateFileOutput(), cbOutputAutostart.IsChecked == true);
                 }
@@ -702,7 +725,7 @@ namespace Main_Demo_VC_X_WPF
 
         private async void btStartCapture_Click(object sender, RoutedEventArgs e)
         {
-            if (_core.State == PlaybackState.Free || rbCapture.IsChecked != true)
+            if (_core.State == PlaybackState.Free || !_fileOutputAdded)
             {
                 MessageBox.Show(this, "Select 'Preview and capture to a file' on the Output page and press Start.");
                 return;
@@ -714,7 +737,14 @@ namespace Main_Demo_VC_X_WPF
                 return;
             }
 
-            // A new file each time; the reason of a failure is in the log.
+            // Never overwrite the previous recording: a taken name gets the time appended.
+            if (File.Exists(edOutput.Text))
+            {
+                edOutput.Text = Path.Combine(Path.GetDirectoryName(edOutput.Text),
+                    Path.GetFileNameWithoutExtension(edOutput.Text) + DateTime.Now.ToString("_yyyyMMdd_HHmmss", CultureInfo.InvariantCulture) + Path.GetExtension(edOutput.Text));
+            }
+
+            // The reason of a failure is in the log.
             if (!await _core.StartCaptureAsync(0, edOutput.Text))
             {
                 tcMain.SelectedIndex = tcMain.Items.Count - 1;
@@ -723,7 +753,7 @@ namespace Main_Demo_VC_X_WPF
 
         private async void btStopCapture_Click(object sender, RoutedEventArgs e)
         {
-            if (_core.State != PlaybackState.Free && rbCapture.IsChecked == true)
+            if (_core.State != PlaybackState.Free && _fileOutputAdded)
             {
                 await _core.StopCaptureAsync(0);
             }
@@ -904,7 +934,8 @@ namespace Main_Demo_VC_X_WPF
                 Mode = (TextOverlayMode)cbTextOverlayMode.SelectedIndex,
                 Text = edTextOverlayText.Text,
                 HorizontalAlignment = (TextOverlayHAlign)cbTextOverlayHAlign.SelectedIndex,
-                VerticalAlignment = (TextOverlayVAlign)cbTextOverlayVAlign.SelectedIndex,
+                // The list is Top, Center, Bottom; the enum's values are in another order.
+                VerticalAlignment = new[] { TextOverlayVAlign.Top, TextOverlayVAlign.Center, TextOverlayVAlign.Bottom }[cbTextOverlayVAlign.SelectedIndex],
                 Color = TextOverlayColors[cbTextOverlayColor.SelectedIndex],
                 Font = new FontSettings("Arial", "Normal", size),
                 TimeFormat = "%H:%M:%S"
@@ -919,7 +950,8 @@ namespace Main_Demo_VC_X_WPF
                 return;
             }
 
-            var filename = Path.GetFullPath(edImageOverlayFilename.Text);
+            // A relative name is next to the demo, where logo.png is copied.
+            var filename = Path.Combine(AppContext.BaseDirectory, edImageOverlayFilename.Text);
             if (!File.Exists(filename))
             {
                 MessageBox.Show(this, "Image file not found.");
@@ -1076,6 +1108,9 @@ namespace Main_Demo_VC_X_WPF
             DeviceEnumerator.Shared.OnVideoSourceAdded -= DeviceEnumerator_OnVideoSourceAdded;
             DeviceEnumerator.Shared.OnAudioSourceAdded -= DeviceEnumerator_OnAudioSourceAdded;
             DeviceEnumerator.Shared.OnAudioSinkAdded -= DeviceEnumerator_OnAudioSinkAdded;
+            DeviceEnumerator.Shared.OnVideoSourceRemoved -= DeviceEnumerator_OnVideoSourceRemoved;
+            DeviceEnumerator.Shared.OnAudioSourceRemoved -= DeviceEnumerator_OnAudioSourceRemoved;
+            DeviceEnumerator.Shared.OnAudioSinkRemoved -= DeviceEnumerator_OnAudioSinkRemoved;
 
             if (_core != null)
             {
