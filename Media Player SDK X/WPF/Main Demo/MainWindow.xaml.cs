@@ -75,7 +75,6 @@ namespace Main_Demo_MP_X_WPF
                 return;
             }
 
-            IsEnabled = true;
             Title = Title.Replace(" [FIRST TIME LOAD, BUILDING THE REGISTRY...]", "") + $" (SDK v{MediaPlayerCoreX.SDK_Version})";
 
             _player = new MediaPlayerCoreX(videoView1);
@@ -108,7 +107,10 @@ namespace Main_Demo_MP_X_WPF
             if (_closeAfterInit)
             {
                 Close();
+                return;
             }
+
+            IsEnabled = true;
         }
 
         #region Playback
@@ -271,9 +273,14 @@ namespace Main_Demo_MP_X_WPF
                 return;
             }
 
-            // Rate 0 is not a playback rate: a rejected rate moves the slider back.
+            // Rate 0 is not a playback rate: the slider passes over it. A rate the player rejects moves the slider back.
             var speed = tbSpeed.Value / 10.0;
-            if (speed != 0 && _player.Rate_Set(speed))
+            if (speed == 0)
+            {
+                return;
+            }
+
+            if (_player.Rate_Set(speed))
             {
                 lbSpeed.Text = FormattableString.Invariant($"Speed: {speed:F1}");
             }
