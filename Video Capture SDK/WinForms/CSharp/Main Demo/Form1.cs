@@ -16,7 +16,6 @@ namespace VideoCapture_CSharp_Demo
     using System.Globalization;
     using System.IO;
     using System.Linq;
-    using System.Security.Principal;
     using System.Threading.Tasks;
     using System.Windows.Forms;
     using VisioForge.Core.Helpers;
@@ -528,8 +527,6 @@ namespace VideoCapture_CSharp_Demo
             {
                 cbDecklinkCaptureDevice.SelectedIndex = 0;
             }
-
-            btVirtualCameraRegister.Enabled = !VideoCapture1.DirectShow_Filters().Contains("VisioForge Virtual Camera");
         }
 
         /// <summary>
@@ -6684,56 +6681,23 @@ namespace VideoCapture_CSharp_Demo
         }
 
         /// <summary>
-        /// Is administrator.
-        /// </summary>
-        private static bool IsAdministrator()
-        {
-            using (WindowsIdentity identity = WindowsIdentity.GetCurrent())
-            {
-                WindowsPrincipal principal = new WindowsPrincipal(identity);
-                return principal.IsInRole(WindowsBuiltInRole.Administrator);
-            }
-        }
-
-        /// <summary>
         /// Handles the bt virtual camera register click event.
         /// </summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         private void btVirtualCameraRegister_Click(object sender, EventArgs e)
         {
-            var virtualCameraAvailable = VideoCapture1.Virtual_Camera_Output_IsAvailable();
-            if (!virtualCameraAvailable)
+            // Registers the filters, or replaces an older registration; nothing to do returns true without a prompt.
+            // Without admin rights this shows one UAC prompt and waits for it; the app keeps running.
+            if (VideoCapture1.Virtual_Camera_Output_RegisterAsAdmin(allowAppRestart: true))
             {
-                if (!IsAdministrator())
-                {
-                    MessageBox.Show("Admin rights are required to register the camera. App will restart.");
-                }
-
-                VideoCapture1.Virtual_Camera_Output_RegisterAsAdmin(allowAppRestart: true);
+                btVirtualCameraRegister.Enabled = false;
+                MessageBox.Show("The virtual camera is registered.");
             }
-        }
-
-        /// <summary>
-        /// Ll xiph x 86 link clicked.
-        /// </summary>
-        /// <param name="sender"> The sender. </param>
-        /// <param name="e"> The <see cref="LinkLabelLinkClickedEventArgs"/> instance containing the event data. </param>
-        private void llXiphX86_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
-        {
-            var startInfo = new ProcessStartInfo("explorer.exe", HelpLinks.RedistXIPHx86);
-            Process.Start(startInfo);
-        }
-
-        /// <summary>
-        /// Ll xiph x 64 link clicked.
-        /// </summary>
-        /// <param name="sender"> The sender. </param>
-        /// <param name="e"> The <see cref="LinkLabelLinkClickedEventArgs"/> instance containing the event data. </param>
-        private void llXiphX64_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
-        {
-            var startInfo = new ProcessStartInfo("explorer.exe", HelpLinks.RedistXIPHx64);
-            Process.Start(startInfo);
+            else
+            {
+                MessageBox.Show("Unable to register the virtual camera: the UAC prompt was refused, the VisioForge.DotNet.Core.Redist.VirtualCamera.x86, .x64 or .arm64 package for this architecture is missing, or regsvr32 failed.");
+            }
         }
 
         /// <summary>

@@ -4412,24 +4412,6 @@ namespace Main_Demo
         }
 
         /// <summary>
-        /// Handles the MouseDown event of the llXiphX86 control to open Xiph x86 codecs documentation.
-        /// </summary>
-        private void llXiphX86_MouseDown(object sender, MouseButtonEventArgs e)
-        {
-            var startInfo = new ProcessStartInfo("explorer.exe", HelpLinks.RedistXIPHx86);
-            Process.Start(startInfo);
-        }
-
-        /// <summary>
-        /// Handles the MouseDown event of the llXiphX64 control to open Xiph x64 codecs documentation.
-        /// </summary>
-        private void llXiphX64_MouseDown(object sender, MouseButtonEventArgs e)
-        {
-            var startInfo = new ProcessStartInfo("explorer.exe", HelpLinks.RedistXIPHx64);
-            Process.Start(startInfo);
-        }
-
-        /// <summary>
         /// Handles the Click event of the btSelectHLSOutputFolder control to select the HLS output directory.
         /// </summary>
         private void btSelectHLSOutputFolder_Click(object sender, RoutedEventArgs e)

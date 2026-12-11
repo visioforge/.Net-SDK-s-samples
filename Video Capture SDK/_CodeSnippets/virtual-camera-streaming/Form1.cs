@@ -7,7 +7,6 @@ using VisioForge.Core.Types;
 using VisioForge.Core.Types.Output;
 using VisioForge.Core.Types.VideoCapture;
 using VisioForge.Core.Types.VideoEffects;
-using System.Security.Principal;
 
 namespace video_capture_text_overlay
 {
@@ -79,28 +78,19 @@ namespace video_capture_text_overlay
         }
 
         /// <summary>
-        /// Is administrator.
-        /// </summary>
-        private static bool IsAdministrator()
-        {
-            using (WindowsIdentity identity = WindowsIdentity.GetCurrent())
-            {
-                WindowsPrincipal principal = new WindowsPrincipal(identity);
-                return principal.IsInRole(WindowsBuiltInRole.Administrator);
-            }
-        }
-
-        /// <summary>
         /// Handles the bt register camera click event.
         /// </summary>
         private void btRegisterCamera_Click(object sender, EventArgs e)
         {
-            if (!IsAdministrator())
+            // Without admin rights this shows one UAC prompt for the registration and waits for it; the app keeps running.
+            if (videoCapture1.Virtual_Camera_Output_RegisterAsAdmin(allowAppRestart: true))
             {
-                MessageBox.Show("Admin rights are required to register the camera. App will restart.");
+                MessageBox.Show("The virtual camera is registered.");
             }
-
-            videoCapture1.Virtual_Camera_Output_RegisterAsAdmin(allowAppRestart: true);
+            else
+            {
+                MessageBox.Show("Unable to register the virtual camera: the UAC prompt was refused, the VisioForge.DotNet.Core.Redist.VirtualCamera.x86, .x64 or .arm64 package for this architecture is missing, or regsvr32 failed.");
+            }
         }
     }
 }

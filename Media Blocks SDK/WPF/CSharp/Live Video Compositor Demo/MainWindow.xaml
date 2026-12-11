@@ -51,7 +51,7 @@
 
         <Grid Grid.Row="1" Grid.ColumnSpan="3" HorizontalAlignment="Stretch">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="1.5*"/>
                 <ColumnDefinition Width="*"/>
                 <ColumnDefinition Width="*"/>
                 <ColumnDefinition Width="*"/>
@@ -65,7 +65,7 @@
                     <Grid HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Margin="0,35,0,0">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
 
                         <ListBox Grid.Column="0" x:Name="lbSources" HorizontalAlignment="Stretch" VerticalAlignment="Top" Height="150" SelectionChanged="lbSources_SelectionChanged" />
@@ -73,6 +73,7 @@
                         <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Bottom" Height="40" Margin="0,0,0,10" HorizontalAlignment="Stretch">
                             <Button x:Name="btAddSource" Margin="5,0,0,0" Click="btAddSource_Click">Add</Button>
                             <Button x:Name="btRemoveSource" Margin="5,0,0,0" Click="btRemoveSource_Click">Remove</Button>
+                            <CheckBox x:Name="cbChromaKey" Margin="10,0,0,0" VerticalAlignment="Center" Content="Chroma key (green)" ToolTip="Key the green of the next added source" />
                         </StackPanel>
 
                         <StackPanel Grid.Column="1" Orientation="Vertical">
@@ -102,6 +103,11 @@
                                 <StackPanel Orientation="Vertical"  Margin="5,0,0,0" Width="50">
                                     <Label HorizontalAlignment="Left">Z-order</Label>
                                     <TextBox x:Name="edZOrder" Text="0" Width="35" Margin="5,0,0,0" HorizontalAlignment="Left" VerticalContentAlignment="Center"/>
+                                </StackPanel>
+
+                                <StackPanel Orientation="Vertical"  Margin="5,0,0,0" Width="50">
+                                    <Label HorizontalAlignment="Left">Alpha</Label>
+                                    <TextBox x:Name="edAlpha" Text="1.0" Width="35" Margin="5,0,0,0" HorizontalAlignment="Left" VerticalContentAlignment="Center" ToolTip="Opacity, 0.0 (transparent) to 1.0 (opaque)"/>
                                 </StackPanel>
                             </StackPanel>
 
@@ -154,6 +160,16 @@
                             <Label Content="Audio output" Margin="10,0,10,0" VerticalAlignment="Center" />
                             <ComboBox x:Name="cbAudioRenderer" Margin="10,0,10,0" Width="200" VerticalAlignment="Center" />
                             <Label Content="48000 Hz 16 bit stereo" Margin="-3,0,0,0" VerticalAlignment="Center" />
+                        </StackPanel>
+
+                        <DockPanel Margin="10,10,10,0">
+                            <Label Content="Overlay text" VerticalAlignment="Center" />
+                            <TextBox x:Name="edOverlayText" Text="Live from the studio" Margin="10,0,0,0" VerticalContentAlignment="Center" />
+                        </DockPanel>
+                        <StackPanel Orientation="Horizontal" Margin="10,8,10,0">
+                            <Button x:Name="btOverlayText" Content="Add text" Click="btOverlayText_Click" />
+                            <Button x:Name="btOverlayImage" Content="Add image" Margin="5,0,0,0" Click="btOverlayImage_Click" />
+                            <Button x:Name="btOverlayClear" Content="Clear" Margin="5,0,0,0" Click="btOverlayClear_Click" />
                         </StackPanel>
                     </StackPanel>
 

@@ -132,6 +132,7 @@ namespace ScreenCaptureMB
             {
                 await _pipeline.StopAsync();
                 await _pipeline.DisposeAsync();
+                _pipeline = null;
             }
 
             // Request MediaProjection
@@ -261,6 +262,7 @@ namespace ScreenCaptureMB
             {
                 await _pipeline.StopAsync();
                 await _pipeline.DisposeAsync();
+                _pipeline = null;
             }
 
             _pipeline = new MediaBlocksPipeline();
@@ -423,7 +425,11 @@ namespace ScreenCaptureMB
                     return;
                 }
 
-                await _pipeline.StartAsync();
+                // false when the capture cannot start; the catch below re-enables Start
+                if (!await _pipeline.StartAsync())
+                {
+                    throw new InvalidOperationException("Unable to start the screen capture.");
+                }
 
                 _tmPosition.Start();
             }
@@ -431,10 +437,20 @@ namespace ScreenCaptureMB
             {
                 System.Diagnostics.Debug.WriteLine(ex);
                 btStart.IsEnabled = true;
+                lbFilename.IsVisible = false;
 
 #if __ANDROID__
+                // nothing was recorded: delete the empty file and keep it out of the gallery
+                if (_recordingFilename != null && File.Exists(_recordingFilename))
+                {
+                    File.Delete(_recordingFilename);
+                }
+
+                _recordingFilename = null;
                 StopAndroidCapture();
 #endif
+
+                await DisplayAlertAsync("Error", ex.Message, "OK");
             }
         }
 

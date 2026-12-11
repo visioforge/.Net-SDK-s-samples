@@ -182,7 +182,11 @@ namespace BarcodeReaderMB
                 _pipeline.Connect(_barcodeDetector.Output, _videoRenderer.Input);
 
                 // Start
-                await _pipeline.StartAsync();
+                // false when a device cannot be opened (for example, camera access denied)
+                if (!await _pipeline.StartAsync())
+                {
+                    throw new InvalidOperationException("Unable to open the camera.");
+                }
 
                 _isRunning = true;
                 btStartStop.Text = "STOP";

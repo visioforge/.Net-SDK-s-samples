@@ -668,7 +668,12 @@ namespace MobileStreamer
 
                 ConfigureCapture();
 
-                await _pipeline.StartAsync();
+                // false when a device cannot be opened (for example, camera access denied)
+                if (!await _pipeline.StartAsync())
+                {
+                    await StopAllAsync();
+                    await DisplayAlertAsync("Error", "Unable to start streaming", "OK");
+                }
             }
             catch (Exception ex)
             {
@@ -709,7 +714,12 @@ namespace MobileStreamer
 
                 ConfigureCapture();
 
-                await _pipeline.StartAsync();
+                // false when a device cannot be opened (for example, camera access denied)
+                if (!await _pipeline.StartAsync())
+                {
+                    await StopAllAsync();
+                    await DisplayAlertAsync("Error", "Unable to start streaming", "OK");
+                }
             }
             catch (Exception ex)
             {
@@ -751,7 +761,12 @@ namespace MobileStreamer
 
                 ConfigureCapture();
 
-                await _pipeline.StartAsync();
+                // false when a device cannot be opened (for example, camera access denied)
+                if (!await _pipeline.StartAsync())
+                {
+                    await StopAllAsync();
+                    await DisplayAlertAsync("Error", "Unable to start streaming", "OK");
+                }
             }
             catch (Exception ex)
             {
@@ -844,7 +859,14 @@ namespace MobileStreamer
                 ConfigureCapture();
 
                 Log("pipeline.StartAsync...");
-                await _pipeline.StartAsync();
+                // false when a device cannot be opened (for example, camera access denied)
+                if (!await _pipeline.StartAsync())
+                {
+                    await StopAllAsync();
+                    await DisplayAlertAsync("Error", "Unable to start streaming", "OK");
+                    return;
+                }
+
                 Log("pipeline started");
             }
             catch (Exception ex)

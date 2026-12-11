@@ -57,8 +57,8 @@
     <PackageReference Include="Microsoft.Maui.Controls" Version="$(MauiVersion)" />
   </ItemGroup>
   <ItemGroup>
-    <PackageReference Include="VisioForge.DotNet.Core.UI.MAUI" Version="[2026.12.3]" />
-    <PackageReference Include="VisioForge.DotNet.MediaBlocks" Version="[2026.12.3]" />
+    <PackageReference Include="VisioForge.DotNet.Core.UI.MAUI" Version="[2026.12.11]" />
+    <PackageReference Include="VisioForge.DotNet.MediaBlocks" Version="[2026.12.11]" />
   </ItemGroup>
   <!-- VisioForge SDK Deployment: on Windows the WebRTC plugins are in the Adds package. -->
   <ItemGroup Condition="$(TargetFramework.Contains('-windows'))">

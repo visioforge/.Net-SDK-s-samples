@@ -25,7 +25,7 @@
     <PackageReference Include="VisioForge.CrossPlatform.Libav.Windows.x64" Version="[2026.12.11]" />
   </ItemGroup>
   <ItemGroup>
-    <PackageReference Include="VisioForge.DotNet.MediaBlocks" Version="[2026.12.3]" />
-    <PackageReference Include="VisioForge.DotNet.Core.AI.Whisper" Version="[2026.12.3]" />
+    <PackageReference Include="VisioForge.DotNet.MediaBlocks" Version="[2026.12.11]" />
+    <PackageReference Include="VisioForge.DotNet.Core.AI.Whisper" Version="[2026.12.11]" />
   </ItemGroup>
 </Project>

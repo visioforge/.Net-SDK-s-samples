@@ -301,11 +301,6 @@ namespace SimpleCaptureMB
         /// </summary>
         private async Task StopAllAsync()
         {
-            if (_pipeline == null)
-            {
-                return;
-            }
-
             if (_pipeline != null)
             {
                 await _pipeline.StopAsync();
@@ -397,7 +392,16 @@ namespace SimpleCaptureMB
 #if __IOS__ && !__MACCATALYST__
                     AddVideoToPhotosLibrary(filename);
 #elif __ANDROID__
-                    await PhotoGalleryHelper.AddVideoToGalleryAsync(filename);
+                    try
+                    {
+                        await PhotoGalleryHelper.AddVideoToGalleryAsync(filename);
+                    }
+                    catch (Exception ex)
+                    {
+                        // The recording is already safe on disk; report the failed gallery copy and keep going.
+                        Debug.WriteLine($"Error saving video: {ex}");
+                        await DisplayAlertAsync("Error", $"Failed to save the video to the gallery: {ex.Message}", "OK");
+                    }
 #endif
                 }
 
@@ -474,7 +478,7 @@ namespace SimpleCaptureMB
         /// <summary>
         /// Configure preview async.
         /// </summary>
-        private async Task ConfigurePreviewAsync(bool connect)
+        private async Task<bool> ConfigurePreviewAsync(bool connect)
         {
 #if !MOBILE
             // audio output - absent when the machine enumerates none, so every use below is optional
@@ -509,7 +513,7 @@ namespace SimpleCaptureMB
             if (videoSourceSettings == null)
             {
                 await DisplayAlertAsync("Error", "Unable to configure camera settings", "OK");
-                return;
+                return false;
             }
 
             _videoSource = new SystemVideoSourceBlock(videoSourceSettings);
@@ -544,6 +548,8 @@ namespace SimpleCaptureMB
                 }
 #endif
             }
+
+            return true;
         }
 
         /// <summary>
@@ -651,53 +657,56 @@ namespace SimpleCaptureMB
         {
             try
             {
-                await StopAllAsync();
-
-                CreateEngine();
-
-                switch (_pipeline.State)
+                // While the preview runs, the button pauses and resumes it; a running capture is
+                // another mode, so the button switches to preview as before.
+                if (_pipeline != null && _mp4Sink == null)
                 {
-                    case PlaybackState.Play:
+                    if (_pipeline.State == PlaybackState.Play)
                     {
                         await _pipeline.PauseAsync();
 
                         btStartPreview.Text = "PREVIEW";
+                        return;
                     }
 
-                        break;
-                    case PlaybackState.Pause:
+                    if (_pipeline.State == PlaybackState.Pause)
                     {
                         await _pipeline.ResumeAsync();
 
                         btStartPreview.Text = "PAUSE";
+                        return;
                     }
-
-                        break;
-                    case PlaybackState.Free:
-                    {
-                        if (_pipeline.State == PlaybackState.Play || _pipeline.State == PlaybackState.Pause)
-                        {
-                            return;
-                        }
-
-                        await ConfigurePreviewAsync(true);
-
-                        // start
-                        await _pipeline.StartAsync();
-
-                        btStartPreview.Text = "PAUSE";
-                    }
-
-                        break;
-                    default:
-                        break;
                 }
+
+                await StopAllAsync();
+                btStartPreview.Text = "PREVIEW";
+                btStartCapture.Text = "CAPTURE";
+
+                CreateEngine();
+
+                if (!await ConfigurePreviewAsync(true))
+                {
+                    await StopAllAsync();
+                    return;
+                }
+
+                // start; false when a device cannot be opened (for example, camera access denied)
+                if (!await _pipeline.StartAsync())
+                {
+                    await StopAllAsync();
+                    await DisplayAlertAsync("Error", "Unable to start the preview", "OK");
+                    return;
+                }
+
+                btStartPreview.Text = "PAUSE";
             }
             catch (Exception ex)
             {
                 System.Diagnostics.Debug.WriteLine($"Error starting preview: {ex.Message}");
+                await StopAllAsync();
                 await DisplayAlertAsync("Error", $"Failed to start preview: {ex.Message}", "OK");
                 btStartPreview.Text = "PREVIEW";
+                btStartCapture.Text = "CAPTURE";
             }
         }
 
@@ -708,55 +717,58 @@ namespace SimpleCaptureMB
         {
             try
             {
-                await StopAllAsync();
-
-                CreateEngine();
-
-                switch (_pipeline.State)
+                // While the capture runs, the button pauses and resumes it; a running preview is
+                // another mode, so the button switches to capture as before.
+                if (_pipeline != null && _mp4Sink != null)
                 {
-                    case PlaybackState.Play:
+                    if (_pipeline.State == PlaybackState.Play)
                     {
                         await _pipeline.PauseAsync();
 
                         btStartCapture.Text = "CAPTURE";
+                        return;
                     }
 
-                        break;
-                    case PlaybackState.Pause:
+                    if (_pipeline.State == PlaybackState.Pause)
                     {
                         await _pipeline.ResumeAsync();
 
                         btStartCapture.Text = "PAUSE";
+                        return;
                     }
-
-                        break;
-                    case PlaybackState.Free:
-                    {
-                        if (_pipeline.State == PlaybackState.Play || _pipeline.State == PlaybackState.Pause)
-                        {
-                            return;
-                        }
-
-                        await ConfigurePreviewAsync(false);
-
-                        ConfigureCapture();
-
-                        // start
-                        await _pipeline.StartAsync();
-
-                        btStartCapture.Text = "PAUSE";
-                    }
-
-                        break;
-                    default:
-                        break;
                 }
+
+                await StopAllAsync();
+                btStartPreview.Text = "PREVIEW";
+                btStartCapture.Text = "CAPTURE";
+
+                CreateEngine();
+
+                if (!await ConfigurePreviewAsync(false))
+                {
+                    await StopAllAsync();
+                    return;
+                }
+
+                ConfigureCapture();
+
+                // start; false when a device cannot be opened (for example, camera access denied)
+                if (!await _pipeline.StartAsync())
+                {
+                    await StopAllAsync();
+                    await DisplayAlertAsync("Error", "Unable to start the capture", "OK");
+                    return;
+                }
+
+                btStartCapture.Text = "PAUSE";
             }
             catch (Exception ex)
             {
                 System.Diagnostics.Debug.WriteLine($"Error starting capture: {ex.Message}");
+                await StopAllAsync();
                 await DisplayAlertAsync("Error", $"Failed to start capture: {ex.Message}", "OK");
                 btStartCapture.Text = "CAPTURE";
+                btStartPreview.Text = "PREVIEW";
             }
         }
     }

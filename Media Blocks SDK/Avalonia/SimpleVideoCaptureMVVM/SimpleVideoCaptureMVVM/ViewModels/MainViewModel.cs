@@ -520,7 +520,15 @@ namespace SimpleVideoCaptureMVVM.ViewModels
 #if __IOS__ && !__MACCATALYST__ || __ANDROID__
                 if (capture)
                 {
-                    await PhotoGalleryHelper.AddVideoToGalleryAsync(filename);
+                    try
+                    {
+                        await PhotoGalleryHelper.AddVideoToGalleryAsync(filename);
+                    }
+                    catch (Exception ex)
+                    {
+                        // The recording is already safe on disk; a gallery failure must not skip the teardown below.
+                        Debug.WriteLine($"Error saving video: {ex}");
+                    }
                 }
 #endif
                 PreviewText = "START PREVIEW";
@@ -577,7 +585,15 @@ namespace SimpleVideoCaptureMVVM.ViewModels
                 // Save to gallery if recording was in progress
                 if (wasRecording && !string.IsNullOrEmpty(filename))
                 {
-                    await PhotoGalleryHelper.AddVideoToGalleryAsync(filename);
+                    try
+                    {
+                        await PhotoGalleryHelper.AddVideoToGalleryAsync(filename);
+                    }
+                    catch (Exception ex)
+                    {
+                        // The recording is already safe on disk; a gallery failure must not fail the camera switch.
+                        Debug.WriteLine($"Error saving video: {ex}");
+                    }
                 }
             }
             else
@@ -638,7 +654,15 @@ namespace SimpleVideoCaptureMVVM.ViewModels
 #if __IOS__ && !__MACCATALYST__ || __ANDROID__
                 if (capture)
                 {
-                    await PhotoGalleryHelper.AddVideoToGalleryAsync(filename);
+                    try
+                    {
+                        await PhotoGalleryHelper.AddVideoToGalleryAsync(filename);
+                    }
+                    catch (Exception ex)
+                    {
+                        // The recording is already safe on disk; a gallery failure must not skip the teardown below.
+                        Debug.WriteLine($"Error saving video: {ex}");
+                    }
                 }
 #endif
 

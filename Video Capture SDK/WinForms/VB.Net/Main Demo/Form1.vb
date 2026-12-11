@@ -355,8 +355,6 @@ Public Class Form1
         If (cbDecklinkCaptureDevice.Items.Count > 0) Then
             cbDecklinkCaptureDevice.SelectedIndex = 0
         End If
-
-        btVirtualCameraRegister.Enabled = Not VideoCapture1.DirectShow_Filters.Contains("VisioForge Virtual Camera")
     End Sub
 
 
@@ -5180,23 +5178,14 @@ Public Class Form1
         ''' Bt virtual camera register click.
         ''' </summary>
     Private Sub btVirtualCameraRegister_Click(sender As Object, e As EventArgs) Handles btVirtualCameraRegister.Click
-        btVirtualCameraRegister.Enabled = Not VideoCapture1.CustomRedist_VirtualCameraRegister()
-    End Sub
-
-        ''' <summary>
-        ''' Ll xiph x 86 link clicked.
-        ''' </summary>
-    Private Sub llXiphX86_LinkClicked(sender As Object, e As LinkLabelLinkClickedEventArgs) Handles llXiphX86.LinkClicked
-        Dim startInfo = New ProcessStartInfo("explorer.exe", HelpLinks.RedistXIPHx86)
-        Process.Start(startInfo)
-    End Sub
-
-        ''' <summary>
-        ''' Ll xiph x 64 link clicked.
-        ''' </summary>
-    Private Sub llXiphX64_LinkClicked(sender As Object, e As LinkLabelLinkClickedEventArgs) Handles llXiphX64.LinkClicked
-        Dim startInfo = New ProcessStartInfo("explorer.exe", HelpLinks.RedistXIPHx64)
-        Process.Start(startInfo)
+        ' Registers the filters, or replaces an older registration; nothing to do returns True without a prompt.
+        ' Without admin rights this shows one UAC prompt and waits for it; the app keeps running.
+        If VideoCapture1.Virtual_Camera_Output_RegisterAsAdmin(allowAppRestart:=True) Then
+            btVirtualCameraRegister.Enabled = False
+            MessageBox.Show("The virtual camera is registered.")
+        Else
+            MessageBox.Show("Unable to register the virtual camera: the UAC prompt was refused, the VisioForge.DotNet.Core.Redist.VirtualCamera.x86, .x64 or .arm64 package for this architecture is missing, or regsvr32 failed.")
+        End If
     End Sub
 
         ''' <summary>

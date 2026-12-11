@@ -4118,24 +4118,6 @@ namespace VideoEdit_CS_Demo
         }
 
         /// <summary>
-        /// Ll xiph x 86 link clicked.
-        /// </summary>
-        private void llXiphX86_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
-        {
-            var startInfo = new ProcessStartInfo("explorer.exe", HelpLinks.RedistXIPHx86);
-            Process.Start(startInfo);
-        }
-
-        /// <summary>
-        /// Ll xiph x 64 link clicked.
-        /// </summary>
-        private void llXiphX64_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
-        {
-            var startInfo = new ProcessStartInfo("explorer.exe", HelpLinks.RedistXIPHx64);
-            Process.Start(startInfo);
-        }
-
-        /// <summary>
         /// Handles the bt select hls output folder click event.
         /// </summary>
         private void btSelectHLSOutputFolder_Click(object sender, EventArgs e)

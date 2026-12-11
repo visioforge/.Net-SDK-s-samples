@@ -15,7 +15,7 @@ graph LR
 
 ## Building on macOS
 
-A Release build and `dotnet publish -c Release` build the app bundle for the host CPU; publish also writes a `.pkg` installer of it into its publish folder. For the other architecture, publish with `-r osx-x64` or `-r osx-arm64`, for example `dotnet publish -c Release -r osx-x64`.
+A Release build and `dotnet publish -c Release` build the app bundle for the host CPU; publish also writes a `.pkg` installer of it into its publish folder. To name the architecture explicitly, publish with `-r osx-arm64` (Apple Silicon; Intel Macs are not supported).
 
 ## Supported frameworks
 

@@ -418,9 +418,28 @@ namespace Screen_Capture_X
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="RoutedEventArgs"/> instance containing the event data.</param>
-        private async void btStartCapture(object sender, RoutedEventArgs e)
+        private async void btStartCapture_Click(object sender, RoutedEventArgs e)
         {
-            await VideoCapture1.StartCaptureAsync(0, edOutput.Text);
+            // Outputs autostart at Start, so this button only resumes a capture stopped by "Stop capture".
+            if (VideoCapture1.State == PlaybackState.Free || VideoCapture1.Outputs_Count() == 0)
+            {
+                System.Windows.MessageBox.Show(VideoCapture1.State == PlaybackState.Free
+                    ? "Select Capture mode and press Start."
+                    : "Stop the preview, then press Start in Capture mode.");
+                return;
+            }
+
+            if (VideoCapture1.IsCaptureStarted(0))
+            {
+                System.Windows.MessageBox.Show("Already recording. Press Stop capture first.");
+                return;
+            }
+
+            // The reason for a failure (for example, after Stop) is in the Log tab (OnError).
+            if (!await VideoCapture1.StartCaptureAsync(0, edOutput.Text))
+            {
+                tcMain.SelectedIndex = 2;
+            }
         }
 
         /// <summary>
@@ -428,7 +447,7 @@ namespace Screen_Capture_X
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="RoutedEventArgs"/> instance containing the event data.</param>
-        private async void btStopCapture(object sender, RoutedEventArgs e)
+        private async void btStopCapture_Click(object sender, RoutedEventArgs e)
         {
             await VideoCapture1.StopCaptureAsync(0);
         }
@@ -471,6 +490,9 @@ namespace Screen_Capture_X
                 VideoCapture1.Video_Source = CreateScreenCaptureSource();
             }
 
+            // Outputs autostart, so Preview must not keep the ones a previous Capture added.
+            VideoCapture1.Outputs_Clear();
+
             if (rbCapture.IsChecked == true)
             {
                 // audio source
@@ -510,20 +532,20 @@ namespace Screen_Capture_X
                     VideoCapture1.Audio_Source = audioSourceSettings;
                 }
 
-                // outputs
-                VideoCapture1.Outputs_Clear();
-
                 switch (cbOutputFormat.SelectedIndex)
                 {
                     case 0:
                         {
                             if (mp4SettingsDialog == null)
                             {
-                                VideoCapture1.Outputs_Add(new MP4Output(edOutput.Text), false);
+                                VideoCapture1.Outputs_Add(new MP4Output(edOutput.Text));
                             }
                             else
                             {
-                                VideoCapture1.Outputs_Add(mp4SettingsDialog.GetOutputVC(), false);
+                                // The dialog keeps the file name from when it was opened.
+                                var mp4 = mp4SettingsDialog.GetOutputVC();
+                                mp4.SetFilename(edOutput.Text);
+                                VideoCapture1.Outputs_Add(mp4);
                             }
 
                             break;
@@ -532,11 +554,14 @@ namespace Screen_Capture_X
                         {
                             if (aviSettingsDialog == null)
                             {
-                                VideoCapture1.Outputs_Add(new AVIOutput(edOutput.Text), false);
+                                VideoCapture1.Outputs_Add(new AVIOutput(edOutput.Text));
                             }
                             else
                             {
-                                VideoCapture1.Outputs_Add(aviSettingsDialog.GetOutputVC(), false);
+                                // The dialog keeps the file name from when it was opened.
+                                var avi = aviSettingsDialog.GetOutputVC();
+                                avi.SetFilename(edOutput.Text);
+                                VideoCapture1.Outputs_Add(avi);
                             }
 
                             break;
@@ -545,11 +570,14 @@ namespace Screen_Capture_X
                         {
                             if (webMSettingsDialog == null)
                             {
-                                VideoCapture1.Outputs_Add(new WebMOutput(edOutput.Text), false);
+                                VideoCapture1.Outputs_Add(new WebMOutput(edOutput.Text));
                             }
                             else
                             {
-                                VideoCapture1.Outputs_Add(webMSettingsDialog.GetOutputVC(), false);
+                                // The dialog keeps the file name from when it was opened.
+                                var webm = webMSettingsDialog.GetOutputVC();
+                                webm.SetFilename(edOutput.Text);
+                                VideoCapture1.Outputs_Add(webm);
                             }
 
                             break;
@@ -558,11 +586,14 @@ namespace Screen_Capture_X
                         {
                             if (mpegTSSettingsDialog == null)
                             {
-                                VideoCapture1.Outputs_Add(new MPEGTSOutput(edOutput.Text), false);
+                                VideoCapture1.Outputs_Add(new MPEGTSOutput(edOutput.Text));
                             }
                             else
                             {
-                                VideoCapture1.Outputs_Add(mpegTSSettingsDialog.GetOutputVC(), false);
+                                // The dialog keeps the file name from when it was opened.
+                                var ts = mpegTSSettingsDialog.GetOutputVC();
+                                ts.SetFilename(edOutput.Text);
+                                VideoCapture1.Outputs_Add(ts);
                             }
 
 
@@ -572,28 +603,42 @@ namespace Screen_Capture_X
                         {
                             if (movSettingsDialog == null)
                             {
-                                VideoCapture1.Outputs_Add(new MOVOutput(edOutput.Text), false);
+                                VideoCapture1.Outputs_Add(new MOVOutput(edOutput.Text));
                             }
                             else
                             {
-                                VideoCapture1.Outputs_Add(movSettingsDialog.GetOutputVC(), false);
+                                // The dialog keeps the file name from when it was opened.
+                                var mov = movSettingsDialog.GetOutputVC();
+                                mov.SetFilename(edOutput.Text);
+                                VideoCapture1.Outputs_Add(mov);
                             }
 
                             break;
                         }
                 }
 
-                // Outputs_Clear stopped any running output without its event; nothing records until Start capture.
+                // Outputs_Clear stopped any running output without its event; the outputs autostart at Start,
+                // which restarts the timer from zero.
                 tmRecording.Stop();
                 _recordingWatch.Reset();
                 lbTimestamp.Text = "Recording time: 00:00:00";
             }
 
+            // The outputs start only after the pipeline reaches PLAYING: a capture button pressed meanwhile
+            // would stop nothing or start an output the autostart is about to start.
+            btStartCapture.IsEnabled = false;
+            btStopCapture.IsEnabled = false;
+
             if (!await VideoCapture1.StartAsync())
             {
                 btStart.IsEnabled = true;
+                btStartCapture.IsEnabled = true;
+                btStopCapture.IsEnabled = true;
                 return;
             }
+
+            btStartCapture.IsEnabled = true;
+            btStopCapture.IsEnabled = true;
 
             tcMain.SelectedIndex = 2;
 
@@ -626,6 +671,8 @@ namespace Screen_Capture_X
             await VideoCapture1.StopAsync();
 
             btStart.IsEnabled = true;
+            btStartCapture.IsEnabled = true;
+            btStopCapture.IsEnabled = true;
         }
 
         /// <summary>

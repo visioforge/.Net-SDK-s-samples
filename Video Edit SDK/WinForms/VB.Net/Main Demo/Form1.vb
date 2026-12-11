@@ -3355,22 +3355,6 @@ Public Class Form1
     End Sub
 
         ''' <summary>
-        ''' Ll xiph x 64 link clicked.
-        ''' </summary>
-    Private Sub llXiphX64_LinkClicked(sender As Object, e As LinkLabelLinkClickedEventArgs) Handles llXiphX64.LinkClicked
-        Dim startInfo = New ProcessStartInfo("explorer.exe", HelpLinks.RedistXIPHx64)
-        Process.Start(startInfo)
-    End Sub
-
-        ''' <summary>
-        ''' Ll xiph x 86 link clicked.
-        ''' </summary>
-    Private Sub llXiphX86_LinkClicked(sender As Object, e As LinkLabelLinkClickedEventArgs) Handles llXiphX86.LinkClicked
-        Dim startInfo = New ProcessStartInfo("explorer.exe", HelpLinks.RedistXIPHx86)
-        Process.Start(startInfo)
-    End Sub
-
-        ''' <summary>
         ''' Ll decoders link clicked.
         ''' </summary>
     Private Sub llDecoders_LinkClicked(sender As Object, e As LinkLabelLinkClickedEventArgs) Handles llDecoders.LinkClicked

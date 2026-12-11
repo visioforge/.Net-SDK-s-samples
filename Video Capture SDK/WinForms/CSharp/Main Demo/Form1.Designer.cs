@@ -110,10 +110,6 @@ namespace VideoCapture_CSharp_Demo
             btStart = new System.Windows.Forms.Button();
             tabControl1 = new System.Windows.Forms.TabControl();
             tabPage1 = new System.Windows.Forms.TabPage();
-            llXiphX64 = new System.Windows.Forms.LinkLabel();
-            llXiphX86 = new System.Windows.Forms.LinkLabel();
-            label68 = new System.Windows.Forms.Label();
-            label67 = new System.Windows.Forms.Label();
             lbInfo = new System.Windows.Forms.Label();
             btOutputConfigure = new System.Windows.Forms.Button();
             cbAutoFilename = new System.Windows.Forms.CheckBox();
@@ -1321,10 +1317,6 @@ namespace VideoCapture_CSharp_Demo
             // 
             // tabPage1
             // 
-            tabPage1.Controls.Add(llXiphX64);
-            tabPage1.Controls.Add(llXiphX86);
-            tabPage1.Controls.Add(label68);
-            tabPage1.Controls.Add(label67);
             tabPage1.Controls.Add(lbInfo);
             tabPage1.Controls.Add(btOutputConfigure);
             tabPage1.Controls.Add(cbAutoFilename);
@@ -1342,50 +1334,6 @@ namespace VideoCapture_CSharp_Demo
             tabPage1.TabIndex = 0;
             tabPage1.Text = "Capture";
             tabPage1.UseVisualStyleBackColor = true;
-            // 
-            // llXiphX64
-            // 
-            llXiphX64.AutoSize = true;
-            llXiphX64.Location = new System.Drawing.Point(276, 450);
-            llXiphX64.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
-            llXiphX64.Name = "llXiphX64";
-            llXiphX64.Size = new System.Drawing.Size(40, 25);
-            llXiphX64.TabIndex = 55;
-            llXiphX64.TabStop = true;
-            llXiphX64.Text = "x64";
-            llXiphX64.LinkClicked += (this.llXiphX64_LinkClicked);
-            // 
-            // llXiphX86
-            // 
-            llXiphX86.AutoSize = true;
-            llXiphX86.Location = new System.Drawing.Point(224, 450);
-            llXiphX86.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
-            llXiphX86.Name = "llXiphX86";
-            llXiphX86.Size = new System.Drawing.Size(40, 25);
-            llXiphX86.TabIndex = 54;
-            llXiphX86.TabStop = true;
-            llXiphX86.Text = "x86";
-            llXiphX86.LinkClicked += (this.llXiphX86_LinkClicked);
-            // 
-            // label68
-            // 
-            label68.AutoSize = true;
-            label68.Location = new System.Drawing.Point(27, 450);
-            label68.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
-            label68.Name = "label68";
-            label68.Size = new System.Drawing.Size(197, 25);
-            label68.TabIndex = 53;
-            label68.Text = "and Ogg Vorbis output";
-            // 
-            // label67
-            // 
-            label67.AutoSize = true;
-            label67.Location = new System.Drawing.Point(27, 408);
-            label67.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
-            label67.Name = "label67";
-            label67.Size = new System.Drawing.Size(465, 25);
-            label67.TabIndex = 52;
-            label67.Text = "Additional redist required to be installed for FLAC, Speex,";
             // 
             // lbInfo
             // 
@@ -13610,10 +13558,6 @@ namespace VideoCapture_CSharp_Demo
         private System.Windows.Forms.Button btVirtualCameraRegister;
         private System.Windows.Forms.Label label63;
         private System.Windows.Forms.Label label62;
-        private System.Windows.Forms.Label label67;
-        private System.Windows.Forms.Label label68;
-        private System.Windows.Forms.LinkLabel llXiphX64;
-        private System.Windows.Forms.LinkLabel llXiphX86;
         private VisioForge.Core.UI.WinForms.VideoView VideoView1;
         private System.Windows.Forms.TabPage tabPage3;
         private System.Windows.Forms.TextBox edIcecastURL;

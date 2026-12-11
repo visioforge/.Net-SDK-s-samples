@@ -349,7 +349,12 @@ namespace VideoOverlayRecorderMB
                 }
 
                 await CreateEngineAsync();
-                await _pipeline.StartAsync();
+                // false when the pipeline cannot start (a file it cannot open, a device it is denied)
+                if (!await _pipeline.StartAsync())
+                {
+                    await DisplayAlertAsync("Error", "Unable to start playback", "OK");
+                    return;
+                }
 
                 _positionTimer.Start();
 
@@ -473,7 +478,13 @@ namespace VideoOverlayRecorderMB
                 await _pipeline.StopAsync();
                 await CreateEngineWithRecordingAsync();
                 
-                await _pipeline.StartAsync();
+                // false when the pipeline cannot start (a file it cannot open, a device it is denied)
+                if (!await _pipeline.StartAsync())
+                {
+                    await StopPlaybackAsync();
+                    await DisplayAlertAsync("Error", "Unable to start recording", "OK");
+                    return;
+                }
                 _positionTimer.Start();
                 
                 _isRecording = true;

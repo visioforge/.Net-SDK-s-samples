@@ -90,10 +90,6 @@ Partial Class Form1
         Me.tabPage1 = New System.Windows.Forms.TabPage()
         Me.tabControl2 = New System.Windows.Forms.TabControl()
         Me.TabPage4 = New System.Windows.Forms.TabPage()
-        Me.llXiphX64 = New System.Windows.Forms.LinkLabel()
-        Me.llXiphX86 = New System.Windows.Forms.LinkLabel()
-        Me.label68 = New System.Windows.Forms.Label()
-        Me.label67 = New System.Windows.Forms.Label()
         Me.lbInfo = New System.Windows.Forms.Label()
         Me.btConfigure = New System.Windows.Forms.Button()
         Me.btSelectOutput = New System.Windows.Forms.Button()
@@ -918,10 +914,6 @@ Partial Class Form1
         '
         'TabPage4
         '
-        Me.TabPage4.Controls.Add(Me.llXiphX64)
-        Me.TabPage4.Controls.Add(Me.llXiphX86)
-        Me.TabPage4.Controls.Add(Me.label68)
-        Me.TabPage4.Controls.Add(Me.label67)
         Me.TabPage4.Controls.Add(Me.lbInfo)
         Me.TabPage4.Controls.Add(Me.btConfigure)
         Me.TabPage4.Controls.Add(Me.btSelectOutput)
@@ -936,48 +928,6 @@ Partial Class Form1
         Me.TabPage4.TabIndex = 7
         Me.TabPage4.Text = "Main"
         Me.TabPage4.UseVisualStyleBackColor = True
-        '
-        'llXiphX64
-        '
-        Me.llXiphX64.AutoSize = True
-        Me.llXiphX64.Location = New System.Drawing.Point(232, 336)
-        Me.llXiphX64.Margin = New System.Windows.Forms.Padding(4, 0, 4, 0)
-        Me.llXiphX64.Name = "llXiphX64"
-        Me.llXiphX64.Size = New System.Drawing.Size(34, 20)
-        Me.llXiphX64.TabIndex = 63
-        Me.llXiphX64.TabStop = True
-        Me.llXiphX64.Text = "x64"
-        '
-        'llXiphX86
-        '
-        Me.llXiphX86.AutoSize = True
-        Me.llXiphX86.Location = New System.Drawing.Point(188, 336)
-        Me.llXiphX86.Margin = New System.Windows.Forms.Padding(4, 0, 4, 0)
-        Me.llXiphX86.Name = "llXiphX86"
-        Me.llXiphX86.Size = New System.Drawing.Size(34, 20)
-        Me.llXiphX86.TabIndex = 62
-        Me.llXiphX86.TabStop = True
-        Me.llXiphX86.Text = "x86"
-        '
-        'label68
-        '
-        Me.label68.AutoSize = True
-        Me.label68.Location = New System.Drawing.Point(9, 336)
-        Me.label68.Margin = New System.Windows.Forms.Padding(4, 0, 4, 0)
-        Me.label68.Name = "label68"
-        Me.label68.Size = New System.Drawing.Size(169, 20)
-        Me.label68.TabIndex = 61
-        Me.label68.Text = "and Ogg Vorbis output"
-        '
-        'label67
-        '
-        Me.label67.AutoSize = True
-        Me.label67.Location = New System.Drawing.Point(9, 303)
-        Me.label67.Margin = New System.Windows.Forms.Padding(4, 0, 4, 0)
-        Me.label67.Name = "label67"
-        Me.label67.Size = New System.Drawing.Size(411, 20)
-        Me.label67.TabIndex = 60
-        Me.label67.Text = "Additional redist required to be installed for FLAC, Speex,"
         '
         'lbInfo
         '
@@ -8184,10 +8134,6 @@ End Sub
     Private WithEvents label313 As Label
     Private WithEvents edNetworkUDPURL As TextBox
     Private WithEvents Label4 As Label
-    Private WithEvents llXiphX64 As LinkLabel
-    Private WithEvents llXiphX86 As LinkLabel
-    Private WithEvents label68 As Label
-    Private WithEvents label67 As Label
     Friend WithEvents VideoView1 As VisioForge.Core.UI.WinForms.VideoView
     Friend WithEvents llDecoders As LinkLabel
 End Class

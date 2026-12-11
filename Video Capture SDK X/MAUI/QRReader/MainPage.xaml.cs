@@ -171,9 +171,15 @@ namespace QRReader
                         if (videoSourceSettings == null)
                         {
                             await DisplayAlertAsync("Error", "Unable to configure camera settings", "OK");
+                            break;
                         }
 
-                        await _core.StartAsync();
+                        // StartAsync returns false when a device cannot be opened (for example, camera access denied)
+                        if (!await _core.StartAsync())
+                        {
+                            await DisplayAlertAsync("Error", "Unable to start the preview", "OK");
+                            break;
+                        }
 
                         btPlayStop.Text = "STOP";
                     }

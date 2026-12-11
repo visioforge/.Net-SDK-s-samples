@@ -101,7 +101,11 @@ namespace RTSP_WHEP_Camera_Grid_Demo
 
         private void btAdd_Click(object sender, RoutedEventArgs e)
         {
-            if (!Uri.TryCreate(edURL.Text, UriKind.Absolute, out var url))
+            // RTSP cameras only: the raw source passes the camera's H.264/H.265 through, no ONVIF resolution
+            if (!Uri.TryCreate(edURL.Text, UriKind.Absolute, out var url)
+                || url.Host.Length == 0
+                || (url.Scheme != "rtsp" && url.Scheme != "rtsps" && url.Scheme != "rtspu" && url.Scheme != "rtspsu"
+                    && url.Scheme != "rtspt" && url.Scheme != "rtspst" && url.Scheme != "rtsph" && url.Scheme != "rtspsh"))
             {
                 MessageBox.Show(this, "Enter a valid RTSP URL");
                 return;

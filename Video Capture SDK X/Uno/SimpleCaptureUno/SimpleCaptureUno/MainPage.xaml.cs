@@ -394,7 +394,17 @@ public sealed partial class MainPage : Page
 #if __ANDROID__ || __IOS__
         if (!string.IsNullOrEmpty(filename))
         {
-            await PhotoGalleryHelper.AddVideoToGalleryAsync(filename);
+            try
+            {
+                await PhotoGalleryHelper.AddVideoToGalleryAsync(filename);
+            }
+            catch (Exception ex)
+            {
+                // The recording is already safe on disk; report the failed gallery copy instead of a crash.
+                SysDebug.WriteLine($"Error saving video: {ex}");
+                ShowStatus("Failed to save video to the gallery", "#FF0000");
+                return;
+            }
         }
 #endif
         ShowStatus($"Saved: {filename}");

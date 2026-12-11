@@ -48,7 +48,10 @@ namespace RTSPWHEPCameraGrid
                     case "--password" when i + 1 < args.Length: password = args[++i]; break;
                     case "--no-audio": audio = false; break;
                     default:
-                        argsValid = Uri.TryCreate(args[i], UriKind.Absolute, out var camera) && camera.Scheme.StartsWith("rtsp", StringComparison.Ordinal);
+                        argsValid = Uri.TryCreate(args[i], UriKind.Absolute, out var camera)
+                            && camera.Host.Length > 0
+                            && (camera.Scheme == "rtsp" || camera.Scheme == "rtsps" || camera.Scheme == "rtspu" || camera.Scheme == "rtspsu"
+                                || camera.Scheme == "rtspt" || camera.Scheme == "rtspst" || camera.Scheme == "rtsph" || camera.Scheme == "rtspsh");
                         if (argsValid) cameras.Add(camera);
                         break;
                 }

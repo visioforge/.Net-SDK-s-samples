@@ -37,7 +37,11 @@ public partial class Form1 : Form
 
     private async void btStart_Click(object sender, EventArgs e)
     {
-        if (!Uri.TryCreate(edURL.Text, UriKind.Absolute, out var url))
+        // RTSP over TCP only (the source is set to TCP below): the raw stream passes the camera's own H.264/H.265 through
+        if (!Uri.TryCreate(edURL.Text, UriKind.Absolute, out var url)
+            || url.Host.Length == 0
+            || (url.Scheme != "rtsp" && url.Scheme != "rtsps" && url.Scheme != "rtspt" && url.Scheme != "rtspst"
+                && url.Scheme != "rtsph" && url.Scheme != "rtspsh"))
         {
             Text = "Enter the camera URL";
             return;

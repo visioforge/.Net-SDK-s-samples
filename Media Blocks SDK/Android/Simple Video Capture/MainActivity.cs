@@ -558,7 +558,16 @@ namespace Simple_Video_Capture
                 {
                     // stop recording
                     await StopAsync(force: false);
-                    await PhotoGalleryHelper.AddVideoToGalleryAsync(_recordingFilename);
+                    try
+                    {
+                        await PhotoGalleryHelper.AddVideoToGalleryAsync(_recordingFilename);
+                    }
+                    catch (Exception ex)
+                    {
+                        // The recording is already safe on disk; a gallery failure must not skip the preview restart below.
+                        Log.Error("MainActivity", ex.ToString());
+                    }
+
                     await StartPreviewAsync();
 
                     _isRecording = false;

@@ -77,7 +77,8 @@
                 x:Name="btTranscribe"
                 Text="PICK FILE &amp; TRANSCRIBE"
                 Clicked="btTranscribe_Clicked"
-                BackgroundColor="#4CAF50" />
+                BackgroundColor="#4CAF50"
+                TextColor="White" />
 
         <!-- Caption for the current playback position, picked from the CaptionTimeline by the position poll -->
         <Label Grid.Row="4"

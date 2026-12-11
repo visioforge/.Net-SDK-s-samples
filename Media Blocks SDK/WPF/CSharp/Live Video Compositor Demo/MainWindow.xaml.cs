@@ -29,6 +29,8 @@ using VisioForge.Core.Types.X;
 using VisioForge.Core.Helpers;
 using VisioForge.Core.GStreamer;
 using System.Diagnostics;
+using SkiaSharp;
+using VisioForge.Core.Types.X.VideoEffects;
 
 namespace Live_Video_Compositor_Demo
 {
@@ -220,6 +222,25 @@ namespace Live_Video_Compositor_Demo
         /// index-based value can collide with a previously-assigned ZOrder still held by
         /// another input — two sources with the same ZOrder make stacking order undefined.
         /// </summary>
+        // "Chroma key (green)" keys the next added source: its green becomes transparent, so the sources under it
+        // show through. Set before Input_AddAsync, it works for a source added while the compositor runs too.
+        private void ApplyChromaKeyOption(LVCVideoInput src)
+        {
+            src.ChromaKey = GreenKeyIfChecked(src.Info);
+        }
+
+        private void ApplyChromaKeyOption(LVCVideoAudioInput src)
+        {
+            src.ChromaKey = GreenKeyIfChecked(src.VideoInfo);
+        }
+
+        private ChromaKeySettingsX GreenKeyIfChecked(VideoFrameInfoX info)
+        {
+            return cbChromaKey.IsChecked == true && info != null
+                ? new ChromaKeySettingsX(new VisioForge.Core.Types.Size(info.Width, info.Height), ChromaKeyColor.Green)
+                : null;
+        }
+
         private uint GetNextZOrder()
         {
             // Bail cleanly if the compositor isn't ready (InitSDK/CreateEngine failed). Without
@@ -331,6 +352,7 @@ namespace Live_Video_Compositor_Demo
                 try
                 {
                     src.ZOrder = GetNextZOrder();
+                    ApplyChromaKeyOption(src);
 
                     if (await _compositor.Input_AddAsync(src))
                     {
@@ -386,6 +408,7 @@ namespace Live_Video_Compositor_Demo
                 try
                 {
                     src.ZOrder = GetNextZOrder();
+                    ApplyChromaKeyOption(src);
 
                     if (await _compositor.Input_AddAsync(src))
                     {
@@ -435,6 +458,7 @@ namespace Live_Video_Compositor_Demo
                 try
                 {
                     src.ZOrder = GetNextZOrder();
+                    ApplyChromaKeyOption(src);
 
                     if (await _compositor.Input_AddAsync(src))
                     {
@@ -707,6 +731,45 @@ namespace Live_Video_Compositor_Demo
         }
 
         /// <summary>
+        /// Draws the text on the program, bottom left on a dark plate. Overlays are drawn after the mixer, so every output carries them.
+        /// </summary>
+        private void btOverlayText_Click(object sender, RoutedEventArgs e)
+        {
+            var text = new OverlayManagerText(edOverlayText.Text, 40, _videoHeight - 120)
+            {
+                Font = new FontSettings("Segoe UI", "Bold", 48),
+                Color = SKColors.White,
+                Background = new OverlayManagerBackgroundRectangle { Color = new SKColor(0, 0, 0, 160), Margin = new Rect(16, 8, 16, 8) }
+            };
+
+            _compositor.Video_Overlay_Add(text);
+        }
+
+        /// <summary>
+        /// Draws an image (a logo, a PNG with transparency) in the top-right corner of the program.
+        /// </summary>
+        private void btOverlayImage_Click(object sender, RoutedEventArgs e)
+        {
+            var dlg = new OpenFileDialog { Filter = "Image files|*.png;*.jpg;*.jpeg;*.bmp" };
+            if (dlg.ShowDialog(this) != true)
+            {
+                return;
+            }
+
+            var image = new OverlayManagerImage(dlg.FileName, 0, 40);
+            image.X = _videoWidth - image.GetImage().Width - 40;
+            _compositor.Video_Overlay_Add(image);
+        }
+
+        /// <summary>
+        /// Removes every overlay from the program.
+        /// </summary>
+        private void btOverlayClear_Click(object sender, RoutedEventArgs e)
+        {
+            _compositor.Video_Overlay_Clear();
+        }
+
+        /// <summary>
         /// Handles the bt update source click event.
         /// </summary>
         private void btUpdateSource_Click(object sender, RoutedEventArgs e)
@@ -728,6 +791,12 @@ namespace Live_Video_Compositor_Demo
                 if (!uint.TryParse(edZOrder?.Text, out var zOrder))
                 {
                     MessageBox.Show(this, $"Invalid ZOrder value '{edZOrder?.Text}'. Enter a non-negative integer.", "Update Source", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    return;
+                }
+
+                if (!double.TryParse(edAlpha?.Text, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var alpha) || alpha < 0 || alpha > 1)
+                {
+                    MessageBox.Show(this, $"Invalid Alpha value '{edAlpha?.Text}'. Enter a number from 0.0 to 1.0.", "Update Source", MessageBoxButton.OK, MessageBoxImage.Warning);
                     return;
                 }
 
@@ -754,6 +823,7 @@ namespace Live_Video_Compositor_Demo
                     // we have playback started and can change the rect
                     stream.Rectangle = rect;
                     stream.ZOrder = zOrder;
+                    stream.Alpha = alpha;
                     _compositor.Input_VideoStream_Update(stream);
                 }
             }
@@ -1044,6 +1114,7 @@ namespace Live_Video_Compositor_Demo
             try
             {
                 src.ZOrder = GetNextZOrder();
+                ApplyChromaKeyOption(src);
 
                 if (await _compositor.Input_AddAsync(src))
                 {
@@ -1080,6 +1151,7 @@ namespace Live_Video_Compositor_Demo
                 try
                 {
                     src.ZOrder = GetNextZOrder();
+                    ApplyChromaKeyOption(src);
 
                     if (await _compositor.Input_AddAsync(src))
                     {
@@ -1127,6 +1199,7 @@ namespace Live_Video_Compositor_Demo
                 try
                 {
                     videoSrc.ZOrder = GetNextZOrder();
+                    ApplyChromaKeyOption(videoSrc);
 
                     if (await _compositor.Input_AddAsync(videoSrc))
                     {
@@ -1199,6 +1272,7 @@ namespace Live_Video_Compositor_Demo
                         try
                         {
                             src.ZOrder = GetNextZOrder();
+                            ApplyChromaKeyOption(src);
 
                             if (await _compositor.Input_AddAsync(src))
                             {
@@ -1222,6 +1296,7 @@ namespace Live_Video_Compositor_Demo
                         try
                         {
                             src.ZOrder = GetNextZOrder();
+                            ApplyChromaKeyOption(src);
 
                             if (await _compositor.Input_AddAsync(src))
                             {
@@ -1300,6 +1375,7 @@ namespace Live_Video_Compositor_Demo
                         try
                         {
                             src.ZOrder = GetNextZOrder();
+                            ApplyChromaKeyOption(src);
 
                             if (await _compositor.Input_AddAsync(src))
                             {
@@ -1323,6 +1399,7 @@ namespace Live_Video_Compositor_Demo
                         try
                         {
                             src.ZOrder = GetNextZOrder();
+                            ApplyChromaKeyOption(src);
 
                             if (await _compositor.Input_AddAsync(src))
                             {
@@ -1508,6 +1585,7 @@ namespace Live_Video_Compositor_Demo
                         edRectRight.Text = string.Empty;
                         edRectBottom.Text = string.Empty;
                         edZOrder.Text = string.Empty;
+                        edAlpha.Text = string.Empty;
                         edRectLeft.IsEnabled = edRectTop.IsEnabled = edRectRight.IsEnabled = edRectBottom.IsEnabled = false;
                     }
                 }
@@ -1560,6 +1638,7 @@ namespace Live_Video_Compositor_Demo
                     edRectRight.Text = input.Rectangle.Right.ToString();
                     edRectBottom.Text = input.Rectangle.Bottom.ToString();
                     edZOrder.Text = input.ZOrder.ToString();
+                    edAlpha.Text = input.Alpha.ToString("0.0#", System.Globalization.CultureInfo.InvariantCulture);
                 }
 
                 if (inputSource != null && inputSource.IsSeekable)

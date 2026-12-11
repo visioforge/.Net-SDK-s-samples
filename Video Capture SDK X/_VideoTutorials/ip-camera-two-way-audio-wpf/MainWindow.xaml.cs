@@ -50,7 +50,10 @@ public partial class MainWindow : Window
 
     private async void btStart_Click(object sender, RoutedEventArgs e)
     {
-        if (!Uri.TryCreate(edURL.Text, UriKind.Absolute, out var url))
+        // An http(s) URL is the camera's ONVIF device-service address, resolved to its RTSP stream
+        if (!Uri.TryCreate(edURL.Text, UriKind.Absolute, out var url)
+            || url.Host.Length == 0
+            || (url.Scheme != "rtsp" && url.Scheme != "rtsps" && url.Scheme != "http" && url.Scheme != "https"))
         {
             Title = "Enter the camera URL";
             return;
@@ -64,6 +67,7 @@ public partial class MainWindow : Window
 
         Title = "Connecting...";
         btStart.IsEnabled = false;
+        pnlSettings.IsEnabled = false;
 
         var started = false;
         try
@@ -87,6 +91,7 @@ public partial class MainWindow : Window
         if (Title == "Connecting...") Title = started ? "Talking to the camera" : "The camera did not start";
         btStop.IsEnabled = started;
         btStart.IsEnabled = !started;
+        pnlSettings.IsEnabled = !started;
     }
 
     private async void btStop_Click(object sender, RoutedEventArgs e)
@@ -95,6 +100,7 @@ public partial class MainWindow : Window
         await videoCapture1.StopAsync();
         Title = "IP Camera Two-Way Audio";
         btStart.IsEnabled = true;
+        pnlSettings.IsEnabled = true;
     }
 
     private async void Window_Closing(object sender, CancelEventArgs e)
