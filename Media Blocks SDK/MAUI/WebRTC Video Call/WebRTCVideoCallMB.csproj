@@ -62,16 +62,16 @@
   </ItemGroup>
   <!-- VisioForge SDK Deployment: on Windows the WebRTC plugins are in the Adds package. -->
   <ItemGroup Condition="$(TargetFramework.Contains('-windows'))">
-    <PackageReference Include="VisioForge.CrossPlatform.Core.Windows.x64" Version="[2026.12.2]" />
-    <PackageReference Include="VisioForge.CrossPlatform.Core.Windows.Adds.x64" Version="[2026.12.2]" />
+    <PackageReference Include="VisioForge.CrossPlatform.Core.Windows.x64" Version="[2026.12.11]" />
+    <PackageReference Include="VisioForge.CrossPlatform.Core.Windows.Adds.x64" Version="[2026.12.11]" />
   </ItemGroup>
   <ItemGroup Condition="$(TargetFramework.Contains('-ios'))">
-    <PackageReference Include="VisioForge.CrossPlatform.Core.iOS" Version="[2026.11.26]" />
+    <PackageReference Include="VisioForge.CrossPlatform.Core.iOS" Version="[2026.12.9]" />
   </ItemGroup>
   <!-- On macOS the WebRTC plugins are in the Adds package; the target copies the redist dylibs into the app bundle. -->
   <ItemGroup Condition="$(TargetFramework.Contains('-maccatalyst'))">
-    <PackageReference Include="VisioForge.CrossPlatform.Core.macOS" Version="[2026.11.30]" />
-    <PackageReference Include="VisioForge.CrossPlatform.Core.macOS.Adds" Version="[2026.11.29]" />
+    <PackageReference Include="VisioForge.CrossPlatform.Core.macOS" Version="[2026.12.7]" />
+    <PackageReference Include="VisioForge.CrossPlatform.Core.macOS.Adds" Version="[2026.12.7]" />
   </ItemGroup>
   <Target Name="CopyNativeLibrariesToMonoBundle" AfterTargets="BeforeCodeSign" Condition="$(TargetFramework.Contains('-maccatalyst'))">
     <Error Condition="'$(AppBundleDir)' == ''" Text="AppBundleDir is empty: the Mac Catalyst app bundle was not created; not copying the native libraries." />

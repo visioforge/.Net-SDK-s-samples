@@ -27,6 +27,6 @@
     <ProjectReference Include="..\..\..\..\AndroidDependency\VisioForge.Core.Android.X10.csproj" />
   </ItemGroup>
   <ItemGroup>
-    <PackageReference Include="VisioForge.CrossPlatform.Core.Android" Version="[2026.11.30]" />
+    <PackageReference Include="VisioForge.CrossPlatform.Core.Android" Version="[2026.12.11]" />
   </ItemGroup>
 </Project>

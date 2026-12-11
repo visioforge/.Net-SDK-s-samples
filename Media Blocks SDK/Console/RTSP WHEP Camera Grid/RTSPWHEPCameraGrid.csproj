@@ -15,19 +15,19 @@
   </ItemGroup>
   <!-- WHEPServerSinkBlock lives in the Adds package of each platform. -->
   <ItemGroup Condition="$([MSBuild]::IsOsPlatform('Windows'))">
-    <PackageReference Include="VisioForge.CrossPlatform.Core.Windows.x64" Version="[2026.12.2]" />
-    <PackageReference Include="VisioForge.CrossPlatform.Core.Windows.Adds.x64" Version="[2026.12.2]" />
+    <PackageReference Include="VisioForge.CrossPlatform.Core.Windows.x64" Version="[2026.12.11]" />
+    <PackageReference Include="VisioForge.CrossPlatform.Core.Windows.Adds.x64" Version="[2026.12.11]" />
   </ItemGroup>
   <ItemGroup Condition="$(TargetFramework.Contains('-macos'))">
-    <PackageReference Include="VisioForge.CrossPlatform.Core.macOS" Version="[2026.11.30]" />
-    <PackageReference Include="VisioForge.CrossPlatform.Core.macOS.Adds" Version="[2026.11.29]" />
+    <PackageReference Include="VisioForge.CrossPlatform.Core.macOS" Version="[2026.12.7]" />
+    <PackageReference Include="VisioForge.CrossPlatform.Core.macOS.Adds" Version="[2026.12.7]" />
   </ItemGroup>
   <!-- Linux: VisioForge native libraries (GStreamer comes from the system); the packages follow the runtime identifier. -->
   <ItemGroup Condition="$([MSBuild]::IsOsPlatform('Linux'))">
     <PackageReference Include="VisioForge.CrossPlatform.Core.Linux.arm64" Version="[2026.10.26]" Condition="$(RuntimeIdentifier.EndsWith('-arm64')) or ('$(RuntimeIdentifier)' == '' and $(NETCoreSdkRuntimeIdentifier.EndsWith('-arm64')))" />
-    <PackageReference Include="VisioForge.CrossPlatform.Core.Linux.Adds.arm64" Version="[2026.11.21]" Condition="$(RuntimeIdentifier.EndsWith('-arm64')) or ('$(RuntimeIdentifier)' == '' and $(NETCoreSdkRuntimeIdentifier.EndsWith('-arm64')))" />
+    <PackageReference Include="VisioForge.CrossPlatform.Core.Linux.Adds.arm64" Version="[2026.12.11]" Condition="$(RuntimeIdentifier.EndsWith('-arm64')) or ('$(RuntimeIdentifier)' == '' and $(NETCoreSdkRuntimeIdentifier.EndsWith('-arm64')))" />
     <PackageReference Include="VisioForge.CrossPlatform.Core.Linux.x64" Version="[2026.10.26]" Condition="!($(RuntimeIdentifier.EndsWith('-arm64')) or ('$(RuntimeIdentifier)' == '' and $(NETCoreSdkRuntimeIdentifier.EndsWith('-arm64'))))" />
-    <PackageReference Include="VisioForge.CrossPlatform.Core.Linux.Adds.x64" Version="[2026.11.23]" Condition="!($(RuntimeIdentifier.EndsWith('-arm64')) or ('$(RuntimeIdentifier)' == '' and $(NETCoreSdkRuntimeIdentifier.EndsWith('-arm64'))))" />
+    <PackageReference Include="VisioForge.CrossPlatform.Core.Linux.Adds.x64" Version="[2026.12.11]" Condition="!($(RuntimeIdentifier.EndsWith('-arm64')) or ('$(RuntimeIdentifier)' == '' and $(NETCoreSdkRuntimeIdentifier.EndsWith('-arm64'))))" />
   </ItemGroup>
   <!-- Embedded, not copied: a macOS app bundle puts content files under Contents/Resources. -->
   <ItemGroup>
