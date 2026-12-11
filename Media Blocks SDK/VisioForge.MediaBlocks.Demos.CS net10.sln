@@ -275,6 +275,8 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "RTSP Camera Wall Demo net10
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "whisper-srt-short-console net10", "_VideoTutorials\whisper-srt-short-console\whisper-srt-short-console net10.csproj", "{127FCF77-9CC1-4158-9CAA-C00AA449010A}"
 EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Chroma Key Demo net10", "WPF\CSharp\Chroma Key Demo\Chroma Key Demo net10.csproj", "{43B14DD8-019C-44C2-BC40-DD6EBF371557}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -1881,6 +1883,18 @@ Global
 		{127FCF77-9CC1-4158-9CAA-C00AA449010A}.Release|x64.Build.0 = Release|Any CPU
 		{127FCF77-9CC1-4158-9CAA-C00AA449010A}.Release|x86.ActiveCfg = Release|Any CPU
 		{127FCF77-9CC1-4158-9CAA-C00AA449010A}.Release|x86.Build.0 = Release|Any CPU
+		{43B14DD8-019C-44C2-BC40-DD6EBF371557}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{43B14DD8-019C-44C2-BC40-DD6EBF371557}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{43B14DD8-019C-44C2-BC40-DD6EBF371557}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{43B14DD8-019C-44C2-BC40-DD6EBF371557}.Debug|x64.Build.0 = Debug|Any CPU
+		{43B14DD8-019C-44C2-BC40-DD6EBF371557}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{43B14DD8-019C-44C2-BC40-DD6EBF371557}.Debug|x86.Build.0 = Debug|Any CPU
+		{43B14DD8-019C-44C2-BC40-DD6EBF371557}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{43B14DD8-019C-44C2-BC40-DD6EBF371557}.Release|Any CPU.Build.0 = Release|Any CPU
+		{43B14DD8-019C-44C2-BC40-DD6EBF371557}.Release|x64.ActiveCfg = Release|Any CPU
+		{43B14DD8-019C-44C2-BC40-DD6EBF371557}.Release|x64.Build.0 = Release|Any CPU
+		{43B14DD8-019C-44C2-BC40-DD6EBF371557}.Release|x86.ActiveCfg = Release|Any CPU
+		{43B14DD8-019C-44C2-BC40-DD6EBF371557}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -2019,6 +2033,7 @@ Global
 		{6F500B5D-039D-4CE6-B9B8-75D65A3676F5} = {A6AA6B28-F1AF-4837-A38D-F45D98C4FF81}
 		{DA4D4593-4941-4170-A9FC-ABCFA9668C57} = {A6AA6B28-F1AF-4837-A38D-F45D98C4FF81}
 		{D89956A6-FA9B-4FF9-93A4-EF7AC7AF5323} = {0C3276A5-B4ED-4D44-BD9E-C622613A2F56}
+		{43B14DD8-019C-44C2-BC40-DD6EBF371557} = {0C3276A5-B4ED-4D44-BD9E-C622613A2F56}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {421FE47D-FE2B-4EF3-A888-EC10030B8DBE}
