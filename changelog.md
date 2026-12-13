@@ -26,8 +26,20 @@ primary_api_classes:
 
 Changes and updates for all .NET SDKs.
 
+## 2026.12.13
+
+* [Media Blocks SDK .NET] New: `LiveVideoCompositor.Input_AudioVolume_Set(input, volume)` and `Input_AudioMute_Set(input, mute)` set the volume (0.0-10.0, default 1.0) and mute of one input in the compositor's audio mix, before or during playback, so the audio of a multi-camera switch follows the cut.
+* [Media Blocks SDK .NET] New: `UniversalSourceBlockV2` also accepts `UniversalSourceSettings`, so one settings object works with both universal source blocks; `UniversalSourceSettings` gains `PreferredAudioStreamIndex`, `PreferredAudioLanguage`, `SSLStrict` and `TrustedCertificateSHA256`.
+* [Media Blocks SDK .NET] Fixed: `UniversalSourceBlockV2` threw "No media info available" with `ignoreMediaInfoReader: true`; it now plays the file's first video, audio and subtitle streams, and a requested stream the file lacks no longer stops playback.
+* [Windows] New: the FFMPEG Source DirectShow filter opens MPEG-DASH manifests (`.mpd`, a local path or an http/https URL); needs the updated `VisioForge.DotNet.Core.Redist.FFMPEG` x86, x64 and arm64.
+
 ## 2026.12.11
 
+* [Core] [Windows] Fixed: the WPF MultiscreenVideoView draws RGB, BGRA and RGBA frames (such as those of VideoCaptureCoreX, MediaPlayerCoreX and VideoSampleGrabberBlock) with their own colours and layout instead of skewed or with red and blue swapped, and refuses NV12, YUY2 and other frames with one error line instead of drawing garbage.
+* [Core] [Windows] Changed: `BitmapHelper.RGBBitmapToVideoFrame`, `RGBBitmapToVideoFrameX`, `RGBBitmapToRAWVideoFrame`, `RGBBitmapToRAWImage` and `ARGBBitmapToVideoFrameX` report the byte order the copied GDI+ bitmap has (`RAWVideoColorSpace.BGR` and `VideoFormatX.BGR`, `VideoFormatX.BGRA` for the 32-bit bitmap) instead of RGB and ARGB, so the WPF `VideoView` status overlay and `MultiscreenVideoView` draw those frames with the right colours.
+* [Video Capture SDK .NET] Changed: VideoCaptureCore.OnVideoFrameBuffer reports picture-in-picture frames (SourceStream PIP1-PIP8) as RAWVideoColorSpace.BGR instead of RGB, the byte order they always had.
+* [Media Player SDK .NET] Changed: MediaPlayerCore.OnVideoFrameBufferWPF reports reverse-playback cache frames (SourceStream MediaPlayerCache) as RAWVideoColorSpace.BGR instead of RGB, like the live frames; the WPF VideoView now draws them without red and blue swapped.
+* [Video Capture SDK .NET] Changed: VideoCaptureCore.OnVideoFrameBufferRAW reports the frame's real colourspace (BGR, BGRA, YUY2, NV12, or Unknown for compressed and other formats, see FourCC) and its real Stride (0 when unknown) instead of RGB with an RGB24 stride for every format; BitmapHelper.VideoFrameToBitmap and ToBitmap now throw ArgumentOutOfRangeException for RAW frames that are not a 24/32-bit RGB, BGR, RGBA or BGRA frame (such as YUY2, NV12 or an unknown FourCC) instead of returning a wrong-coloured bitmap.
 * [Media Server] **Security:** the `mediamtx.yml` that `VisioForge.DotNet.Server` copies to the build output, and uses when no custom configuration is given, opened the MediaMTX control API without authentication on every network interface (port 9997), so anyone who could reach that port could change the server's configuration and run commands as the service. The API now listens on `127.0.0.1:9997` only, which is all the SDK's `IMediaMTXQueryService` needs. If you ship your own copy of `mediamtx.yml` based on the earlier one, set `apiAddress: 127.0.0.1:9997` in it.
 * [Core] New: `MediaInfoReaderX.Info.Container.Chapters` lists the chapters of a media file (title, start and end time) from the container's table of contents; MKV is supported with the default discovery mode, MP4 chapters are not read yet.
 * [Core] [Android] **Behavior change:** on Android 9 and earlier, `PhotoGalleryHelper.AddVideoToGalleryAsync` without the storage permission throws `UnauthorizedAccessException` instead of reporting success, and a gallery copy with an existing name gets a free name ("name (1).mp4") instead of replacing the earlier video.
