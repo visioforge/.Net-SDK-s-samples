@@ -4,7 +4,7 @@ Esta aplicación reproduce archivos multimedia usando el decodificador universal
 
 ## Bloques de medios utilizados
 
-* `UniversalSourceBlockV2` - Universal media file playback
+* `UniversalSourceBlock` - Universal media file playback
 * `VideoRendererBlock` - Real-time video display
 * `AudioRendererBlock` - Real-time audio playback
 
@@ -12,8 +12,8 @@ Esta aplicación reproduce archivos multimedia usando el decodificador universal
 
 ```mermaid
 graph LR
-    UniversalSourceBlockV2 -- video --> VideoRendererBlock
-    UniversalSourceBlockV2 -- audio --> AudioRendererBlock
+    UniversalSourceBlock -- video --> VideoRendererBlock
+    UniversalSourceBlock -- audio --> AudioRendererBlock
 ```
 
 ## Frameworks soportados

@@ -317,7 +317,8 @@ namespace Simple_Player_Demo_X
 
                 _player.Loop = cbLoop.IsChecked == true;
 
-                var source = await UniversalSourceSettingsV2.CreateAsync(new Uri(edFilename.Text));
+                // sslStrict: an https source must present a certificate the system trusts.
+                var source = await UniversalSourceSettings.CreateAsync(new Uri(edFilename.Text), renderVideo: true, renderAudio: true, renderSubtitle: false, ignoreMediaInfoReader: false, deepDiscovery: false, context: null, sslStrict: true);
                 await _player.OpenAsync(source);
 
                 await _player.PlayAsync();

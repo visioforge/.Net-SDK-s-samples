@@ -1,5 +1,9 @@
 using System.Diagnostics;
+using AVFoundation;
+using AVKit;
+#if !__TVOS__
 using Photos;
+#endif
 using VisioForge.Core;
 using VisioForge.Core.GStreamer.OpenGL;
 using VisioForge.Core.MediaBlocks;
@@ -45,17 +49,24 @@ public class AppDelegate : UIApplicationDelegate
     /// <summary>
     /// The video view.
     /// </summary>
-    private UIView _videoView;
+    private VideoViewSampleBuffer _videoView;
+
+    /// <summary>
+    /// The Picture in Picture controller of the current pipeline; null where Picture in Picture is not supported.
+    /// </summary>
+    private AVPictureInPictureController _pip;
 
     /// <summary>
     /// The custom view controller.
     /// </summary>
     private CustomViewController _vc;
 
+#if !__TVOS__
     /// <summary>
     /// The seeking flag.
     /// </summary>
     private volatile bool _isSeeking;
+#endif
 
     /// <summary>
     /// The position timer.
@@ -95,7 +106,30 @@ public class AppDelegate : UIApplicationDelegate
         // Make sure ViewDidLoad has run: it creates the buttons and the VideoView used below.
         _vc.LoadViewIfNeeded();
 
+#if !__TVOS__
         _vc.SelectButton.TouchUpInside += (sender, args) => _vc.OpenFilePicker();
+#endif
+
+        // Picture in Picture keeps playing outside the app only with the Playback audio session category.
+        AVAudioSession.SharedInstance().SetCategory(AVAudioSessionCategory.Playback);
+
+        _vc.PipButton.Enabled = false;
+        _vc.PipButton.TouchUpInside += (sender, args) =>
+        {
+            if (_pip == null)
+            {
+                return;
+            }
+
+            if (_pip.PictureInPictureActive)
+            {
+                _pip.StopPictureInPicture();
+            }
+            else
+            {
+                _pip.StartPictureInPicture();
+            }
+        };
 
         _vc.PlayButton.TouchUpInside += async (sender, args) =>
         {
@@ -115,12 +149,24 @@ public class AppDelegate : UIApplicationDelegate
 
                 await StopAllAsync();
                 await CreateEngineAsync();
+
+                // The view creates the controller for the layer it renders into; null where the device has no PiP.
+                _pip = _videoView.CreatePictureInPictureController(_pipeline);
+#if __IOS__ && !__MACCATALYST__
+                if (_pip != null)
+                {
+                    _pip.CanStartPictureInPictureAutomaticallyFromInline = true;
+                }
+#endif
+                _vc.PipButton.Enabled = _pip != null;
+
                 await _pipeline.StartAsync();
                 _tmPosition.Start();
                 _vc.SetPlaying(true);
             }
         };
         
+#if !__TVOS__
         _vc.PositionSlider.ValueChanged += async (sender, args) =>
         {
             if (_pipeline == null)
@@ -150,6 +196,7 @@ public class AppDelegate : UIApplicationDelegate
                 // Handle the case where permission is denied
             }
         });
+#endif
 
         // ViewDidLoad has already run (see above), so VideoView is set.
         _videoView = _vc.VideoView ?? throw new InvalidOperationException(
@@ -157,9 +204,12 @@ public class AppDelegate : UIApplicationDelegate
 
         VisioForgeX.InitSDK();
 
+#if !__TVOS__
         _tmPosition.Elapsed += async (sender, e) => await UpdatePositionAsync();
+#endif
     }
 
+#if !__TVOS__
         /// <summary>
         /// Update position async.
         /// </summary>
@@ -184,6 +234,7 @@ public class AppDelegate : UIApplicationDelegate
     {
         PHPhotoLibrary.RequestAuthorization((status) => { completionHandler(status); });
     }
+#endif
 
         /// <summary>
         /// Stop all async.
@@ -196,6 +247,16 @@ public class AppDelegate : UIApplicationDelegate
         }
 
         _tmPosition.Stop();
+
+        // The controller plays through this pipeline: close the floating window before the pipeline goes.
+        // OnStop calls this from a pipeline thread, and UIKit is main-thread only.
+        var pip = _pip;
+        _pip = null;
+        UIApplication.SharedApplication.InvokeOnMainThread(() =>
+        {
+            pip?.StopPictureInPicture();
+            _vc.PipButton.Enabled = false;
+        });
 
         if (_pipeline != null)
         {
@@ -219,7 +280,9 @@ public class AppDelegate : UIApplicationDelegate
         _pipeline = new MediaBlocksPipeline();
 
         _pipeline.OnError += pipeline_OnError;
+#if !__TVOS__
         _pipeline.OnStart += pipeline_OnStart;
+#endif
         _pipeline.OnStop += pipeline_OnStop;
 
         var sourceSettings = await UniversalSourceSettings.CreateAsync(_vc.GetURL());
@@ -230,7 +293,7 @@ public class AppDelegate : UIApplicationDelegate
 
         if (isVideo)
         {
-            _videoRenderer = new VideoRendererBlock(_pipeline, _videoView as IVideoView) { IsSync = true };
+            _videoRenderer = new VideoRendererBlock(_pipeline, _videoView) { IsSync = true };
 
             _pipeline.Connect(_source.VideoOutput, _videoRenderer.Input);
         }
@@ -254,7 +317,9 @@ public class AppDelegate : UIApplicationDelegate
             // run in UI thread
             UIApplication.SharedApplication.InvokeOnMainThread(() =>
             {
+#if !__TVOS__
                 _vc.PositionSlider.Value = 0;
+#endif
                 _vc.SetPlaying(false);
             });
         }
@@ -272,6 +337,7 @@ public class AppDelegate : UIApplicationDelegate
         Debug.WriteLine(e.Message);
     }
 
+#if !__TVOS__
         /// <summary>
         /// Handles the pipeline on start event.
         /// </summary>
@@ -310,4 +376,5 @@ public class AppDelegate : UIApplicationDelegate
             System.Diagnostics.Debug.WriteLine(exception);
         }
     }
+#endif
 }

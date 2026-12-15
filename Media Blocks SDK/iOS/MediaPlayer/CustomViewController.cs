@@ -10,8 +10,17 @@ using Foundation;
 /// <summary>
 /// Represents the custom view controller for the media player.
 /// </summary>
-public class CustomViewController : UIViewController, IUIDocumentPickerDelegate
+public class CustomViewController : UIViewController
+#if !__TVOS__
+    , IUIDocumentPickerDelegate
+#endif
 {
+#if __TVOS__
+    /// <summary>
+    /// The field the URL to play is typed into: Apple TV has no file picker.
+    /// </summary>
+    private UITextField _urlField;
+#else
     /// <summary>
     /// The document picker.
     /// </summary>
@@ -21,12 +30,14 @@ public class CustomViewController : UIViewController, IUIDocumentPickerDelegate
     /// The source file URL.
     /// </summary>
     private NSUrl _sourceFileUrl;
+#endif
 
     /// <summary>
     /// The window.
     /// </summary>
     private UIWindow _window;
 
+#if !__TVOS__
     /// <summary>
     /// Label showing the picked file name (above the controls).
     /// </summary>
@@ -36,6 +47,7 @@ public class CustomViewController : UIViewController, IUIDocumentPickerDelegate
     /// Gets the select button.
     /// </summary>
     public UIButton SelectButton { get; private set; }
+#endif
 
     /// <summary>
     /// Gets the play button.
@@ -43,9 +55,16 @@ public class CustomViewController : UIViewController, IUIDocumentPickerDelegate
     public UIButton PlayButton { get; private set; }
 
     /// <summary>
+    /// Gets the Picture in Picture button.
+    /// </summary>
+    public UIButton PipButton { get; private set; }
+
+#if !__TVOS__
+    /// <summary>
     /// Gets the position slider.
     /// </summary>
     public UISlider PositionSlider { get; private set; }
+#endif
 
     // Cached play/stop glyphs so SetPlaying doesn't allocate a fresh
     // UIImageSymbolConfiguration + UIImage on every toggle — otherwise quickly flipping
@@ -62,7 +81,7 @@ public class CustomViewController : UIViewController, IUIDocumentPickerDelegate
     /// Gets the video view. Created in <see cref="ViewDidLoad"/> once UIKit has installed
     /// the VC's view, so callers must read this after <c>Window.MakeKeyAndVisible()</c>.
     /// </summary>
-    public UIView VideoView { get; private set; }
+    public VideoViewSampleBuffer VideoView { get; private set; }
 
     /// <summary>
     /// Initializes a new instance of the <see cref="CustomViewController"/> class.
@@ -89,6 +108,7 @@ public class CustomViewController : UIViewController, IUIDocumentPickerDelegate
         AddButtons();
     }
 
+#if !__TVOS__
     /// <summary>
     /// Opens the file picker.
     /// </summary>
@@ -137,16 +157,17 @@ public class CustomViewController : UIViewController, IUIDocumentPickerDelegate
         // Handle cancellation if needed
         controller.DismissViewController(true, null);
     }
+#endif
 
     /// <summary>
-    /// Adds the Metal video view to the view hierarchy using autoresizing so it tracks
-    /// container bounds through rotation. Enables vertex-buffer letterbox for
-    /// rotation-stable aspect handling.
+    /// Adds the video view to the view hierarchy using autoresizing so it tracks container
+    /// bounds through rotation. VideoViewSampleBuffer renders through AVSampleBufferDisplayLayer,
+    /// the layer Picture in Picture takes its picture from.
     /// </summary>
     /// <returns>The added video view.</returns>
-    private UIView AddVideoView()
+    private VideoViewSampleBuffer AddVideoView()
     {
-        var videoView = new VideoView(View!.Bounds)
+        var videoView = new VideoViewSampleBuffer(View!.Bounds)
         {
             AutoresizingMask = UIViewAutoresizing.FlexibleWidth | UIViewAutoresizing.FlexibleHeight,
             BackgroundColor = UIColor.Black
@@ -198,6 +219,15 @@ public class CustomViewController : UIViewController, IUIDocumentPickerDelegate
             controlBar.HeightAnchor.ConstraintGreaterThanOrEqualTo(150f)
         });
 
+#if __TVOS__
+        _urlField = new UITextField
+        {
+            TranslatesAutoresizingMaskIntoConstraints = false,
+            Placeholder = "URL of a video to play",
+            KeyboardType = UIKeyboardType.Url
+        };
+        controlBar.AddSubview(_urlField);
+#else
         _fileLabel = new UILabel
         {
             TranslatesAutoresizingMaskIntoConstraints = false,
@@ -221,6 +251,7 @@ public class CustomViewController : UIViewController, IUIDocumentPickerDelegate
             MaxValue = 100
         };
         controlBar.AddSubview(PositionSlider);
+#endif
 
         // Build and retain the two symbol images once; SetPlaying swaps between them
         // without allocating fresh UIImageSymbolConfiguration / UIImage peers every tap.
@@ -228,12 +259,30 @@ public class CustomViewController : UIViewController, IUIDocumentPickerDelegate
         _playIcon = UIImage.GetSystemImage("play.fill", playConfig);
         _stopIcon = UIImage.GetSystemImage("stop.fill", playConfig);
 
-        SelectButton = MakeIconButton("folder.fill");
         PlayButton = MakeIconButton("play.fill");
         PlayButton.BackgroundColor = UIColor.SystemRed.ColorWithAlpha(0.85f);
+        PipButton = MakeIconButton("pip.enter");
 
-        controlBar.AddSubview(SelectButton);
         controlBar.AddSubview(PlayButton);
+        controlBar.AddSubview(PipButton);
+
+#if __TVOS__
+        NSLayoutConstraint.ActivateConstraints(new[]
+        {
+            _urlField.LeadingAnchor.ConstraintEqualTo(controlBar.SafeAreaLayoutGuide.LeadingAnchor, 20f),
+            _urlField.TrailingAnchor.ConstraintEqualTo(controlBar.SafeAreaLayoutGuide.TrailingAnchor, -20f),
+            _urlField.TopAnchor.ConstraintEqualTo(controlBar.TopAnchor, 10f),
+
+            PlayButton.TrailingAnchor.ConstraintEqualTo(controlBar.CenterXAnchor, -20f),
+            PlayButton.TopAnchor.ConstraintEqualTo(_urlField.BottomAnchor, 12f),
+            PlayButton.BottomAnchor.ConstraintLessThanOrEqualTo(controlBar.SafeAreaLayoutGuide.BottomAnchor, -16f),
+
+            PipButton.LeadingAnchor.ConstraintEqualTo(controlBar.CenterXAnchor, 20f),
+            PipButton.TopAnchor.ConstraintEqualTo(_urlField.BottomAnchor, 12f)
+        });
+#else
+        SelectButton = MakeIconButton("folder.fill");
+        controlBar.AddSubview(SelectButton);
 
         NSLayoutConstraint.ActivateConstraints(new[]
         {
@@ -248,21 +297,27 @@ public class CustomViewController : UIViewController, IUIDocumentPickerDelegate
             PositionSlider.TopAnchor.ConstraintEqualTo(_fileLabel.BottomAnchor, 8f),
 
             // icon buttons — bottom row, centered
-            SelectButton.TrailingAnchor.ConstraintEqualTo(controlBar.CenterXAnchor, -20f),
+            SelectButton.TrailingAnchor.ConstraintEqualTo(controlBar.CenterXAnchor, -40f),
             SelectButton.TopAnchor.ConstraintEqualTo(PositionSlider.BottomAnchor, 12f),
             SelectButton.WidthAnchor.ConstraintEqualTo(44f),
             SelectButton.HeightAnchor.ConstraintEqualTo(44f),
 
-            PlayButton.LeadingAnchor.ConstraintEqualTo(controlBar.CenterXAnchor, 20f),
+            PlayButton.CenterXAnchor.ConstraintEqualTo(controlBar.CenterXAnchor),
             PlayButton.TopAnchor.ConstraintEqualTo(PositionSlider.BottomAnchor, 12f),
             PlayButton.WidthAnchor.ConstraintEqualTo(44f),
             PlayButton.HeightAnchor.ConstraintEqualTo(44f),
+
+            PipButton.LeadingAnchor.ConstraintEqualTo(controlBar.CenterXAnchor, 40f),
+            PipButton.TopAnchor.ConstraintEqualTo(PositionSlider.BottomAnchor, 12f),
+            PipButton.WidthAnchor.ConstraintEqualTo(44f),
+            PipButton.HeightAnchor.ConstraintEqualTo(44f),
 
             // Anchor the button row to the bottom of the safe area so the bar expands
             // (via the ≥150 height constraint above) when the device's bottom inset is large.
             PlayButton.BottomAnchor.ConstraintLessThanOrEqualTo(controlBar.SafeAreaLayoutGuide.BottomAnchor, -16f),
             SelectButton.BottomAnchor.ConstraintLessThanOrEqualTo(controlBar.SafeAreaLayoutGuide.BottomAnchor, -16f)
         });
+#endif
     }
 
     /// <summary>
@@ -279,6 +334,10 @@ public class CustomViewController : UIViewController, IUIDocumentPickerDelegate
     /// <returns>The source file URL.</returns>
     public NSUrl GetURL()
     {
+#if __TVOS__
+        return string.IsNullOrWhiteSpace(_urlField.Text) ? null : new NSUrl(_urlField.Text.Trim());
+#else
         return _sourceFileUrl;
+#endif
     }
 }

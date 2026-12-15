@@ -114,7 +114,8 @@ namespace LibVisual_Demo
             _pipeline.OnError += Pipeline_OnError;
             _pipeline.OnStop += Pipeline_OnStop;
 
-            var fileSource = new UniversalSourceBlockV2(await UniversalSourceSettingsV2.CreateAsync(new Uri(filename)));
+            // sslStrict: an https source must present a certificate the system trusts.
+            var fileSource = new UniversalSourceBlock(await UniversalSourceSettings.CreateAsync(new Uri(filename), renderVideo: true, renderAudio: true, renderSubtitle: false, ignoreMediaInfoReader: false, deepDiscovery: false, context: null, sslStrict: true));
             var tee = new TeeBlock(2, MediaBlockPadMediaType.Audio);
             var visualizer = CreateVisualizer(cbVisualizer.SelectedIndex);
             var videoRenderer = new VideoRendererBlock(_pipeline, VideoView1);

@@ -290,7 +290,6 @@ namespace MPEG_TS_Player_Demo
             cbAudioStream.Items.Clear();
 
             var source = await UniversalSourceSettings.CreateAsync(new Uri(edFilename.Text));
-            //source.UseAdvancedEngine = false;
             source.MPEGTSProgramNumber = Convert.ToInt32(cbProgramStream.Text);
             await _player.OpenAsync(source);
 

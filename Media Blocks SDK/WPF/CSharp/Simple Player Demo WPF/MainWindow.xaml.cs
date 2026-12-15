@@ -58,7 +58,7 @@ namespace MediaBlocks_Simple_Player_Demo_WPF
         /// <summary>
         /// The file source.
         /// </summary>
-        private UniversalSourceBlockV2 _fileSource;
+        private UniversalSourceBlock _fileSource;
 
         /// <summary>
         /// The duration of the current file, shown in the time label after playback stops.
@@ -168,7 +168,8 @@ namespace MediaBlocks_Simple_Player_Demo_WPF
             _pipeline.OnStop += Pipeline_OnStop;
             _pipeline.Debug_Dir = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "VisioForge");
 
-            _fileSource = new UniversalSourceBlockV2(await UniversalSourceSettingsV2.CreateAsync(new Uri(edFilename.Text)));
+            // sslStrict: an https source must present a certificate the system trusts.
+            _fileSource = new UniversalSourceBlock(await UniversalSourceSettings.CreateAsync(new Uri(edFilename.Text), renderVideo: true, renderAudio: true, renderSubtitle: false, ignoreMediaInfoReader: false, deepDiscovery: false, context: null, sslStrict: true));
 
             _videoRenderer = new VideoRendererBlock(_pipeline, VideoView1);
 

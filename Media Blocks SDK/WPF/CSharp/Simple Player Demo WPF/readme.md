@@ -4,7 +4,7 @@ This application plays media files using the universal source decoder.
 
 ## Used media blocks
 
-* `UniversalSourceBlockV2` - Universal media file playback
+* `UniversalSourceBlock` - Universal media file playback
 * `VideoRendererBlock` - Real-time video display
 * `AudioRendererBlock` - Real-time audio playback
 
@@ -12,8 +12,8 @@ This application plays media files using the universal source decoder.
 
 ```mermaid
 graph LR
-    UniversalSourceBlockV2 -- video --> VideoRendererBlock
-    UniversalSourceBlockV2 -- audio --> AudioRendererBlock
+    UniversalSourceBlock -- video --> VideoRendererBlock
+    UniversalSourceBlock -- audio --> AudioRendererBlock
 ```
 
 ## Supported frameworks

@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vf="clr-namespace:VisioForge.Core.UI.MAUI;assembly=VisioForge.Core.UI.MAUI"
+             x:Class="LVC_Mobile_Studio.MainPage"
+             BackgroundColor="#1e1e1e"
+             Title="LVC Mobile Studio">
+
+    <ContentPage.Resources>
+        <Style TargetType="Label">
+            <Setter Property="TextColor" Value="White" />
+            <Setter Property="VerticalOptions" Value="Center" />
+        </Style>
+        <Style TargetType="Entry">
+            <Setter Property="TextColor" Value="White" />
+            <Setter Property="PlaceholderColor" Value="#9e9e9e" />
+        </Style>
+        <Style TargetType="Picker">
+            <Setter Property="TextColor" Value="White" />
+            <Setter Property="TitleColor" Value="White" />
+        </Style>
+        <Style TargetType="Button">
+            <Setter Property="BackgroundColor" Value="#673ab7" />
+            <Setter Property="TextColor" Value="White" />
+            <Setter Property="CornerRadius" Value="6" />
+            <Setter Property="Padding" Value="10,6" />
+            <Setter Property="Margin" Value="0,0,6,6" />
+        </Style>
+    </ContentPage.Resources>
+
+    <Grid RowDefinitions="*,Auto">
+        <vf:VideoView x:Name="videoView" Grid.Row="0" BackgroundColor="Black" />
+
+        <VerticalStackLayout Grid.Row="1" Padding="8" Spacing="4">
+            <FlexLayout Wrap="Wrap" AlignItems="Center">
+                <Picker x:Name="pkMixer" Title="Mixer" WidthRequest="110" Margin="0,0,6,6" />
+                <Button x:Name="btStart" Text="Start" Clicked="btStart_Clicked" />
+                <Button x:Name="btClip" Text="Add clip" Clicked="btClip_Clicked" IsEnabled="False" />
+                <Button x:Name="btRecord" Text="Record" Clicked="btRecord_Clicked" IsEnabled="False" />
+                <Button x:Name="btLive" Text="Go live" Clicked="btLive_Clicked" IsEnabled="False" />
+            </FlexLayout>
+            <Entry x:Name="edUrl" Placeholder="rtmp://server:1935/live/stream or a YouTube stream key" />
+            <Label x:Name="lbStatus" Text="Stopped" />
+        </VerticalStackLayout>
+    </Grid>
+</ContentPage>

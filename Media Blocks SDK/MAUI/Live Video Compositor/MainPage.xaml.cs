@@ -102,6 +102,10 @@ namespace Live_Video_Compositor_MB_MAUI
         /// </summary>
         private async Task InitializeAsync()
         {
+            // Android grants the camera and the microphone only on a run-time request; iOS and macOS ask on first use.
+            await Permissions.RequestAsync<Permissions.Camera>();
+            await Permissions.RequestAsync<Permissions.Microphone>();
+
             // Show resolution selection dialog
             bool result = await DisplayAlertAsync("Video Settings", 
                 "Select video resolution", 

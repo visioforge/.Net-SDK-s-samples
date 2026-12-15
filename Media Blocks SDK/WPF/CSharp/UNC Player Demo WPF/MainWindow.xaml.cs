@@ -41,7 +41,7 @@ namespace MediaBlocks_UNC_Player_Demo_WPF
 
         private AudioRendererBlock _audioRenderer;
 
-        private UniversalSourceBlockV2 _fileSource;
+        private UniversalSourceBlock _fileSource;
 
         private bool _smbConnected;
 
@@ -150,12 +150,12 @@ namespace MediaBlocks_UNC_Player_Demo_WPF
             _pipeline.OnStop += Pipeline_OnStop;
             _pipeline.Debug_Dir = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "VisioForge");
 
-            var settings = await UniversalSourceSettingsV2.CreateAsync(new Uri(uncPath));
+            var settings = await UniversalSourceSettings.CreateAsync(new Uri(uncPath));
             settings.SambaUsername = username;
             settings.SambaPassword = password;
             settings.SambaDomain = domain;
 
-            _fileSource = new UniversalSourceBlockV2(settings);
+            _fileSource = new UniversalSourceBlock(settings);
 
             _videoRenderer = new VideoRendererBlock(_pipeline, VideoView1);
             _pipeline.Connect(_fileSource.VideoOutput, _videoRenderer.Input);
