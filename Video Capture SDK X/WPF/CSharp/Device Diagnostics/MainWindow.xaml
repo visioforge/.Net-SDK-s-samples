@@ -1,0 +1,56 @@
+<Window x:Class="Device_Diagnostics.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:my="clr-namespace:VisioForge.Core.UI.WPF;assembly=VisioForge.Core"
+        Title="Device Diagnostics - Video Capture SDK .Net" Height="640" Width="1100"
+        Loaded="Window_Loaded" Icon="visioforge_main_icon.ico" Closing="Window_Closing">
+    <Grid Margin="10">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,8">
+            <Button x:Name="BtnScan" Content="Scan" Width="90" Height="28" Margin="0,0,6,0" Click="BtnScan_Click" />
+            <Button x:Name="BtnLicence" Content="Load licence..." Width="110" Height="28" Margin="0,0,6,0" Click="BtnLicence_Click" />
+            <Button x:Name="BtnProbe" Content="Probe selected" Width="120" Height="28" Margin="0,0,6,0" Click="BtnProbe_Click" />
+            <Button x:Name="BtnSave" Content="Save report" Width="100" Height="28" Margin="0,0,6,0" Click="BtnSave_Click" />
+            <Button x:Name="BtnOpenFolder" Content="Open folder" Width="100" Height="28" Margin="0,0,6,0" Click="BtnOpenFolder_Click" />
+            <Button x:Name="BtnCancel" Content="Cancel" Width="80" Height="28" IsEnabled="False" Click="BtnCancel_Click" />
+        </StackPanel>
+
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="540" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <ListView Grid.Column="0" x:Name="DeviceList" SelectionChanged="DeviceList_SelectionChanged">
+                <ListView.View>
+                    <GridView>
+                        <GridViewColumn Header="Kind" Width="95" DisplayMemberBinding="{Binding Kind}" />
+                        <GridViewColumn Header="Engine" Width="60" DisplayMemberBinding="{Binding Engine}" />
+                        <GridViewColumn Header="Name" Width="220" DisplayMemberBinding="{Binding Name}" />
+                        <GridViewColumn Header="Opens" Width="55" DisplayMemberBinding="{Binding Opens}" />
+                        <GridViewColumn Header="Driver" Width="80" DisplayMemberBinding="{Binding Driver.Version}" />
+                    </GridView>
+                </ListView.View>
+            </ListView>
+            <Border Grid.Column="1" Margin="8,0,0,0" Background="Black">
+                <my:VideoView x:Name="VideoView1" />
+            </Border>
+        </Grid>
+
+        <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,8,0,0">
+            <Label Content="Format" VerticalAlignment="Center" />
+            <ComboBox x:Name="FormatCombo" Width="260" Margin="4,0,12,0" VerticalAlignment="Center" />
+            <Label Content="Login" VerticalAlignment="Center" />
+            <TextBox x:Name="LoginBox" Width="110" Margin="4,0,12,0" VerticalAlignment="Center" IsEnabled="False" />
+            <Label Content="Password" VerticalAlignment="Center" />
+            <PasswordBox x:Name="PasswordInput" Width="110" Margin="4,0,0,0" VerticalAlignment="Center" IsEnabled="False" />
+        </StackPanel>
+
+        <TextBlock Grid.Row="3" x:Name="StatusText" Margin="0,8,0,0" TextWrapping="Wrap" Text="Loading..." />
+    </Grid>
+</Window>
