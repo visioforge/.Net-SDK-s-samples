@@ -12,12 +12,17 @@ using VisioForge.Core;
 using VisioForge.Core.AI;
 using VisioForge.Core.MediaBlocks;
 using VisioForge.Core.MediaBlocks.AI;
+using VisioForge.Core.MediaBlocks.Sinks;
 using VisioForge.Core.MediaBlocks.Sources;
+using VisioForge.Core.MediaBlocks.Special;
+using VisioForge.Core.MediaBlocks.VideoEncoders;
 using VisioForge.Core.MediaBlocks.VideoRendering;
 using VisioForge.Core.Types;
 using VisioForge.Core.Types.Events;
 using VisioForge.Core.Types.X.AI;
+using VisioForge.Core.Types.X.Sinks;
 using VisioForge.Core.Types.X.Sources;
+using VisioForge.Core.Types.X.VideoEncoders;
 
 namespace PII_Redaction_Demo
 {
@@ -39,6 +44,16 @@ namespace PII_Redaction_Demo
         private MediaBlock _videoSource;
 
         private PIIRedactionBlock _redaction;
+
+        // Optional MP4 recording branch: redaction -> tee -> renderer + H264 -> MP4.
+        private TeeBlock _tee;
+
+        private H264EncoderBlock _h264;
+
+        private MP4SinkBlock _mp4;
+
+        // Plate text -> its row in the Plates list.
+        private readonly System.Collections.Generic.Dictionary<string, int> _plateRows = new System.Collections.Generic.Dictionary<string, int>();
 
         // The settings object shared with the running block; category checkboxes, style, and sliders
         // mutate it live while the pipeline runs.
@@ -72,6 +87,7 @@ namespace PII_Redaction_Demo
 
         private const string FaceModelFile = "face_detection_yunet_2023mar.onnx"; // YuNet (MIT)
         private const string PlateModelFile = "yolo-v9-t-640-license-plates-end2end.onnx"; // FastALPR (MIT)
+        private const string PlateRecModelFile = "cct_s_v1_global.onnx"; // FastALPR plate OCR (MIT)
         private const string TextDetModelFile = "ch_PP-OCRv5_mobile_det.onnx"; // PP-OCRv5 (Apache-2.0)
         private const string TextRecModelFile = "latin_PP-OCRv5_rec_mobile_infer.onnx"; // PP-OCRv5 (Apache-2.0)
         private const string TextDictFile = "ppocrv5_latin_dict.txt";
@@ -161,11 +177,14 @@ namespace PII_Redaction_Demo
                 // The plate/text models ship next to the executable; YuNet comes from the cache when
                 // already downloaded.
                 PrefillFromBaseDir(edPlateModel, PlateModelFile);
+                PrefillFromBaseDir(edPlateRecModel, PlateRecModelFile);
                 PrefillFromBaseDir(edTextDetModel, TextDetModelFile);
                 PrefillFromBaseDir(edTextRecModel, TextRecModelFile);
                 PrefillFromBaseDir(edTextDict, TextDictFile);
                 PrefillFromCache(edFaceModel, FaceModelFile);
                 RefreshModelButtons();
+
+                edOutputFile.Text = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyVideos), "pii_redacted.mp4");
 
                 var providers = OnnxInferenceEngine.GetAvailableProviders();
                 mmLog.Text += "ONNX Runtime providers: " + string.Join(", ", providers) + Environment.NewLine;
@@ -413,6 +432,17 @@ namespace PII_Redaction_Demo
 
         private void btSelectPlateModel_Click(object sender, RoutedEventArgs e) => PickOnnx(edPlateModel);
 
+        private void btSelectPlateRecModel_Click(object sender, RoutedEventArgs e) => PickOnnx(edPlateRecModel);
+
+        private void btSelectOutputFile_Click(object sender, RoutedEventArgs e)
+        {
+            var dlg = new SaveFileDialog { Filter = "MP4 files|*.mp4", FileName = edOutputFile.Text };
+            if (dlg.ShowDialog() == true)
+            {
+                edOutputFile.Text = dlg.FileName;
+            }
+        }
+
         private void btSelectTextDetModel_Click(object sender, RoutedEventArgs e) => PickOnnx(edTextDetModel);
 
         private void btSelectTextRecModel_Click(object sender, RoutedEventArgs e) => PickOnnx(edTextRecModel);
@@ -633,6 +663,24 @@ namespace PII_Redaction_Demo
             _settings.Text.Enabled = cbText.IsChecked == true;
         }
 
+        // Replacing the array changes the allowed plates while the pipeline runs.
+        private void edAllowedPlates_TextChanged(object sender, TextChangedEventArgs e)
+        {
+            if (_settings != null)
+            {
+                _settings.LicensePlates.AllowedPlates = ParseAllowedPlates();
+            }
+        }
+
+        private string[] ParseAllowedPlates()
+        {
+            return (edAllowedPlates.Text ?? string.Empty)
+                .Split(new[] { ',', ';', '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries)
+                .Select(x => x.Trim())
+                .Where(x => x.Length > 0)
+                .ToArray();
+        }
+
         private void cbStyle_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
             if (_settings != null)
@@ -700,6 +748,8 @@ namespace PII_Redaction_Demo
             settings.Faces.ModelPath = edFaceModel.Text;
             settings.LicensePlates.Enabled = cbPlates.IsChecked == true;
             settings.LicensePlates.ModelPath = edPlateModel.Text;
+            settings.LicensePlates.RecognitionModelPath = edPlateRecModel.Text;
+            settings.LicensePlates.AllowedPlates = ParseAllowedPlates();
             settings.Text.Enabled = cbText.IsChecked == true;
             settings.Text.DetectionModelPath = edTextDetModel.Text;
             settings.Text.RecognitionModelPath = edTextRecModel.Text;
@@ -746,6 +796,18 @@ namespace PII_Redaction_Demo
             if (cbPlates.IsChecked == true && string.IsNullOrWhiteSpace(edPlateModel.Text))
             {
                 MessageBox.Show(this, "Select the license plate detector model on the Models tab, or disable the License plates category.");
+                return false;
+            }
+
+            if (cbPlates.IsChecked == true && ParseAllowedPlates().Length > 0 && string.IsNullOrWhiteSpace(edPlateRecModel.Text))
+            {
+                MessageBox.Show(this, "Allowed plates need the license plate recognizer model on the Models tab.");
+                return false;
+            }
+
+            if (cbRecord.IsChecked == true && string.IsNullOrWhiteSpace(edOutputFile.Text))
+            {
+                MessageBox.Show(this, "Select the output MP4 file.");
                 return false;
             }
 
@@ -853,6 +915,8 @@ namespace PII_Redaction_Demo
 
                 mmLog.Clear();
                 txtResults.Clear();
+                lbPlates.Items.Clear();
+                _plateRows.Clear();
 
                 try
                 {
@@ -880,16 +944,32 @@ namespace PII_Redaction_Demo
 
                 _isFile = rbFile.IsChecked == true;
 
-                // Sync the renderer only for real-time file playback; live sources and max-speed files run unsynchronized.
+                // Sync the renderer only for real-time file playback; live sources, max-speed files and recordings run
+                // unsynchronized (a synced preview would make the decoder drop late frames from the recording too).
                 var realTime = _isFile && cbRealTime.IsChecked == true;
-                _videoRenderer = new VideoRendererBlock(_pipeline, VideoView1) { IsSync = realTime };
+                _videoRenderer = new VideoRendererBlock(_pipeline, VideoView1) { IsSync = realTime && cbRecord.IsChecked != true };
 
                 _settings = BuildSettings();
                 _redaction = new PIIRedactionBlock(_settings);
                 _redaction.OnRegionsRedacted += Redaction_OnRegionsRedacted;
 
                 _pipeline.Connect(_videoSource.Output, _redaction.Input);
-                _pipeline.Connect(_redaction.Output, _videoRenderer.Input);
+
+                if (cbRecord.IsChecked == true)
+                {
+                    // Redacted video -> tee: one branch to the preview, one to the H264 encoder and the MP4 file.
+                    _tee = new TeeBlock(2, MediaBlockPadMediaType.Video);
+                    _h264 = new H264EncoderBlock(new OpenH264EncoderSettings());
+                    _mp4 = new MP4SinkBlock(new MP4SinkSettings(edOutputFile.Text));
+                    _pipeline.Connect(_redaction.Output, _tee.Input);
+                    _pipeline.Connect(_tee.Outputs[0], _videoRenderer.Input);
+                    _pipeline.Connect(_tee.Outputs[1], _h264.Input);
+                    _pipeline.Connect(_h264.Output, _mp4.CreateNewInput(MediaBlockPadMediaType.Video));
+                }
+                else
+                {
+                    _pipeline.Connect(_redaction.Output, _videoRenderer.Input);
+                }
 
                 if (!await _pipeline.StartAsync())
                 {
@@ -943,13 +1023,16 @@ namespace PII_Redaction_Demo
             // Marshal to the UI thread without blocking the detection worker.
             Dispatcher.BeginInvoke(new Action(() =>
             {
-                int faces = 0, plates = 0, text = 0;
+                int faces = 0, plates = 0, allowed = 0, text = 0;
                 foreach (var region in e.Regions)
                 {
                     switch (region.Category)
                     {
                         case PIICategory.Face: faces++; break;
-                        case PIICategory.LicensePlate: plates++; break;
+                        case PIICategory.LicensePlate:
+                            if (region.IsRedacted) plates++; else allowed++;
+                            ShowPlate(region);
+                            break;
                         case PIICategory.Text: text++; break;
                     }
                 }
@@ -957,6 +1040,7 @@ namespace PII_Redaction_Demo
                 var parts = new System.Collections.Generic.List<string>();
                 if (faces > 0) parts.Add($"{faces} face(s)");
                 if (plates > 0) parts.Add($"{plates} plate(s)");
+                if (allowed > 0) parts.Add($"{allowed} allowed plate(s) left visible");
                 if (text > 0) parts.Add($"{text} text region(s)");
 
                 var line = $"[{e.Timestamp:hh\\:mm\\:ss}] Redacted {string.Join(", ", parts)}";
@@ -989,6 +1073,25 @@ namespace PII_Redaction_Demo
             }));
         }
 
+        // Text is set only while the allowed list is not empty; one row per plate text, updated in place.
+        private void ShowPlate(VisioForge.Core.Types.VideoProcessing.PIIRegion region)
+        {
+            if (string.IsNullOrEmpty(region.Text))
+            {
+                return;
+            }
+
+            var row = $"{region.Text,-12} {(region.IsRedacted ? "masked" : "ALLOWED - visible")}";
+            if (_plateRows.TryGetValue(region.Text, out var index))
+            {
+                lbPlates.Items[index] = row;
+            }
+            else
+            {
+                _plateRows[region.Text] = lbPlates.Items.Add(row);
+            }
+        }
+
         private void CleanupBlocks()
         {
             if (_redaction != null)
@@ -997,6 +1100,13 @@ namespace PII_Redaction_Demo
                 _redaction.Dispose();
                 _redaction = null;
             }
+
+            _mp4?.Dispose();
+            _mp4 = null;
+            _h264?.Dispose();
+            _h264 = null;
+            _tee?.Dispose();
+            _tee = null;
 
             _settings = null;
             _videoRenderer = null;

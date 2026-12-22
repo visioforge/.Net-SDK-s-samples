@@ -477,6 +477,10 @@ namespace Player_PII_Redaction_X
                 BlurRadius = (float)slBlur.Value,
                 PixelateBlockSize = (int)slPixelate.Value,
                 FillColor = SelectedFillColor(),
+
+                // Smooth playback: detection runs beside the video. A file export would use the default (Auto),
+                // which masks every frame from its own detections.
+                DetectionMode = PIIDetectionMode.Background,
             };
 
             settings.Faces.Enabled = faces;

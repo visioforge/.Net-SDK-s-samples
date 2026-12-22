@@ -49,6 +49,12 @@
                         <Label Content="Password" HorizontalAlignment="Left" Margin="0,5,0,0"/>
                         <PasswordBox x:Name="edRTSPPassword" Width="420"/>
                     </StackPanel>
+
+                    <CheckBox x:Name="cbRecord" Content="Record the redacted video to MP4" Margin="0,15,0,0"/>
+                    <StackPanel Orientation="Horizontal" Margin="0,5,0,0">
+                        <TextBox x:Name="edOutputFile" Width="360" VerticalContentAlignment="Center"/>
+                        <Button Content="..." Width="40" Margin="10,0,0,0" Click="btSelectOutputFile_Click"/>
+                    </StackPanel>
                 </StackPanel>
             </TabItem>
 
@@ -87,6 +93,10 @@
                     <TextBox x:Name="edTextRegex" Width="420" HorizontalAlignment="Left" VerticalContentAlignment="Center"
                              ToolTip="Empty = redact ALL recognized text. Example [\w.+-]+@[\w-]+\.[\w.]+ redacts only e-mail addresses. Recognition always runs (it filters out non-text detections)."/>
 
+                    <Label Content="Allowed plates (stay visible; comma-separated, can be changed while running)" Margin="0,10,0,0"/>
+                    <TextBox x:Name="edAllowedPlates" Width="420" HorizontalAlignment="Left" VerticalContentAlignment="Center" TextChanged="edAllowedPlates_TextChanged"
+                             ToolTip="Empty = mask every plate. Listed plates stay visible only on a confident exact match (spaces, dashes and case ignored); needs the plate recognizer model on the Models tab."/>
+
                     <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
                         <Label Content="Region padding %" Width="150"/>
                         <TextBox x:Name="edPadding" Text="15" Width="50" VerticalContentAlignment="Center"/>
@@ -116,6 +126,12 @@
                         <Button Content="..." Width="40" Margin="6,0,0,0" Click="btSelectPlateModel_Click"/>
                     </StackPanel>
 
+                    <Label Content="License plate recognizer (FastALPR plate OCR, MIT; for allowed plates)" HorizontalAlignment="Left" Margin="0,8,0,0"/>
+                    <StackPanel Orientation="Horizontal">
+                        <TextBox x:Name="edPlateRecModel" Width="300" VerticalContentAlignment="Center"/>
+                        <Button Content="..." Width="40" Margin="6,0,0,0" Click="btSelectPlateRecModel_Click"/>
+                    </StackPanel>
+
                     <Label Content="Text detection model (PP-OCRv5 DBNet, Apache-2.0)" HorizontalAlignment="Left" Margin="0,8,0,0"/>
                     <StackPanel Orientation="Horizontal">
                         <TextBox x:Name="edTextDetModel" Width="300" VerticalContentAlignment="Center"/>
@@ -140,6 +156,11 @@
                     <TextBlock Width="420" Margin="0,10,0,0" TextWrapping="Wrap" Foreground="Gray"
                                Text="The plate and text models ship next to the demo executable. The YuNet face detector downloads on demand and is cached under %USERPROFILE%/VisioForge/models. Weights are NOT shipped with the SDK."/>
                 </StackPanel>
+            </TabItem>
+
+            <TabItem Header="Plates">
+                <ListBox x:Name="lbPlates" Margin="10" FontFamily="Consolas"
+                         ToolTip="Plates read while the allowed list is not empty: text and whether the plate was masked."/>
             </TabItem>
 
             <TabItem Header="Events">

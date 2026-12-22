@@ -208,13 +208,20 @@ namespace Simple_Player_MVVM.ViewModels
             var sourceSettings = await UniversalSourceSettings.CreateAsync(_Filename);
             _source = new UniversalSourceBlock(sourceSettings);
 
-            _videoRenderer = new VideoRendererBlock(_pipeline, VideoViewIntf);
+            _videoRenderer = null;
+            if (_source.VideoOutput != null)
+            {
+                _videoRenderer = new VideoRendererBlock(_pipeline, VideoViewIntf);
+                _pipeline.Connect(_source.VideoOutput, _videoRenderer.Input);
+            }
 
-            _audioRenderer = new AudioRendererBlock();
-            _audioRenderer.Volume = VolumeValue / 100.0;
-
-            _pipeline.Connect(_source.VideoOutput, _videoRenderer.Input);
-            _pipeline.Connect(_source.AudioOutput, _audioRenderer.Input);
+            _audioRenderer = null;
+            if (_source.AudioOutput != null)
+            {
+                _audioRenderer = new AudioRendererBlock();
+                _audioRenderer.Volume = VolumeValue / 100.0;
+                _pipeline.Connect(_source.AudioOutput, _audioRenderer.Input);
+            }
         }
 
         private void _player_OnStart(object sender, EventArgs e)

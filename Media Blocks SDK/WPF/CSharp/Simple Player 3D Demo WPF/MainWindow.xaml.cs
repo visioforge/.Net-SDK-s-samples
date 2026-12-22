@@ -288,12 +288,14 @@ namespace MediaBlocks_Simple_Player_3D_Demo_WPF
         /// </summary>
         private async Task CreateEngineAsync()
         {
+            await StopEngineAsync();
+
             _pipeline = new MediaBlocksPipeline();
             _pipeline.OnError += Pipeline_OnError;
             _pipeline.OnStop += Pipeline_OnStop;
             _pipeline.Debug_Dir = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "VisioForge");
 
-            // No audio output device: play the video only.
+            // No audio output device or no audio stream: play the video only.
             _audioRenderer = null;
             var audioOutputDevice = (await DeviceEnumerator.Shared.AudioOutputsAsync(AudioOutputDeviceAPI.DirectSound)).FirstOrDefault(device => device.DisplayName == cbAudioOutput.Text);
 
@@ -305,7 +307,7 @@ namespace MediaBlocks_Simple_Player_3D_Demo_WPF
 
             _pipeline.Connect(_fileSource.VideoOutput, _videoRenderer.Input);
 
-            if (audioOutputDevice != null)
+            if (audioOutputDevice != null && _fileSource.AudioOutput != null)
             {
                 _audioRenderer = new AudioRendererBlock(audioOutputDevice);
                 _pipeline.Connect(_fileSource.AudioOutput, _audioRenderer.Input);
@@ -429,6 +431,8 @@ namespace MediaBlocks_Simple_Player_3D_Demo_WPF
                     return;
                 }
 
+                btStart.IsEnabled = false;
+
                 edLog.Clear();
 
                 await CreateEngineAsync();
@@ -447,6 +451,10 @@ namespace MediaBlocks_Simple_Player_3D_Demo_WPF
             catch (Exception ex)
             {
                 Debug.WriteLine(ex);
+            }
+            finally
+            {
+                btStart.IsEnabled = true;
             }
         }
 

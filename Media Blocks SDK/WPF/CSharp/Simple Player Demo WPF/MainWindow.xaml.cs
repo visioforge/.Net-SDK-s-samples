@@ -163,6 +163,8 @@ namespace MediaBlocks_Simple_Player_Demo_WPF
         /// <returns>A task that represents the asynchronous operation.</returns>
         private async Task CreateEngineAsync()
         {
+            await StopEngineAsync();
+
             _pipeline = new MediaBlocksPipeline();
             _pipeline.OnError += Pipeline_OnError;
             _pipeline.OnStop += Pipeline_OnStop;
@@ -171,16 +173,21 @@ namespace MediaBlocks_Simple_Player_Demo_WPF
             // sslStrict: an https source must present a certificate the system trusts.
             _fileSource = new UniversalSourceBlock(await UniversalSourceSettings.CreateAsync(new Uri(edFilename.Text), renderVideo: true, renderAudio: true, renderSubtitle: false, ignoreMediaInfoReader: false, deepDiscovery: false, context: null, sslStrict: true));
 
-            _videoRenderer = new VideoRendererBlock(_pipeline, VideoView1);
+            // No video stream (an audio-only file): play the audio only, the source parks its unconnected video output.
+            _videoRenderer = null;
+            if (_fileSource.VideoOutput != null)
+            {
+                _videoRenderer = new VideoRendererBlock(_pipeline, VideoView1);
 
-            //VideoView1.SetNativeRendering(true);            
+                //VideoView1.SetNativeRendering(true);
 
-            _pipeline.Connect(_fileSource.VideoOutput, _videoRenderer.Input);
+                _pipeline.Connect(_fileSource.VideoOutput, _videoRenderer.Input);
+            }
 
-            // No audio output device: play the video only, the source parks its unconnected audio output.
+            // No audio output device or no audio stream: play the video only, the source parks its unconnected audio output.
             _audioRenderer = null;
             var audioOutputDevice = (await DeviceEnumerator.Shared.AudioOutputsAsync(AudioOutputDeviceAPI.DirectSound)).FirstOrDefault(device => device.DisplayName == cbAudioOutput.Text);
-            if (audioOutputDevice != null)
+            if (audioOutputDevice != null && _fileSource.AudioOutput != null)
             {
                 _audioRenderer = new AudioRendererBlock(audioOutputDevice);
                 _pipeline.Connect(_fileSource.AudioOutput, _audioRenderer.Input);
@@ -313,6 +320,8 @@ namespace MediaBlocks_Simple_Player_Demo_WPF
                     return;
                 }
 
+                btStart.IsEnabled = false;
+
                 edLog.Clear();
 
                 await CreateEngineAsync();
@@ -327,6 +336,10 @@ namespace MediaBlocks_Simple_Player_Demo_WPF
             catch (Exception ex)
             {
                 Debug.WriteLine(ex);
+            }
+            finally
+            {
+                btStart.IsEnabled = true;
             }
         }
 

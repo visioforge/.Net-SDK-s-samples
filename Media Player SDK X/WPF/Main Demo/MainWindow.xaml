@@ -298,6 +298,54 @@
 
                         <GroupBox>
                             <GroupBox.Header>
+                                <CheckBox x:Name="cbNvidiaVsrEnabled" Content="NVIDIA Video Super Resolution (RTX GPU)" Style="{StaticResource GroupTitle}" />
+                            </GroupBox.Header>
+                            <StackPanel>
+                                <DockPanel Style="{StaticResource Row}">
+                                    <TextBlock Text="Mode" Style="{StaticResource RowLabel}" />
+                                    <ComboBox x:Name="cbNvidiaVsrMode" SelectedIndex="0">
+                                        <ComboBoxItem Content="Upscale, high quality" />
+                                        <ComboBoxItem Content="Upscale, ultra quality" />
+                                        <ComboBoxItem Content="Denoise (keeps the size)" />
+                                        <ComboBoxItem Content="Deblur (keeps the size)" />
+                                    </ComboBox>
+                                </DockPanel>
+                                <DockPanel Style="{StaticResource Row}">
+                                    <TextBlock Text="Upscale to" Style="{StaticResource RowLabel}" />
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBox x:Name="edNvidiaVsrWidth" Text="1920" Width="60" />
+                                        <TextBlock Text="x" VerticalAlignment="Center" Margin="6,0" />
+                                        <TextBox x:Name="edNvidiaVsrHeight" Text="1080" Width="60" />
+                                    </StackPanel>
+                                </DockPanel>
+                            </StackPanel>
+                        </GroupBox>
+
+                        <GroupBox>
+                            <GroupBox.Header>
+                                <CheckBox x:Name="cbNvidiaVfgEnabled" Content="NVIDIA Video Frame Generation (RTX 40+ GPU)" Style="{StaticResource GroupTitle}" />
+                            </GroupBox.Header>
+                            <DockPanel Style="{StaticResource Row}">
+                                <TextBlock Text="Frame rate" Style="{StaticResource RowLabel}" />
+                                <ComboBox x:Name="cbNvidiaVfgMultiplier" SelectedIndex="0">
+                                    <ComboBoxItem Content="2x" />
+                                    <ComboBoxItem Content="4x" />
+                                </ComboBox>
+                            </DockPanel>
+                        </GroupBox>
+
+                        <GroupBox>
+                            <GroupBox.Header>
+                                <CheckBox x:Name="cbNvidiaTrueHdrEnabled" Content="NVIDIA TrueHDR, SDR to HDR10 (RTX GPU)" Style="{StaticResource GroupTitle}" />
+                            </GroupBox.Header>
+                            <DockPanel Style="{StaticResource Row}">
+                                <TextBlock Text="Peak, nits" Style="{StaticResource RowLabel}" />
+                                <TextBox x:Name="edNvidiaTrueHdrPeak" Text="650" Width="60" HorizontalAlignment="Left" />
+                            </DockPanel>
+                        </GroupBox>
+
+                        <GroupBox>
+                            <GroupBox.Header>
                                 <CheckBox x:Name="cbResizeEnabled" Content="Resize" Style="{StaticResource GroupTitle}" />
                             </GroupBox.Header>
                             <StackPanel>

@@ -60,10 +60,20 @@ namespace MediaBlocks_Player_Demo
         private TimeSpan _duration;
 
         /// <summary>
-        /// Creates the media engine.
+        /// Asynchronously creates the media engine.
         /// </summary>
-        private void CreateEngine()
+        /// <returns>A task that represents the asynchronous operation.</returns>
+        private async Task CreateEngineAsync()
         {
+            if (_pipeline != null)
+            {
+                _pipeline.OnError -= Pipeline_OnError;
+                _pipeline.OnStop -= Pipeline_OnStop;
+                await _pipeline.StopAsync(true);
+                await _pipeline.DisposeAsync();
+                _pipeline = null;
+            }
+
             _pipeline = new MediaBlocksPipeline();
             _pipeline.Debug_Dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "VisioForge");
             _pipeline.OnError += Pipeline_OnError;
@@ -253,9 +263,13 @@ namespace MediaBlocks_Player_Demo
                     return;
                 }
 
+                btStart.Enabled = false;
+
                 mmError.Clear();
 
-                CreateEngine();
+                await CreateEngineAsync();
+
+                _audioRenderer = null;
 
                 _pipeline.Debug_Mode = cbDebugMode.Checked;
 
@@ -280,13 +294,14 @@ namespace MediaBlocks_Player_Demo
 
                 _fileSource = new UniversalSourceBlock(await UniversalSourceSettings.CreateAsync(new Uri(edFilename.Text), renderVideo: videoStream, renderAudio: audioStream));
 
-                if (videoStream)
+                _videoRenderer = null;
+                if (videoStream && _fileSource.VideoOutput != null)
                 {
                     _videoRenderer = new VideoRendererBlock(_pipeline, VideoView1);
                     _pipeline.Connect(_fileSource.VideoOutput, _videoRenderer.Input);
                 }
 
-                if (audioStream)
+                if (audioStream && _fileSource.AudioOutput != null)
                 {
                     _audioRenderer = new AudioRendererBlock();
                     _pipeline.Connect(_fileSource.AudioOutput, _audioRenderer.Input);
@@ -301,6 +316,10 @@ namespace MediaBlocks_Player_Demo
             catch (Exception ex)
             {
                 Debug.WriteLine(ex);
+            }
+            finally
+            {
+                btStart.Enabled = true;
             }
         }
 
@@ -384,6 +403,11 @@ namespace MediaBlocks_Player_Demo
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         private void tbVolume1_Scroll(object sender, EventArgs e)
         {
+            if (_audioRenderer == null)
+            {
+                return;
+            }
+
             _audioRenderer.Volume = tbVolume1.Value / 100.0;
         }
 

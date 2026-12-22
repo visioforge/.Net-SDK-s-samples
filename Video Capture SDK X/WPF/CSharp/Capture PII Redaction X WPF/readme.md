@@ -34,6 +34,8 @@ Model weights are **not** shipped inside the SDK / NuGet packages.
 
 ## Notes
 
-- Frames before the first detection cycle pass through unredacted.
+- Until the first detection completes, the whole frame is filled with the fill color. After that each frame is
+  masked with the most recent detections, stretched in the direction the object moves, so a fast object can still
+  show at the edge of its box. For archival output with no exposed frame, record first and redact the file.
 - The engine owns the inserted block once started and disposes it on stop; a fresh block is
   created for every capture session.

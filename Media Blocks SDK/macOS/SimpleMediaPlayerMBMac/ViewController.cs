@@ -150,6 +150,8 @@ public partial class ViewController : NSViewController
             return;
         }
 
+        await StopAsync();
+
         _pipeline = new MediaBlocksPipeline();
 
         _source = new UniversalSourceBlock(sourceSettings);
@@ -160,7 +162,7 @@ public partial class ViewController : NSViewController
             _pipeline.Connect(_source.VideoOutput, _videoRenderer.Input);
         }
 
-        if (sourceSettings.RenderAudio)
+        if (sourceSettings.RenderAudio && _source.AudioOutput != null)
         {
             _audioRenderer = new AudioRendererBlock();
             _pipeline.Connect(_source.AudioOutput, _audioRenderer.Input);
@@ -191,7 +193,19 @@ public partial class ViewController : NSViewController
     /// </summary>
     partial void btStart_Click(NSObject sender)
     {
-        InvokeOnMainThread(async () => { await StartAsync(); });
+        InvokeOnMainThread(async () =>
+        {
+            var button = (NSButton)sender;
+            button.Enabled = false;
+            try
+            {
+                await StartAsync();
+            }
+            finally
+            {
+                button.Enabled = true;
+            }
+        });
     }
 
     /// <summary>

@@ -140,7 +140,7 @@ namespace Simple_Player_MB_MAUI
 
             // Construct each renderer only if we're going to connect it, so an audio-only or
             // video-only file doesn't allocate an unused block (and when GetInfo returned
-            // null we build both, matching the fallback above).
+            // null we build both where the source exposes the pads, matching the fallback above).
             var vv = videoView.GetVideoView();
             if (hasVideo || unknown)
             {
@@ -148,7 +148,7 @@ namespace Simple_Player_MB_MAUI
                 _pipeline.Connect(_source.VideoOutput, _videoRenderer.Input);
             }
 
-            if (hasAudio || unknown)
+            if ((hasAudio || unknown) && _source.AudioOutput != null)
             {
                 _audioRenderer = new AudioRendererBlock();
                 _pipeline.Connect(_source.AudioOutput, _audioRenderer.Input);

@@ -197,7 +197,7 @@ namespace youtube_player_x
                     Environment.SetEnvironmentVariable("PATH", toolsDir + Path.PathSeparator + envPath);
                 }
 
-                // yt-dlp -J with RunVideoDataFetch's playlist/config/error flags plus a player_js_variant, parsed here rather than by RunVideoDataFetch
+                // yt-dlp -J with RunVideoDataFetch's playlist/config/error flags, parsed here rather than by RunVideoDataFetch
                 // to also read "available_at", which YoutubeDLSharp's FormatData does not map.
                 var ytdl = new YoutubeDL { YoutubeDLPath = ytdlpPath };
                 var result = await ytdl.RunWithOptions(
@@ -209,9 +209,6 @@ namespace youtube_player_x
                         NoPlaylist = true,
                         IgnoreConfig = true,
                         IgnoreErrors = true,
-                        // yt-dlp 2026.10.26 cannot solve the "main" JS of some YouTube players (yt-dlp #18123);
-                        // yt-dlp #18124 (after 2026.11.23) makes "tv" the default; drop this when ManuHub.Ytdlp carries it.
-                        ExtractorArgs = "youtube:player_js_variant=tv",
                     },
                     CancellationToken.None);
                 var json = result.Data?.LastOrDefault(line => line != null && line.StartsWith("{", StringComparison.Ordinal));

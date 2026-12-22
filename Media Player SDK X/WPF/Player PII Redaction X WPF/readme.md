@@ -34,7 +34,9 @@ Model weights are **not** shipped inside the SDK / NuGet packages.
 
 ## Notes
 
-- Frames before the first detection cycle pass through unredacted. For zero-leak archival
-  processing, redact files offline.
+- The demo sets `DetectionMode = Background` so playback stays smooth. Detection runs beside the video, and the
+  whole frame is filled with the fill color until the first detection completes. After a seek, playback waits
+  while the first new frame is detected. Between detections a fast object can show at the edge of its box. To
+  export a file with every frame masked from its own detections, keep the default `Auto`.
 - The engine owns the inserted block once started and disposes it on stop; a fresh block is
   created for every playback session.

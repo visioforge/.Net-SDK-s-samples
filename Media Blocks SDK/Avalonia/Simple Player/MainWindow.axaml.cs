@@ -92,10 +92,13 @@ namespace SimplePlayerAMB
         }
 
         /// <summary>
-        /// Creates the media engine.
+        /// Asynchronously creates the media engine.
         /// </summary>
-        private void CreateEngine()
+        /// <returns>A task that represents the asynchronous operation.</returns>
+        private async Task CreateEngineAsync()
         {
+            await StopAsync();
+
             _pipeline = new MediaBlocksPipeline();
             _pipeline.Debug_Dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "VisioForge");
             _pipeline.OnError += Pipeline_OnError;
@@ -296,10 +299,12 @@ namespace SimplePlayerAMB
                     return;
                 }
 
+                btStart.IsEnabled = false;
+
                 tbSpeed.Value = 10;
                 Log.Clear();
 
-                CreateEngine();
+                await CreateEngineAsync();
 
                 _pipeline.Debug_Mode = cbDebugMode.IsChecked == true;
 
@@ -319,7 +324,7 @@ namespace SimplePlayerAMB
                     }
                 }
 
-                // No audio output device: play the video only.
+                // No audio output device or no audio stream: play the video only.
                 _audioRenderer = null;
                 var audioOutputDevice = (await AudioRendererBlock.GetDevicesAsync(_audioOutputDeviceAPI)).ElementAtOrDefault(cbAudioOutput.SelectedIndex);
                 if (audioOutputDevice == null)
@@ -336,13 +341,14 @@ namespace SimplePlayerAMB
 
                 _fileSource = new UniversalSourceBlock(await UniversalSourceSettings.CreateAsync(edFilenameOrURL.Text, renderVideo: videoStream, renderAudio: audioStream));
 
-                if (videoStream)
+                _videoRenderer = null;
+                if (videoStream && _fileSource.VideoOutput != null)
                 {
                     _videoRenderer = new VideoRendererBlock(_pipeline, VideoView1);
                     _pipeline.Connect(_fileSource.VideoOutput, _videoRenderer.Input);
                 }
 
-                if (audioStream)
+                if (audioStream && _fileSource.AudioOutput != null)
                 {
                     _audioRenderer = new AudioRendererBlock(audioOutputDevice);
                     _pipeline.Connect(_fileSource.AudioOutput, _audioRenderer.Input);
@@ -355,6 +361,10 @@ namespace SimplePlayerAMB
             catch (Exception ex)
             {
                 Log.Add(ex.Message);
+            }
+            finally
+            {
+                btStart.IsEnabled = true;
             }
         }
 

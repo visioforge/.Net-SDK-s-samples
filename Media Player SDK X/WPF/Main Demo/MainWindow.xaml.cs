@@ -9,6 +9,7 @@ using System.Windows.Controls;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 using VisioForge.Core;
+using VisioForge.Core.MediaBlocks.Nvidia;
 using VisioForge.Core.MediaInfoReaderX;
 using VisioForge.Core.MediaPlayerX;
 using VisioForge.Core.Types;
@@ -670,6 +671,80 @@ namespace Main_Demo_MP_X_WPF
 
         #region Video effects
 
+        private async Task AddNvidiaVsrAsync()
+        {
+            var modes = new[]
+            {
+                NvidiaVideoSuperResolutionMode.High,
+                NvidiaVideoSuperResolutionMode.Ultra,
+                NvidiaVideoSuperResolutionMode.DenoiseHigh,
+                NvidiaVideoSuperResolutionMode.DeblurHigh,
+            };
+
+            var settings = new NvidiaVideoSuperResolutionSettings { Mode = modes[cbNvidiaVsrMode.SelectedIndex] };
+            if (!NvidiaVideoSuperResolutionSettings.KeepsInputSize(settings.Mode))
+            {
+                if (!int.TryParse(edNvidiaVsrWidth.Text, out int width) || !int.TryParse(edNvidiaVsrHeight.Text, out int height))
+                {
+                    mmLog.AppendText("Invalid NVIDIA VSR size" + Environment.NewLine);
+                    return;
+                }
+
+                settings.Width = width;
+                settings.Height = height;
+            }
+
+            // Tells a missing runtime, a missing model and an unsupported GPU apart before playback.
+            var availability = NvidiaVideoSuperResolutionBlock.CheckAvailability(settings);
+            if (!availability.IsAvailable)
+            {
+                mmLog.AppendText($"NVIDIA VSR: {availability}" + Environment.NewLine);
+                return;
+            }
+
+            await _player.Video_Effects_AddOrUpdateAsync(new NvidiaVideoSuperResolutionVideoEffect(settings));
+        }
+
+        private async Task AddNvidiaVfgAsync()
+        {
+            var settings = new NvidiaVideoFrameGenerationSettings
+            {
+                Multiplier = cbNvidiaVfgMultiplier.SelectedIndex == 1 ? NvidiaVideoFrameGenerationMultiplier.X4 : NvidiaVideoFrameGenerationMultiplier.X2,
+            };
+
+            // Tells a missing runtime, a missing model and an unsupported GPU apart before playback.
+            var availability = NvidiaVideoFrameGenerationBlock.CheckAvailability(settings);
+            if (!availability.IsAvailable)
+            {
+                mmLog.AppendText($"NVIDIA Video Frame Generation: {availability}" + Environment.NewLine);
+                return;
+            }
+
+            await _player.Video_Effects_AddOrUpdateAsync(new NvidiaVideoFrameGenerationVideoEffect(settings));
+        }
+
+        private async Task AddNvidiaTrueHdrAsync()
+        {
+            if (!int.TryParse(edNvidiaTrueHdrPeak.Text, out int peak) || peak < 400 || peak > 2000)
+            {
+                mmLog.AppendText("NVIDIA TrueHDR: the peak luminance is 400 to 2000 nits." + Environment.NewLine);
+                return;
+            }
+
+            var settings = new NvidiaTrueHdrSettings { PeakLuminance = peak };
+
+            // Tells a missing runtime, a missing feature and an unsupported GPU apart before playback.
+            var availability = NvidiaTrueHdrBlock.CheckAvailability(settings);
+            if (!availability.IsAvailable)
+            {
+                mmLog.AppendText($"NVIDIA TrueHDR: {availability}" + Environment.NewLine);
+                return;
+            }
+
+            // The video becomes HDR10: HDR on a display with HDR turned on in Windows, tone-mapped to SDR otherwise.
+            await _player.Video_Effects_AddOrUpdateAsync(new NvidiaTrueHdrVideoEffect(settings));
+        }
+
         private async Task AddVideoEffectsAsync()
         {
             // Effects queued while stopped by a box unticked since are not carried into this session.
@@ -691,6 +766,21 @@ namespace Main_Demo_MP_X_WPF
 
                     await _player.Video_Effects_AddOrUpdateAsync(resize);
                 }
+            }
+
+            if (cbNvidiaVsrEnabled.IsChecked == true)
+            {
+                await AddNvidiaVsrAsync();
+            }
+
+            if (cbNvidiaVfgEnabled.IsChecked == true)
+            {
+                await AddNvidiaVfgAsync();
+            }
+
+            if (cbNvidiaTrueHdrEnabled.IsChecked == true)
+            {
+                await AddNvidiaTrueHdrAsync();
             }
 
             if (cbDeinterlaceEnabled.IsChecked == true)
