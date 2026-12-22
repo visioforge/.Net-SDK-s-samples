@@ -489,7 +489,7 @@ namespace MediaBlocks_NVIDIA_Body_Pose_Demo_WPF
                 // Finish the stop first, so a recording and the export are closed properly, then close again.
                 e.Cancel = true;
                 await StopEngineAsync();
-                Close();
+                _ = Dispatcher.BeginInvoke(new Action(Close));
                 return;
             }
 

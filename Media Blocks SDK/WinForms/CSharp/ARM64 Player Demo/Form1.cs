@@ -170,7 +170,7 @@ namespace MediaBlocks_ARM64_Player_Demo
                 mmError.Text += ex.Message + Environment.NewLine;
             }
 
-            Close();
+            BeginInvoke(new Action(Close));
         }
 
         /// <summary>

@@ -494,7 +494,7 @@ namespace EncoderConcurrencyTestX
             }
             finally
             {
-                Close();
+                _ = Dispatcher.BeginInvoke(new Action(Close));
             }
         }
     }

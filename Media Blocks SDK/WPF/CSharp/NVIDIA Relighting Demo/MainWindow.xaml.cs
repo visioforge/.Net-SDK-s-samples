@@ -427,7 +427,7 @@ namespace MediaBlocks_NVIDIA_Relighting_Demo_WPF
                 // Finish the stop first, so a recording is closed properly, then close again.
                 e.Cancel = true;
                 await StopEngineAsync();
-                Close();
+                _ = Dispatcher.BeginInvoke(new Action(Close));
                 return;
             }
 

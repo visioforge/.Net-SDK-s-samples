@@ -1,4 +1,5 @@
 using Avalonia.Controls;
+using Avalonia.Threading;
 using VideoMixerMVVM.ViewModels;
 using VisioForge.Core.Types;
 using System;
@@ -46,7 +47,7 @@ namespace VideoMixerMVVM.Views
                     }
                 }
 
-                Close();
+                _ = Dispatcher.UIThread.InvokeAsync(() => Close());
             };
         }
     }

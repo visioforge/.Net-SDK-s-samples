@@ -543,7 +543,7 @@ namespace RTSP_Preview_WinForms
                 VisioForgeX.DestroySDK();
 
                 // Now allow the form to close
-                Application.Exit();
+                BeginInvoke(new Action(Close));
             }
             catch (Exception ex)
             {

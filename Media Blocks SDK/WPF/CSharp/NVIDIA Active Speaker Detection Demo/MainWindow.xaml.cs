@@ -406,7 +406,7 @@ namespace MediaBlocks_NVIDIA_Active_Speaker_Detection_Demo_WPF
                 // Finish the stop first, then close again.
                 e.Cancel = true;
                 await StopEngineAsync();
-                Close();
+                _ = Dispatcher.BeginInvoke(new Action(Close));
                 return;
             }
 

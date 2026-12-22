@@ -585,7 +585,7 @@ namespace Video_Mixer_Player
                 VisioForgeX.DestroySDK();
 
                 _closeReady = true;
-                Close();
+                BeginInvoke(new Action(Close));
             }
         }
     }
