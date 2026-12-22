@@ -1,0 +1,80 @@
+<Window
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:WPF="clr-namespace:VisioForge.Core.UI.WPF;assembly=VisioForge.Core"
+        x:Class="MediaBlocks_NVIDIA_Relighting_Demo_WPF.MainWindow"
+        Icon="visioforge_main_icon.ico"
+        Title="Media Blocks SDK .Net - NVIDIA Relighting Demo" Height="800" Width="1150" Loaded="Window_Loaded" Closing="Window_Closing">
+    <Grid Margin="10">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="300"/>
+        </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="100"/>
+        </Grid.RowDefinitions>
+
+        <DockPanel Grid.Row="0" Grid.ColumnSpan="2" Margin="0,0,0,4">
+            <RadioButton x:Name="rbCamera" Content="Camera" GroupName="Source" IsChecked="True" Width="80" VerticalAlignment="Center" DockPanel.Dock="Left"/>
+            <ComboBox x:Name="cbCamera"/>
+        </DockPanel>
+
+        <DockPanel Grid.Row="1" Grid.ColumnSpan="2" Margin="0,0,0,8">
+            <RadioButton x:Name="rbFile" Content="File" GroupName="Source" Width="80" VerticalAlignment="Center" DockPanel.Dock="Left"/>
+            <Button x:Name="btSelectFile" Content="..." Width="30" DockPanel.Dock="Right" Click="btSelectFile_Click"/>
+            <TextBox x:Name="edFilename" VerticalContentAlignment="Center" Margin="0,0,5,0"/>
+        </DockPanel>
+
+        <WPF:VideoView x:Name="VideoView1" Grid.Row="2" Grid.Column="0" Background="Black"/>
+
+        <ScrollViewer Grid.Row="2" Grid.Column="1" Margin="10,0,0,0" VerticalScrollBarVisibility="Auto">
+            <StackPanel>
+                <Label Content="HDRI panorama (.hdr or .exr, 2:1)"/>
+                <DockPanel>
+                    <Button x:Name="btSelectHdri" Content="..." Width="30" DockPanel.Dock="Right" Click="btSelectHdri_Click"/>
+                    <ComboBox x:Name="cbHdri" Margin="0,0,5,0" SelectionChanged="Setting_Changed"/>
+                </DockPanel>
+
+                <Label x:Name="lbPan" Content="Pan: 0°"/>
+                <Slider x:Name="slPan" Minimum="-180" Maximum="180" Value="0" ValueChanged="slPan_ValueChanged"/>
+                <CheckBox x:Name="cbRotate" Content="Rotate the light" Click="cbRotate_Click"/>
+
+                <Label x:Name="lbVfov" Content="Vertical field of view: 60°" Margin="0,8,0,0"/>
+                <Slider x:Name="slVfov" Minimum="10" Maximum="170" Value="60" ValueChanged="slVfov_ValueChanged"/>
+
+                <Label Content="Background"/>
+                <ComboBox x:Name="cbBackground" SelectionChanged="Setting_Changed"/>
+
+                <Label Content="Background image (.png, .jpg, .bmp)"/>
+                <DockPanel>
+                    <Button x:Name="btSelectImage" Content="..." Width="30" DockPanel.Dock="Right" Click="btSelectImage_Click"/>
+                    <TextBox x:Name="edImage" IsReadOnly="True" Margin="0,0,5,0"/>
+                </DockPanel>
+
+                <Label Content="Person matte"/>
+                <ComboBox x:Name="cbMatte" SelectionChanged="Setting_Changed"/>
+
+                <Label Content="AI Green Screen mode"/>
+                <ComboBox x:Name="cbGreenScreen" SelectionChanged="Setting_Changed"/>
+
+                <Label Content="NVIDIA Video Effects SDK folder (empty: default)" Margin="0,8,0,0"/>
+                <TextBox x:Name="edSdkPath"/>
+                <Button x:Name="btCheck" Content="Check availability" Margin="0,8,0,0" Click="btCheck_Click"/>
+
+                <CheckBox x:Name="cbRecord" Content="Record to MP4 (NVENC H264)" Margin="0,12,0,0"/>
+                <TextBox x:Name="edOutput" Margin="0,4,0,0"/>
+            </StackPanel>
+        </ScrollViewer>
+
+        <StackPanel Grid.Row="3" Grid.ColumnSpan="2" Orientation="Horizontal" Margin="0,8,0,8">
+            <Button x:Name="btStart" Content="Start" Width="80" Click="btStart_Click"/>
+            <Button x:Name="btStop" Content="Stop" Width="80" Margin="8,0,0,0" Click="btStop_Click"/>
+        </StackPanel>
+
+        <TextBox x:Name="edLog" Grid.Row="4" Grid.ColumnSpan="2" IsReadOnly="True" VerticalScrollBarVisibility="Auto" TextWrapping="Wrap"/>
+    </Grid>
+</Window>

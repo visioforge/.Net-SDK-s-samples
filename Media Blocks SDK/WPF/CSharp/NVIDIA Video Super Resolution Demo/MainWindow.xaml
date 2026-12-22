@@ -1,0 +1,57 @@
+﻿<Window
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:WPF="clr-namespace:VisioForge.Core.UI.WPF;assembly=VisioForge.Core"
+        x:Class="MediaBlocks_NVIDIA_VSR_Demo_WPF.MainWindow"
+        Title="Media Blocks SDK .Net - NVIDIA Video Super Resolution Demo" Height="720" Width="1000" Loaded="Window_Loaded" Closing="Window_Closing">
+    <Grid Margin="10">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="260"/>
+        </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="120"/>
+        </Grid.RowDefinitions>
+
+        <DockPanel Grid.Row="0" Grid.ColumnSpan="2" Margin="0,0,0,8">
+            <Label Content="Source file" DockPanel.Dock="Left"/>
+            <Button x:Name="btSelectFile" Content="..." Width="30" DockPanel.Dock="Right" Click="btSelectFile_Click"/>
+            <TextBox x:Name="edFilename" VerticalContentAlignment="Center" Margin="0,0,5,0"/>
+        </DockPanel>
+
+        <WPF:VideoView x:Name="VideoView1" Grid.Row="1" Grid.Column="0" Background="Black"/>
+
+        <StackPanel x:Name="pnSettings" Grid.Row="1" Grid.Column="1" Margin="10,0,0,0">
+            <Label Content="Mode"/>
+            <ComboBox x:Name="cbMode" SelectionChanged="cbMode_SelectionChanged"/>
+
+            <Label Content="Output width x height (upscale modes)"/>
+            <StackPanel Orientation="Horizontal">
+                <TextBox x:Name="edWidth" Width="70" Text="1920"/>
+                <Label Content="x"/>
+                <TextBox x:Name="edHeight" Width="70" Text="1080"/>
+            </StackPanel>
+
+            <Label x:Name="lbStrength" Content="Strength: 0.40"/>
+            <Slider x:Name="slStrength" Minimum="0" Maximum="1" Value="0.4" SmallChange="0.05" LargeChange="0.1" ValueChanged="slStrength_ValueChanged"/>
+
+            <Label Content="NVIDIA VFX SDK folder (empty: default)"/>
+            <TextBox x:Name="edSdkPath"/>
+            <Button x:Name="btCheck" Content="Check availability" Margin="0,8,0,0" Click="btCheck_Click"/>
+
+            <CheckBox x:Name="cbRecord" Content="Record to MP4 (NVENC H264)" Margin="0,12,0,0"/>
+            <TextBox x:Name="edOutput" Margin="0,4,0,0"/>
+        </StackPanel>
+
+        <StackPanel Grid.Row="2" Grid.ColumnSpan="2" Orientation="Horizontal" Margin="0,8,0,8">
+            <Button x:Name="btStart" Content="Start" Width="80" Click="btStart_Click"/>
+            <Button x:Name="btStop" Content="Stop" Width="80" Margin="8,0,0,0" Click="btStop_Click"/>
+            <TextBlock x:Name="lbStatus" Margin="16,0,0,0" VerticalAlignment="Center"/>
+        </StackPanel>
+
+        <TextBox x:Name="edLog" Grid.Row="3" Grid.ColumnSpan="2" IsReadOnly="True" VerticalScrollBarVisibility="Auto" TextWrapping="Wrap"/>
+    </Grid>
+</Window>
