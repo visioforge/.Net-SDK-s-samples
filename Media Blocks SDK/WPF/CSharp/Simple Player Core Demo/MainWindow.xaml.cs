@@ -181,6 +181,7 @@ namespace MediaBlocks_Simple_Player_Core_Demo
             {
                 _simplePlayer.OnError -= Player_OnError;
                 _simplePlayer.OnStop -= Pipeline_OnStop;
+                await _simplePlayer.StopAsync();
                 await _simplePlayer.DisposeAsync();
                 _simplePlayer = null;
             }
@@ -229,7 +230,11 @@ namespace MediaBlocks_Simple_Player_Core_Demo
                     return;
                 }
 
+                btStart.IsEnabled = false;
+
                 edLog.Clear();
+
+                await DestroyEngineAsync();
 
                 VideoView1.SetNativeRendering(true);
 
@@ -248,6 +253,10 @@ namespace MediaBlocks_Simple_Player_Core_Demo
             catch (Exception ex)
             {
                 Debug.WriteLine(ex);
+            }
+            finally
+            {
+                btStart.IsEnabled = true;
             }
         }
 
