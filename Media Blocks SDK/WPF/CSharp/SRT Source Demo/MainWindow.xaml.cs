@@ -77,19 +77,31 @@ namespace SRT_Source_Demo
         /// <summary>
         /// Update recording time.
         /// </summary>
-        private void UpdateRecordingTime()
-        {            
-            //var ts = _pipeline.Duration();
+        private async void UpdateRecordingTime()
+        {
+            if (_pipeline == null)
+            {
+                return;
+            }
 
-            //if (Math.Abs(ts.TotalMilliseconds) < 0.01)
-            //{
-            //    return;
-            //}
+            try
+            {
+                var ts = await _pipeline.Position_GetAsync();
 
-            //Dispatcher.BeginInvoke((Action)(() =>
-            //{
-            //    lbTimestamp.Text = "Recording time: " + ts.ToString(@"hh\:mm\:ss");
-            //}));
+                if (Math.Abs(ts.TotalMilliseconds) < 0.01)
+                {
+                    return;
+                }
+
+                await Dispatcher.BeginInvoke((Action)(() =>
+                {
+                    lbTimestamp.Text = ts.ToString(@"hh\:mm\:ss");
+                }));
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine(ex);
+            }
         }
 
         /// <summary>

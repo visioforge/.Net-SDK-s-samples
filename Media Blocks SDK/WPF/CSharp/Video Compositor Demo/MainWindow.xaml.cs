@@ -156,6 +156,21 @@ namespace Video_Compositor_Demo
                 _pipeline.OnError -= Pipeline_OnError;
                 await _pipeline.DisposeAsync();
                 _pipeline = null;
+
+                // DisposeAsync also disposed every block that was connected to the pipeline.
+                _videoRenderer = null;
+                _videoTee = null;
+                _mp4Output = null;
+                _youTubeOutput = null;
+                _facebookOutput = null;
+                _ndiSink = null;
+                _videoMixer = null;
+                _fakeAudioSource = null;
+                foreach (var source in _sources)
+                {
+                    source.Source = null;
+                }
+
                 LogMessage("Media pipeline destroyed", LogLevel.Info);
             }
         }
@@ -200,7 +215,7 @@ namespace Video_Compositor_Demo
                         return;
                     }
 
-                    src.Source = new SystemVideoSourceBlock(settings);
+                    src.CreateSource = () => new SystemVideoSourceBlock(settings);
                     src.Rectangle = new Rect(Convert.ToInt32(edRectLeft.Text), Convert.ToInt32(edRectTop.Text), Convert.ToInt32(edRectRight.Text), Convert.ToInt32(edRectBottom.Text));
                     src.DisplayName = $"Camera [{dlg.Device}]";
                     src.ZOrder = _sources.Count; // Set default z-order
@@ -232,7 +247,7 @@ namespace Video_Compositor_Demo
                 settings.Monitor = dlg.Monitor;
                 settings.FrameRate = dlg.FrameRate;
                 settings.Rectangle = dlg.Rectangle;
-                src.Source = new ScreenSourceBlock(settings);
+                src.CreateSource = () => new ScreenSourceBlock(settings);
                 src.Rectangle = new Rect(Convert.ToInt32(edRectLeft.Text), Convert.ToInt32(edRectTop.Text), Convert.ToInt32(edRectRight.Text), Convert.ToInt32(edRectBottom.Text));
                 src.DisplayName = $"Screen [{dlg.DisplayIndex}] {size.Width}x{size.Height}";
                 src.ZOrder = _sources.Count; // Set default z-order
@@ -255,7 +270,8 @@ namespace Video_Compositor_Demo
                 if (dlg.ShowDialog() == true)
                 {
                     var src = new CompositorSource();
-                    src.Source = new UniversalSourceBlock(await UniversalSourceSettings.CreateAsync(dlg.FileName, renderAudio: false));
+                    var settings = await UniversalSourceSettings.CreateAsync(dlg.FileName, renderAudio: false);
+                    src.CreateSource = () => new UniversalSourceBlock(settings);
                     src.Rectangle = new Rect(Convert.ToInt32(edRectLeft.Text), Convert.ToInt32(edRectTop.Text), Convert.ToInt32(edRectRight.Text), Convert.ToInt32(edRectBottom.Text));
                     src.DisplayName = $"Video [{System.IO.Path.GetFileName(dlg.FileName)}]";
                     src.ZOrder = _sources.Count; // Set default z-order
@@ -284,7 +300,7 @@ namespace Video_Compositor_Demo
                 var src = new CompositorSource();
                 var imageSettings = new ImageVideoSourceSettings(dlg.FileName);
                 imageSettings.FrameRate = new VideoFrameRate(Convert.ToInt32(edFrameRate.Text));
-                src.Source = new ImageVideoSourceBlock(imageSettings);
+                src.CreateSource = () => new ImageVideoSourceBlock(imageSettings);
                 src.Rectangle = new Rect(Convert.ToInt32(edRectLeft.Text), Convert.ToInt32(edRectTop.Text), Convert.ToInt32(edRectRight.Text), Convert.ToInt32(edRectBottom.Text));
                 src.DisplayName = $"Image [{System.IO.Path.GetFileName(dlg.FileName)}]";
                 src.ZOrder = _sources.Count; // Set default z-order
@@ -456,6 +472,8 @@ namespace Video_Compositor_Demo
                 i = 0;
                 foreach (var source in _sources)
                 {
+                    // The pipeline disposes its blocks on Stop, so every Start builds fresh source blocks.
+                    source.Source = source.CreateSource();
                     _pipeline.Connect(source.Source.Output, _videoMixer.Inputs[i]);
                     i++;
                 }

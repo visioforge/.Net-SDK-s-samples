@@ -41,6 +41,7 @@ namespace VideoOverlayRecorderMB
         private System.Timers.Timer _positionTimer;
         private volatile bool _isTimerUpdate;
         private bool _isRecording;
+        private bool _isStartingRecording;
         private long _frameCounter = 0;
         private string _currentFilename;
 
@@ -200,11 +201,14 @@ namespace VideoOverlayRecorderMB
             _audioTee?.Dispose();
             _mp4Output?.Dispose();
             
-            // Clear overlay elements from the block and the UI list so state doesn't
-            // leak into the next pipeline lifecycle.
-            _overlayManager?.Video_Overlay_Clear();
-            _overlayElements?.Clear();
-            
+            // The disposed pipeline also disposed the overlay manager connected to it; the next
+            // pipeline gets a fresh one carrying the overlays added so far.
+            _overlayManager = new OverlayManagerBlock();
+            foreach (var overlay in _overlayElements)
+            {
+                _overlayManager.Video_Overlay_Add(overlay);
+            }
+
             _fileSource = null;
             _videoRenderer = null;
             _audioRenderer = null;
@@ -234,7 +238,8 @@ namespace VideoOverlayRecorderMB
             {
                 slPosition.Value = 0;
                 lbTime.Text = "00:00:00 / 00:00:00";
-                btPlay.IsEnabled = true;
+                // Play would force-stop a recording without finalizing the MP4
+                btPlay.IsEnabled = !_isRecording && !_isStartingRecording;
                 btPause.IsEnabled = false;
                 UpdateStatus("Stopped");
             });
@@ -318,14 +323,24 @@ namespace VideoOverlayRecorderMB
                 
                 if (result != null)
                 {
+                    var hadFile = !string.IsNullOrEmpty(_currentFilename);
                     _currentFilename = result.FullPath;
                     lbFilename.Text = Path.GetFileName(_currentFilename);
                     
                     // Stop current playback
                     await StopPlaybackAsync();
-                    
+
+                    // Overlays belong to the previous file; keep the ones added before the first pick.
+                    if (hadFile)
+                    {
+                        _overlayManager?.Video_Overlay_Clear();
+                        _overlayElements.Clear();
+                        lbOverlays.ItemsSource = null;
+                        lbOverlays.ItemsSource = GetOverlayDescriptions();
+                    }
+
                     // Enable play button
-                    btPlay.IsEnabled = true;
+                    btPlay.IsEnabled = !_isRecording && !_isStartingRecording;
                     UpdateStatus("File loaded. Ready to play.");
                 }
             }
@@ -376,12 +391,18 @@ namespace VideoOverlayRecorderMB
         {
             try
             {
-                if (_pipeline != null && _pipeline.State == PlaybackState.Play)
+                var pipeline = _pipeline;
+                if (pipeline != null && pipeline.State == PlaybackState.Play && !_isRecording && !_isStartingRecording)
                 {
-                    await _pipeline.PauseAsync();
-                    btPlay.IsEnabled = true;
                     btPause.IsEnabled = false;
-                    UpdateStatus("Paused");
+                    await pipeline.PauseAsync();
+
+                    // Start Recording may have begun while the pause settled
+                    if (!_isRecording && !_isStartingRecording && ReferenceEquals(_pipeline, pipeline))
+                    {
+                        btPlay.IsEnabled = true;
+                        UpdateStatus("Paused");
+                    }
                 }
             }
             catch (Exception ex)
@@ -422,7 +443,7 @@ namespace VideoOverlayRecorderMB
                 await _pipeline.StopAsync();
             }
             
-            btPlay.IsEnabled = true;
+            btPlay.IsEnabled = !_isRecording && !_isStartingRecording;
             btPause.IsEnabled = false;
             btStop.IsEnabled = false;
             btStartRecording.IsEnabled = false;
@@ -454,7 +475,7 @@ namespace VideoOverlayRecorderMB
         {
             try
             {
-                if (_isRecording)
+                if (_isRecording || _isStartingRecording)
                 {
                     return;
                 }
@@ -474,6 +495,11 @@ namespace VideoOverlayRecorderMB
         {
             try
             {
+                // The preview stop below raises Pipeline_OnStop, which would turn Play back on
+                _isStartingRecording = true;
+                btPlay.IsEnabled = false;
+                btPause.IsEnabled = false;
+
                 // Recreate pipeline with recording configuration
                 await _pipeline.StopAsync();
                 await CreateEngineWithRecordingAsync();
@@ -481,6 +507,7 @@ namespace VideoOverlayRecorderMB
                 // false when the pipeline cannot start (a file it cannot open, a device it is denied)
                 if (!await _pipeline.StartAsync())
                 {
+                    _isStartingRecording = false;
                     await StopPlaybackAsync();
                     await DisplayAlertAsync("Error", "Unable to start recording", "OK");
                     return;
@@ -488,6 +515,9 @@ namespace VideoOverlayRecorderMB
                 _positionTimer.Start();
                 
                 _isRecording = true;
+                _isStartingRecording = false;
+                btPlay.IsEnabled = false;
+                btPause.IsEnabled = false;
                 btStartRecording.IsEnabled = false;
                 btStopRecording.IsEnabled = true;
                 lbRecordingStatus.Text = "Recording...";
@@ -497,6 +527,8 @@ namespace VideoOverlayRecorderMB
             }
             catch (Exception ex)
             {
+                _isStartingRecording = false;
+                btPlay.IsEnabled = !_isRecording;
                 await DisplayAlertAsync("Error", $"Failed to start recording: {ex.Message}", "OK");
             }
         }
@@ -654,7 +686,6 @@ namespace VideoOverlayRecorderMB
             }
             
             _isRecording = false;
-            btStartRecording.IsEnabled = true;
             btStopRecording.IsEnabled = false;
             lbRecordingStatus.Text = "Ready";
             lbRecordingStatus.TextColor = Colors.Gray;

@@ -21,6 +21,11 @@ namespace Video_Compositor_Demo
         public MediaBlock Source { get; set; }
 
         /// <summary>
+        /// Gets or sets the factory that creates a fresh source block on every Start.
+        /// </summary>
+        public Func<MediaBlock> CreateSource { get; set; }
+
+        /// <summary>
         /// Gets or sets the rectangle.
         /// </summary>
         public Rect Rectangle { get; set; }
