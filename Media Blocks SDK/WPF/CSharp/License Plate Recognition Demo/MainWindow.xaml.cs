@@ -484,7 +484,14 @@ namespace License_Plate_Recognition_Demo
                 _pipeline.Connect(_videoSource.Output, _anpr.Input);
                 _pipeline.Connect(_anpr.Output, _videoRenderer.Input);
 
-                await _pipeline.StartAsync();
+                // StartAsync returns false (not throws) when a block fails to build, e.g. a model that cannot load.
+                if (!await _pipeline.StartAsync())
+                {
+                    mmLog.Text += "Failed to start the pipeline." + Environment.NewLine;
+                    try { await _pipeline.StopAsync(); _pipeline.ClearBlocks(); } catch (Exception ex) { Debug.WriteLine(ex); }
+                    CleanupBlocks(); btStart.IsEnabled = true; btStop.IsEnabled = false;
+                    return;
+                }
 
                 mmLog.Text += $"ANPR running on: {_anpr.ActiveProvider}" + Environment.NewLine;
 

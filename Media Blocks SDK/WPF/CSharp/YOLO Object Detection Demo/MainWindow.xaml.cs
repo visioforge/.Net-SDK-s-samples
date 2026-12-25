@@ -75,7 +75,7 @@ namespace YOLO_Object_Detection_Demo
                 FileName = "yolox_nano.onnx"
             });
 
-            AddDownloadable(list, "RT-DETR R18vd", "rtdetr", "rtdetr_r18vd_fp16.onnx", ObjectDetectorModel.RTDETR);
+            AddDownloadable(list, "RT-DETR R18vd", "rtdetr", "rtdetr_r18vd_fp32.onnx", ObjectDetectorModel.RTDETR);
 
             list.Add(new ModelPreset
             {
@@ -523,7 +523,15 @@ namespace YOLO_Object_Detection_Demo
 
                     _pipeline.Connect(_videoSource.Output, _analyticsBlock.Inputs[0]);
                     _pipeline.Connect(_analyticsBlock.Outputs[0], _videoRenderer.Input);
-                    await _pipeline.StartAsync();
+
+                    // StartAsync returns false (not throws) when a block fails to build, e.g. a model that cannot load.
+                    if (!await _pipeline.StartAsync())
+                    {
+                        mmLog.Text += "Failed to start the pipeline." + Environment.NewLine;
+                        try { await _pipeline.StopAsync(); _pipeline.ClearBlocks(); } catch (Exception ex) { Debug.WriteLine(ex); }
+                        CleanupBlocks(); btStart.IsEnabled = true; btStop.IsEnabled = false;
+                        return;
+                    }
 
                     mmLog.Text += $"Provider: {_analyticsBlock.ActiveProvider}" + Environment.NewLine;
                 }
@@ -543,7 +551,15 @@ namespace YOLO_Object_Detection_Demo
 
                     _pipeline.Connect(_videoSource.Output, _detector.Input);
                     _pipeline.Connect(_detector.Output, _videoRenderer.Input);
-                    await _pipeline.StartAsync();
+
+                    // StartAsync returns false (not throws) when a block fails to build, e.g. a model that cannot load.
+                    if (!await _pipeline.StartAsync())
+                    {
+                        mmLog.Text += "Failed to start the pipeline." + Environment.NewLine;
+                        try { await _pipeline.StopAsync(); _pipeline.ClearBlocks(); } catch (Exception ex) { Debug.WriteLine(ex); }
+                        CleanupBlocks(); btStart.IsEnabled = true; btStop.IsEnabled = false;
+                        return;
+                    }
 
                     mmLog.Text += $"Provider: {_detector.ActiveProvider}" + Environment.NewLine;
                 }

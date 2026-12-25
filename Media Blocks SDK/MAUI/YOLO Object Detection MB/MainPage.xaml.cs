@@ -168,7 +168,7 @@ namespace YoloObjectDetectionMB
                 FileName = "yolox_nano.onnx"
             });
 
-            AddDownloadable(list, "RT-DETR R18vd", "rtdetr", "rtdetr_r18vd_fp16.onnx", ObjectDetectorModel.RTDETR);
+            AddDownloadable(list, "RT-DETR R18vd", "rtdetr", "rtdetr_r18vd_fp32.onnx", ObjectDetectorModel.RTDETR);
 
             list.Add(new ModelPreset
             {

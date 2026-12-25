@@ -82,7 +82,7 @@ namespace PTZ_Auto_Tracking
             Directory.CreateDirectory(ModelsCacheDir);
             var list = new List<ModelPreset>();
             AddDownloadable(list, "YOLOX Nano", "yolox", "yolox_nano.onnx", ObjectDetectorModel.YOLOX);
-            AddDownloadable(list, "RT-DETR R18vd", "rtdetr", "rtdetr_r18vd_fp16.onnx", ObjectDetectorModel.RTDETR);
+            AddDownloadable(list, "RT-DETR R18vd", "rtdetr", "rtdetr_r18vd_fp32.onnx", ObjectDetectorModel.RTDETR);
             list.Add(new ModelPreset { Name = "Custom model...", Tag = "custom", Family = ObjectDetectorModel.YOLOX });
             return list;
         }

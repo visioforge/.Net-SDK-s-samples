@@ -8,7 +8,7 @@ All models in this release are Apache-2.0 licensed.
    License: Apache-2.0
    URL:     https://huggingface.co/onnx-community/YOLOX-Nano
 
-2. RT-DETR R18vd (rtdetr_r18vd_fp16.onnx)
+2. RT-DETR R18vd (rtdetr_r18vd_fp32.onnx)
    Source:  Baidu / onnx-community
    License: Apache-2.0
    URL:     https://huggingface.co/onnx-community/RT-DETR-R18vd

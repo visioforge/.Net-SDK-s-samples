@@ -97,7 +97,7 @@ namespace PTZ_Auto_Tracking_MB
             Directory.CreateDirectory(ModelsCacheDir);
             var list = new List<ModelPreset>();
             AddDownloadable(list, "YOLOX Nano", "yolox", "yolox_nano.onnx", ObjectDetectorModel.YOLOX);
-            AddDownloadable(list, "RT-DETR R18vd", "rtdetr", "rtdetr_r18vd_fp16.onnx", ObjectDetectorModel.RTDETR);
+            AddDownloadable(list, "RT-DETR R18vd", "rtdetr", "rtdetr_r18vd_fp32.onnx", ObjectDetectorModel.RTDETR);
             list.Add(new ModelPreset { Name = "Custom model...", Tag = "custom", Family = ObjectDetectorModel.YOLOX });
             return list;
         }
@@ -510,7 +510,17 @@ namespace PTZ_Auto_Tracking_MB
                     return; // window closed during ONVIF connect — Window_Closing handles teardown
                 }
 
-                await _pipeline.StartAsync();
+                // StartAsync returns false (not throws) when a block fails to build, e.g. a model that cannot load.
+                if (!await _pipeline.StartAsync())
+                {
+                    Log("Failed to start the pipeline.");
+                    try { await _pipeline.StopAsync(); _pipeline.ClearBlocks(); } catch { /* best-effort */ }
+                    await CleanupControllerAndOnvifAsync();
+                    CleanupBlocks();
+                    btStart.IsEnabled = true;
+                    return;
+                }
+
                 Log($"Provider: {_analytics.ActiveProvider}");
 
                 btStop.IsEnabled = true;

@@ -300,6 +300,7 @@ namespace Face_Detector_Live
         /// </summary>
         private async void btStart_Click(object sender, RoutedEventArgs e)
         {
+            btStart.IsEnabled = false;
             try
             {
                 mmLog.Clear();
@@ -307,6 +308,7 @@ namespace Face_Detector_Live
                 if (cbVideoInput.SelectedIndex < 0)
                 {
                     MessageBox.Show(this, "Select video input device");
+                    btStart.IsEnabled = true;
                     return;
                 }
 
@@ -352,13 +354,28 @@ namespace Face_Detector_Live
                 _pipeline.Connect(_faceDetect.Output, _videoRenderer.Input);
 
                 // start
-                await _pipeline.StartAsync();
+                // StartAsync returns false (not throws) when a block fails to build, e.g. a model that cannot load.
+                if (!await _pipeline.StartAsync())
+                {
+                    mmLog.Text += "Failed to start the pipeline." + Environment.NewLine;
+                    try { await _pipeline.StopAsync(); _pipeline.ClearBlocks(); } catch (Exception ex) { Debug.WriteLine(ex); }
+                    if (_faceDetect != null)
+                    {
+                        _faceDetect.OnFaceDetected -= _detector_FaceDetected;
+                    }
+
+                    btStart.IsEnabled = true; btStop.IsEnabled = false;
+                    return;
+                }
 
                 _timer.Start();
+                btStop.IsEnabled = true;
             }
             catch (Exception ex)
             {
                 Debug.WriteLine(ex);
+                btStart.IsEnabled = true;
+                btStop.IsEnabled = false;
             }
         }
 
@@ -389,6 +406,7 @@ namespace Face_Detector_Live
         /// </summary>
         private async void btStop_Click(object sender, RoutedEventArgs e)
         {
+            btStop.IsEnabled = false;
             try
             {
                 _timer.Stop();
@@ -407,6 +425,10 @@ namespace Face_Detector_Live
             catch (Exception ex)
             {
                 Debug.WriteLine(ex);
+            }
+            finally
+            {
+                btStart.IsEnabled = true;
             }
         }
     }
