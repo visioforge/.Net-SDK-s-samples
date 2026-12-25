@@ -3,6 +3,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Threading.Tasks;
 using System.Windows;
+using System.Windows.Threading;
 
 using VisioForge.Core;
 using VisioForge.Core.MediaBlocks;
@@ -27,6 +28,9 @@ namespace HTTP_Source_Demo
 
         private JPEGDecoderBlock _jpegDecoder;
 
+        // Shows the playback position once a second.
+        private readonly DispatcherTimer _positionTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
+
         public MainWindow()
         {
             InitializeComponent();
@@ -35,6 +39,24 @@ namespace HTTP_Source_Demo
 
             _pipeline = new MediaBlocksPipeline();
             _pipeline.OnError += Pipeline_OnError;
+
+            _positionTimer.Tick += PositionTimer_Tick;
+        }
+
+        /// <summary>
+        /// Position timer tick.
+        /// </summary>
+        private async void PositionTimer_Tick(object sender, EventArgs e)
+        {
+            try
+            {
+                var position = await _pipeline.Position_GetAsync();
+                lbTimestamp.Text = position.ToString(@"hh\:mm\:ss");
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine(ex);
+            }
         }
 
         /// <summary>
@@ -94,6 +116,8 @@ namespace HTTP_Source_Demo
                 _pipeline.Connect(_jpegDecoder.Output, _videoRenderer.Input);
 
                 await _pipeline.StartAsync();
+
+                _positionTimer.Start();
             }
             catch (Exception ex)
             {
@@ -108,6 +132,8 @@ namespace HTTP_Source_Demo
         {
             try
             {
+                _positionTimer.Stop();
+
                 await DestroyEngineAsync();
             }
             catch (Exception ex)
