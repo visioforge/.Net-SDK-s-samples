@@ -109,6 +109,17 @@ namespace RTSP_Restreamer
         /// </summary>
         private async void btStart_Click(object sender, RoutedEventArgs e)
         {
+            // The RTSP server needs an absolute rtsp:// URL with a host, and both a user name and a password when the URL has credentials.
+            if (!Uri.TryCreate(edOutputURL.Text, UriKind.Absolute, out var outputUri)
+                || !string.Equals(outputUri.Scheme, "rtsp", StringComparison.OrdinalIgnoreCase)
+                || string.IsNullOrEmpty(outputUri.Host)
+                || (outputUri.UserInfo.Length > 0
+                    && (outputUri.UserInfo.IndexOf(':') < 1 || outputUri.UserInfo.IndexOf(':') == outputUri.UserInfo.Length - 1)))
+            {
+                MessageBox.Show(this, "Invalid RTSP URL. Use rtsp://host:port/live or rtsp://user:password@host:port/live, for example rtsp://127.0.0.1:7777/live.", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                return;
+            }
+
             try
             {
                 // Create pipeline
@@ -149,7 +160,6 @@ namespace RTSP_Restreamer
                     audioEncoder = new AVENCAACEncoderSettings();
                 }
 
-                var outputUri = new Uri(edOutputURL.Text);
                 var rtspSettings = new RTSPServerSettings(outputUri, videoEncoder, audioEncoder);
                 _server = new RTSPServerBlock(rtspSettings);
 

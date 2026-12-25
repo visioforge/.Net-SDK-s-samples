@@ -734,9 +734,13 @@ namespace Main_Demo_VC_X_WPF
                     return new SRTOutput(target);
                 case 2:
                     {
-                        if (!Uri.TryCreate(target, UriKind.Absolute, out var uri))
+                        if (!Uri.TryCreate(target, UriKind.Absolute, out var uri)
+                            || !string.Equals(uri.Scheme, "rtsp", StringComparison.OrdinalIgnoreCase)
+                            || string.IsNullOrEmpty(uri.Host)
+                            || (uri.UserInfo.Length > 0
+                                && (uri.UserInfo.IndexOf(':') < 1 || uri.UserInfo.IndexOf(':') == uri.UserInfo.Length - 1)))
                         {
-                            Log("Invalid RTSP server URL.");
+                            Log("Invalid RTSP URL. Use rtsp://host:port/live or rtsp://user:password@host:port/live, for example rtsp://localhost:8554/live.");
                             return null;
                         }
 

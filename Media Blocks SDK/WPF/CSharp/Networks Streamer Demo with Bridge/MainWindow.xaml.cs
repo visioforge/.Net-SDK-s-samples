@@ -505,14 +505,16 @@ namespace Networks_Streamer_Demo_with_Bridge
         /// </summary>
         private async void btStartStreaming_Click(object sender, RoutedEventArgs e)
         {
-            // The RTSP server needs an absolute rtsp:// URL with a host: fail before the pipeline is created.
+            // The RTSP server needs an absolute rtsp:// URL with a host, and both a user name and a password when the URL has credentials.
             Uri rtspUri = null;
             if (cbPlatform.SelectedIndex == 7
                 && (!Uri.TryCreate(edStreamingKey.Text, UriKind.Absolute, out rtspUri)
                     || !string.Equals(rtspUri.Scheme, "rtsp", StringComparison.OrdinalIgnoreCase)
-                    || string.IsNullOrEmpty(rtspUri.Host)))
+                    || string.IsNullOrEmpty(rtspUri.Host)
+                    || (rtspUri.UserInfo.Length > 0
+                        && (rtspUri.UserInfo.IndexOf(':') < 1 || rtspUri.UserInfo.IndexOf(':') == rtspUri.UserInfo.Length - 1))))
             {
-                mmLog.Text += "Invalid RTSP URL." + Environment.NewLine;
+                mmLog.Text += "Invalid RTSP URL. Use rtsp://host:port/live or rtsp://user:password@host:port/live." + Environment.NewLine;
                 return;
             }
 

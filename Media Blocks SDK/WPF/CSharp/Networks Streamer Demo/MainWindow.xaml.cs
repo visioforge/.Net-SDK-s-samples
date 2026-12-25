@@ -212,14 +212,16 @@ namespace Networks_Streamer_Demo
             {
                 mmLog.Clear();
 
-                // The RTSP server needs an absolute rtsp:// URL with a host: check before any block is connected to the pipeline.
+                // The RTSP server needs an absolute rtsp:// URL with a host, and both a user name and a password when the URL has credentials.
                 Uri rtspUri = null;
                 if (cbPlatform.SelectedIndex == 7
                     && (!Uri.TryCreate(edStreamingKey.Text, UriKind.Absolute, out rtspUri)
                         || !string.Equals(rtspUri.Scheme, "rtsp", StringComparison.OrdinalIgnoreCase)
-                        || string.IsNullOrEmpty(rtspUri.Host)))
+                        || string.IsNullOrEmpty(rtspUri.Host)
+                        || (rtspUri.UserInfo.Length > 0
+                            && (rtspUri.UserInfo.IndexOf(':') < 1 || rtspUri.UserInfo.IndexOf(':') == rtspUri.UserInfo.Length - 1))))
                 {
-                    mmLog.Text = "Invalid RTSP URL.";
+                    mmLog.Text = "Invalid RTSP URL. Use rtsp://host:port/live or rtsp://user:password@host:port/live.";
                     return;
                 }
 

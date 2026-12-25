@@ -33,6 +33,8 @@ namespace Networks_Streamer_Demo
     {
         private bool _closeAfterInit;
 
+        private const string RTSP_URL = "rtsp://127.0.0.1:7777/live";
+
         // The teardown is running: the first close is cancelled and re-issued when it ends.
         private bool _closing;
 
@@ -197,6 +199,19 @@ namespace Networks_Streamer_Demo
         {
             mmLog.Clear();
 
+            // The RTSP server needs an absolute rtsp:// URL with a host, and both a user name and a password when the URL has credentials.
+            Uri rtspUri = null;
+            if (cbPlatform.SelectedIndex == 3
+                && (!Uri.TryCreate(edStreamingKey.Text, UriKind.Absolute, out rtspUri)
+                    || !string.Equals(rtspUri.Scheme, "rtsp", StringComparison.OrdinalIgnoreCase)
+                    || string.IsNullOrEmpty(rtspUri.Host)
+                    || (rtspUri.UserInfo.Length > 0
+                        && (rtspUri.UserInfo.IndexOf(':') < 1 || rtspUri.UserInfo.IndexOf(':') == rtspUri.UserInfo.Length - 1))))
+            {
+                mmLog.Text = $"Invalid RTSP URL. Use rtsp://host:port/live or rtsp://user:password@host:port/live, for example {RTSP_URL}.";
+                return;
+            }
+
             if (cbVideoInput.SelectedIndex < 0)
             {
                 MessageBox.Show(this, "Select video input device");
@@ -300,7 +315,7 @@ namespace Networks_Streamer_Demo
             // RTSP server
             else if (cbPlatform.SelectedIndex == 3)
             {
-                var rtspSettings = new RTSPServerSettings(new Uri(edStreamingKey.Text), new OpenH264EncoderSettings(), new AVENCAACEncoderSettings());
+                var rtspSettings = new RTSPServerSettings(rtspUri, new OpenH264EncoderSettings(), new AVENCAACEncoderSettings());
                 var rtspOutput = new RTSPServerOutput(rtspSettings);
                 _videoCapture.Outputs_Add(rtspOutput, true);
             }
@@ -580,7 +595,7 @@ namespace Networks_Streamer_Demo
                     edStreamingKey.Text = "RTMP streaming key";
                     break;
                 case 3:
-                    edStreamingKey.Text = "rtsp://127.0.0.1:7777/live";
+                    edStreamingKey.Text = RTSP_URL;
                     break;
                 case 4:
                     edStreamingKey.Text = "AWS S3 URL";
