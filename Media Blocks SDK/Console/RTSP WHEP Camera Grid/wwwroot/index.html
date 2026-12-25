@@ -31,14 +31,25 @@
             else pc.onicegatheringstatechange = () => pc.iceGatheringState === 'complete' && resolve();
         });
 
-        const response = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/sdp' }, body: pc.localDescription.sdp });
+        // Without a hardware H.264 decoder Edge and Chrome play High profile, which most cameras send, but do not offer it: the server would answer
+        // with no video. Their High 4:4:4 offer (f4001f) gives them away. Name High in the copy of the offer the server gets, in place of an unused
+        // Baseline format, and give the browser its own line back in the answer.
+        const offer = pc.localDescription.sdp;
+        const own = /=6400/.test(offer) || !/=f4001f/.test(offer) ? null : offer.match(/a=fmtp:(9[6-9]|1[0-2]\d) .*packetization-mode=0;profile-level-id=42001f/);
+        const high = own && own[0].replace('mode=0', 'mode=1').replace('42001f', '64001f');
+
+        const response = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/sdp' }, body: own ? offer.replace(own[0], high) : offer });
         if (response.status !== 201) throw new Error(`${endpoint}: HTTP ${response.status}`);
-        await pc.setRemoteDescription({ type: 'answer', sdp: await response.text() });
+        const answer = await response.text();
+        await pc.setRemoteDescription({ type: 'answer', sdp: own ? answer.replace(new RegExp(`a=fmtp:${own[1]} .*`), own[0]) : answer });
 
         // End the session on the server when the page closes.
         const session = response.headers.get('Location');
         addEventListener('pagehide', () => fetch(session, { method: 'DELETE', keepalive: true }));
-        pc.onconnectionstatechange = () => caption.textContent = `${caption.dataset.name} - ${pc.connectionState}`;
+        const noVideo = pc.getTransceivers()[0].currentDirection === 'inactive' ? " - no video: this browser cannot decode the camera's H.264 profile" : '';
+        const showState = () => caption.textContent = `${caption.dataset.name} - ${pc.connectionState}${noVideo}`;
+        pc.onconnectionstatechange = showState;
+        showState();
     }
 
     (async () => {
