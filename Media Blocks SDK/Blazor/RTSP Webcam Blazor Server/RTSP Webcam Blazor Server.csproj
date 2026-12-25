@@ -34,4 +34,8 @@
     <!-- Copy only, never prune: a removed asset does not trigger a re-sign, so the seal goes stale and codesign verify fails. -->
     <Copy SourceFiles="@(_BundledWebAsset)" DestinationFiles="@(_BundledWebAsset->'$(AppBundleDir)/Contents/Resources/wwwroot/$([System.String]::Copy('%(AssetRelPath)').Replace('#[.{fingerprint}]?', ''))')" SkipUnchangedFiles="true" />
   </Target>
+  <ItemGroup Condition="$([MSBuild]::IsOsPlatform('Linux')) or $(RuntimeIdentifier.StartsWith('linux-'))">
+    <PackageReference Include="VisioForge.CrossPlatform.Core.Linux.arm64" Version="[2026.10.26]" Condition="$(RuntimeIdentifier.EndsWith('-arm64')) or ('$(RuntimeIdentifier)' == '' and $(NETCoreSdkRuntimeIdentifier.EndsWith('-arm64')))" />
+    <PackageReference Include="VisioForge.CrossPlatform.Core.Linux.x64" Version="[2026.12.22]" Condition="!($(RuntimeIdentifier.EndsWith('-arm64')) or ('$(RuntimeIdentifier)' == '' and $(NETCoreSdkRuntimeIdentifier.EndsWith('-arm64'))))" />
+  </ItemGroup>
 </Project>
