@@ -150,9 +150,7 @@ namespace RTSP_Restreamer
                 }
 
                 var outputUri = new Uri(edOutputURL.Text);
-                var rtspSettings = new RTSPServerSettings(videoEncoder, audioEncoder);
-                rtspSettings.Port = outputUri.Port;
-                rtspSettings.Point = outputUri.AbsolutePath;
+                var rtspSettings = new RTSPServerSettings(outputUri, videoEncoder, audioEncoder);
                 _server = new RTSPServerBlock(rtspSettings);
 
                 // Connect RTSP server

@@ -42,6 +42,8 @@ namespace Networks_Streamer_Demo
         // The teardown is done and the window closes for real: let that close through.
         private bool _readyToClose;
 
+        private const string RTSP_URL = "rtsp://127.0.0.1:7777/live";
+
         private MediaBlocksPipeline _pipeline;
 
         private VideoRendererBlock _videoRenderer;
@@ -210,6 +212,17 @@ namespace Networks_Streamer_Demo
             {
                 mmLog.Clear();
 
+                // The RTSP server needs an absolute rtsp:// URL with a host: check before any block is connected to the pipeline.
+                Uri rtspUri = null;
+                if (cbPlatform.SelectedIndex == 7
+                    && (!Uri.TryCreate(edStreamingKey.Text, UriKind.Absolute, out rtspUri)
+                        || !string.Equals(rtspUri.Scheme, "rtsp", StringComparison.OrdinalIgnoreCase)
+                        || string.IsNullOrEmpty(rtspUri.Host)))
+                {
+                    mmLog.Text = "Invalid RTSP URL.";
+                    return;
+                }
+
                 if (cbVideoInput.SelectedIndex < 0)
                 {
                     MessageBox.Show(this, "Select video input device");
@@ -334,7 +347,7 @@ namespace Networks_Streamer_Demo
                         audioEncoder = new AVENCAACEncoderSettings();
                     }
 
-                    _rtspSink = new RTSPServerBlock(new RTSPServerSettings(new Uri("rtsp://127.0.0.1/live"), videoEncoder, audioEncoder));
+                    _rtspSink = new RTSPServerBlock(new RTSPServerSettings(rtspUri, videoEncoder, audioEncoder));
                     _pipeline.Connect(_videoTee.Outputs[1], _rtspSink.VideoInput);
 
                     if (audioEnabled)
@@ -715,7 +728,7 @@ namespace Networks_Streamer_Demo
                     edStreamingKey.Text = "NDI name";
                     break;
                 case 7:
-                    edStreamingKey.Text = "rtsp://127.0.0.1:7777/live";
+                    edStreamingKey.Text = RTSP_URL;
                     break;
                 case 8:
                     edStreamingKey.Text = "http://localhost:8889/stream/whip";

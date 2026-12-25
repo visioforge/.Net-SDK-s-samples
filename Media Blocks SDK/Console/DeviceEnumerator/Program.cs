@@ -108,6 +108,7 @@ namespace DeviceEnumeratorDiag
                 Console.WriteLine($"    [{ao.API}] {ao.Name} (Internal: {ao.InternalName}, Path: {ao.DevicePath}, Guid: {ao.Guid})");
             }
 
+#if WINDOWS
             // DirectSound-specific enumeration
             Console.WriteLine("\n========================================");
             Console.WriteLine("DirectSound-specific devices:");
@@ -131,6 +132,7 @@ namespace DeviceEnumeratorDiag
             {
                 Console.WriteLine($"    {ao.Name} (Internal: {ao.InternalName}, Path: {ao.DevicePath}, Guid: {ao.Guid})");
             }
+#endif
 
             Console.WriteLine("\n=== Done ===");
         }

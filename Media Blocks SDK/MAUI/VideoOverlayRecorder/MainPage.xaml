@@ -47,7 +47,7 @@
 
             <!-- Recording Controls -->
             <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
-                <Button Grid.Column="0" x:Name="btStartRecording" Text="Start Recording" HorizontalOptions="Fill" BackgroundColor="Red" TextColor="White" Clicked="btStartRecording_Clicked" />
+                <Button Grid.Column="0" x:Name="btStartRecording" Text="Start Recording" HorizontalOptions="Fill" BackgroundColor="Red" TextColor="White" IsEnabled="False" Clicked="btStartRecording_Clicked" />
                 <Button Grid.Column="1" x:Name="btStopRecording" Text="Stop Recording" HorizontalOptions="Fill" IsEnabled="False" Clicked="btStopRecording_Clicked" />
             </Grid>
             <Label x:Name="lbRecordingStatus" Text="Ready" HorizontalOptions="Center" />

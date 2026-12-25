@@ -549,13 +549,15 @@ namespace Video_Compositor_Demo
         /// </summary>
         private async void btStop_Click(object sender, RoutedEventArgs e)
         {
+            if (_pipeline == null)
+            {
+                return;
+            }
+
+            btStart.IsEnabled = false;
+
             try
             {
-                if (_pipeline == null)
-                {
-                    return;
-                }
-
                 LogMessage("Stopping video compositor pipeline", LogLevel.Info);
 
                 tmRecording.Stop();
@@ -576,6 +578,10 @@ namespace Video_Compositor_Demo
             catch (Exception ex)
             {
                 Debug.WriteLine(ex);
+            }
+            finally
+            {
+                btStart.IsEnabled = true;
             }
         }
 

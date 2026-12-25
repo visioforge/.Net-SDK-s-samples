@@ -45,6 +45,7 @@ namespace Networks_Streamer_Demo_with_Bridge
 
         private const string VIDEO_BRIDGE_ID = "networks_video_bridge";
         private const string AUDIO_BRIDGE_ID = "networks_audio_bridge";
+        private const string RTSP_URL = "rtsp://127.0.0.1:7777/live";
 
         private MediaBlocksPipeline _pipelinePreview;
         private MediaBlocksPipeline _pipelineStreaming;
@@ -310,7 +311,8 @@ namespace Networks_Streamer_Demo_with_Bridge
         /// <summary>
         /// Creates the streaming pipeline using bridge sources.
         /// </summary>
-        private void CreateStreamingPipeline()
+        /// <param name="rtspUri">The validated RTSP server URL.</param>
+        private void CreateStreamingPipeline(Uri rtspUri)
         {
             _pipelineStreaming = new MediaBlocksPipeline(name: "STREAMING");
             _pipelineStreaming.OnError += Pipeline_OnError;
@@ -351,7 +353,7 @@ namespace Networks_Streamer_Demo_with_Bridge
                     audioEncoder = new AVENCAACEncoderSettings();
                 }
 
-                _rtspSink = new RTSPServerBlock(new RTSPServerSettings(new Uri("rtsp://127.0.0.1/live"), videoEncoder, audioEncoder));
+                _rtspSink = new RTSPServerBlock(new RTSPServerSettings(rtspUri, videoEncoder, audioEncoder));
                 _pipelineStreaming.Connect(_videoBridgeSource.Output, _rtspSink.VideoInput);
 
                 if (audioEnabled)
@@ -503,7 +505,18 @@ namespace Networks_Streamer_Demo_with_Bridge
         /// </summary>
         private async void btStartStreaming_Click(object sender, RoutedEventArgs e)
         {
-            CreateStreamingPipeline();
+            // The RTSP server needs an absolute rtsp:// URL with a host: fail before the pipeline is created.
+            Uri rtspUri = null;
+            if (cbPlatform.SelectedIndex == 7
+                && (!Uri.TryCreate(edStreamingKey.Text, UriKind.Absolute, out rtspUri)
+                    || !string.Equals(rtspUri.Scheme, "rtsp", StringComparison.OrdinalIgnoreCase)
+                    || string.IsNullOrEmpty(rtspUri.Host)))
+            {
+                mmLog.Text += "Invalid RTSP URL." + Environment.NewLine;
+                return;
+            }
+
+            CreateStreamingPipeline(rtspUri);
             await _pipelineStreaming.StartAsync();
 
             _isStreamingRunning = true;
@@ -781,7 +794,7 @@ namespace Networks_Streamer_Demo_with_Bridge
                     edStreamingKey.Text = "NDI name";
                     break;
                 case 7:
-                    edStreamingKey.Text = "rtsp://127.0.0.1:7777/live";
+                    edStreamingKey.Text = RTSP_URL;
                     break;
                 case 8:
                     edStreamingKey.Text = "http://localhost:8889/stream/whip";

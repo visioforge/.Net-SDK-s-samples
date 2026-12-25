@@ -159,15 +159,21 @@ namespace SRT_Source_Demo
         /// </summary>
         private async void btStop_Click(object sender, RoutedEventArgs e)
         {
+            btStart.IsEnabled = false;
+
             try
             {
-                tmRecording.Stop();            
+                tmRecording.Stop();
 
                 await DestroyEngineAsync();
             }
             catch (Exception ex)
             {
                 Debug.WriteLine(ex);
+            }
+            finally
+            {
+                btStart.IsEnabled = true;
             }
         }
 
