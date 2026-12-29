@@ -54,7 +54,7 @@ namespace Simple_Video_Capture
 
             OutputFileName = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyVideos), "output.mp4");
             SelectedOutputFormat =
-                OutputFormats.FirstOrDefault(_ => _.Description == "MP4") ??
+                OutputFormats.FirstOrDefault(_ => _.Tag == OutputFormatInfoTag.MP4) ??
                 OutputFormats.FirstOrDefault();
             BrowseForOutputFileCommand = new DelegateCommand(BrowseForOutputFile);
             ConfigureOutputFormatCommand = new DelegateCommand(ConfigureOutputFormat);

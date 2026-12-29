@@ -323,7 +323,14 @@ namespace Audio_Capture_Demo_MB
                     _pipeline.Connect(_tee.Outputs[1], _mp3Output.Input);
                 }
 
-                await _pipeline.StartAsync();
+                // StartAsync returns false (not throws) when a block fails to build, e.g. a model that cannot load.
+                if (!await _pipeline.StartAsync())
+                {
+                    Log("Failed to start the pipeline.");
+                    try { await _pipeline.StopAsync(); _pipeline.ClearBlocks(); } catch (Exception ex) { Debug.WriteLine(ex); }
+                    await DestroyPipelineAsync();
+                    return;
+                }
 
                 tmRecording.Start();
             }

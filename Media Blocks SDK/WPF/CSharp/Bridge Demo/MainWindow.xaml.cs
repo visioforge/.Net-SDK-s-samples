@@ -141,7 +141,13 @@ namespace Bridge_Demo
 
                 await CreateSourceEngineAsync();
 
-                await _pipelineSource.StartAsync();
+                // StartAsync returns false (not throws) when a block fails to build, e.g. a model that cannot load.
+                if (!await _pipelineSource.StartAsync())
+                {
+                    MessageBox.Show(this, "Failed to start the pipeline.", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                    await DestroyEnginesAsync();
+                    return;
+                }
             }
             catch (Exception ex)
             {
@@ -297,7 +303,14 @@ namespace Bridge_Demo
             await DestroyFileOutputEngineAsync();
             CreateFileOutputEngine();
 
-            await _pipelineFileOutput.StartAsync();
+            // StartAsync returns false (not throws) when a block fails to build, e.g. a model that cannot load.
+            if (!await _pipelineFileOutput.StartAsync())
+            {
+                Debug.WriteLine("Failed to start the pipeline.");
+                try { await _pipelineFileOutput.StopAsync(); _pipelineFileOutput.ClearBlocks(); } catch (Exception ex) { Debug.WriteLine(ex); }
+                await DestroyFileOutputEngineAsync();
+                return;
+            }
         }
 
         /// <summary>

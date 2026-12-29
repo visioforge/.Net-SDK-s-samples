@@ -1,5 +1,6 @@
 ' ReSharper disable InconsistentNaming
 
+Imports System.Globalization
 Imports System.IO
 Imports VisioForge.Core.UI
 Imports VisioForge.Core.UI.WinForms.Dialogs.OutputFormats
@@ -254,7 +255,7 @@ Public Class Form1
         VideoCapture1.IP_Camera_Source.Password = edIPPassword.Text
         VideoCapture1.IP_Camera_Source.VLC_ZeroClockJitterEnabled = cbVLCZeroClockJitter.Checked
         VideoCapture1.IP_Camera_Source.VLC_CustomLatency = Convert.ToInt32(edVLCCacheSize.Text)
-        VideoCapture1.IP_Camera_Source.ForcedFramerate = New VideoFrameRate(Convert.ToInt32(edIPForcedFramerate.Text))
+        VideoCapture1.IP_Camera_Source.ForcedFramerate = New VideoFrameRate(Convert.ToDouble(edIPForcedFramerate.Text.Replace(",", "."), CultureInfo.InvariantCulture))
         VideoCapture1.IP_Camera_Source.ForcedFramerate_InstanceID = edIPForcedFramerateID.Text(0)
 
         If cbIPCameraONVIF.Checked Then

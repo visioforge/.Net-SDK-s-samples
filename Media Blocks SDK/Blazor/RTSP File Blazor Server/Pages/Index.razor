@@ -1,5 +1,6 @@
 @page "/"
 @inject VisioForgeService VisioForgeService
+@inject IJSRuntime JS
 @implements IDisposable
 
 <PageTitle>RTSP File Server</PageTitle>
@@ -277,8 +278,16 @@
 
     private async Task CopyToClipboard()
     {
-        // This would require JavaScript interop in a real application
-        statusMessage = "RTSP URL copied to clipboard!";
+        try
+        {
+            await JS.InvokeVoidAsync("navigator.clipboard.writeText", VisioForgeService.RtspUrl);
+            statusMessage = "RTSP URL copied to clipboard!";
+        }
+        catch (Exception ex)
+        {
+            statusMessage = $"Error: could not copy the URL: {ex.Message}";
+        }
+
         StateHasChanged();
         
         // Clear the message after a few seconds

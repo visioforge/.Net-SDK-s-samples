@@ -243,7 +243,14 @@ namespace Audio_Extractor
                     _core.Output_Format = new M4AOutput();
                 }
 
-                await _core.StartAsync();
+                // StartAsync returns false (not throws) when a block fails to build, e.g. a model that cannot load.
+                if (!await _core.StartAsync())
+                {
+                    edLog.Text += "Failed to start the pipeline." + Environment.NewLine;
+                    try { await _core.StopAsync(); } catch (Exception ex) { Debug.WriteLine(ex); }
+                    btStart.IsEnabled = true; btStop.IsEnabled = false;
+                    return;
+                }
             }
         }
 

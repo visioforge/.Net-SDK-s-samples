@@ -21,10 +21,6 @@ Esta aplicación de muestra demuestra cómo crear un reproductor multimedia alta
 
 ## Frameworks Soportados
 
-* .NET 6
-* .NET 7
-* .NET 8
-* .NET 9
 * .NET 10
 
 ## Plataformas Soportadas

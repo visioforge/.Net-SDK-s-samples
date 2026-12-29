@@ -746,8 +746,10 @@ namespace PII_Redaction_Demo
 
             settings.Faces.Enabled = cbFaces.IsChecked == true;
             settings.Faces.ModelPath = edFaceModel.Text;
+            settings.Faces.DetectionTileSize = cbTiles.IsChecked == true ? 640 : 0;
             settings.LicensePlates.Enabled = cbPlates.IsChecked == true;
             settings.LicensePlates.ModelPath = edPlateModel.Text;
+            settings.LicensePlates.DetectionTileSize = cbTiles.IsChecked == true ? 640 : 0;
             settings.LicensePlates.RecognitionModelPath = edPlateRecModel.Text;
             settings.LicensePlates.AllowedPlates = ParseAllowedPlates();
             settings.Text.Enabled = cbText.IsChecked == true;

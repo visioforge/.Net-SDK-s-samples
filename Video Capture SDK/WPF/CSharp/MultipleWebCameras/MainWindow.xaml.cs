@@ -140,7 +140,18 @@ namespace MultipleWebCameras
             VideoCapture1.Mode = VideoCaptureMode.VideoPreview;
             VideoCapture1.Audio_PlayAudio = false;
 
-            await VideoCapture1.StartAsync();
+            btStart1.IsEnabled = false;
+
+            // StartAsync returns false (not throws) when a block fails to build, e.g. a model that cannot load.
+            if (!await VideoCapture1.StartAsync())
+            {
+                Debug.WriteLine("Failed to start the pipeline.");
+                try { await VideoCapture1.StopAsync(); } catch (Exception ex) { Debug.WriteLine(ex); }
+                btStart1.IsEnabled = true; btStop1.IsEnabled = false;
+                return;
+            }
+
+            btStop1.IsEnabled = true;
         }
 
         /// <summary>
@@ -150,7 +161,11 @@ namespace MultipleWebCameras
         /// <param name="e">The <see cref="RoutedEventArgs"/> instance containing the event data.</param>
         private async void btStop1_Click(object sender, RoutedEventArgs e)
         {
+            btStop1.IsEnabled = false;
+
             await VideoCapture1.StopAsync();
+
+            btStart1.IsEnabled = true;
         }
 
         /// <summary>
@@ -193,7 +208,18 @@ namespace MultipleWebCameras
             // VideoCapture2.OnError += VideoCapture2OnOnError;
             VideoCapture2.Mode = VideoCaptureMode.VideoPreview;
             VideoCapture2.Audio_PlayAudio = false;
-            await VideoCapture2.StartAsync();
+            btStart2.IsEnabled = false;
+
+            // StartAsync returns false (not throws) when a block fails to build, e.g. a model that cannot load.
+            if (!await VideoCapture2.StartAsync())
+            {
+                Debug.WriteLine("Failed to start the pipeline.");
+                try { await VideoCapture2.StopAsync(); } catch (Exception ex) { Debug.WriteLine(ex); }
+                btStart2.IsEnabled = true; btStop2.IsEnabled = false;
+                return;
+            }
+
+            btStop2.IsEnabled = true;
         }
 
         /// <summary>
@@ -203,7 +229,11 @@ namespace MultipleWebCameras
         /// <param name="e">The <see cref="RoutedEventArgs"/> instance containing the event data.</param>
         private async void btStop2_Click(object sender, RoutedEventArgs e)
         {
+            btStop2.IsEnabled = false;
+
             await VideoCapture2.StopAsync();
+
+            btStart2.IsEnabled = true;
         }
 
         /// <summary>

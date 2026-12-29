@@ -173,7 +173,16 @@ namespace PIP_Two_Webcams
             VideoCapture1.Audio_PlayAudio = false;
             VideoCapture1.Video_Renderer.VideoRenderer = VideoRendererMode.WPF_WinUI_Callback;
 
-            await VideoCapture1.StartAsync();
+            btStart.IsEnabled = false;
+
+            // StartAsync returns false (not throws) when a block fails to build, e.g. a model that cannot load.
+            if (!await VideoCapture1.StartAsync())
+            {
+                mmLog.Text += "Failed to start the pipeline." + Environment.NewLine;
+                try { await VideoCapture1.StopAsync(); } catch (Exception ex) { System.Diagnostics.Debug.WriteLine(ex); }
+                btStart.IsEnabled = true; btStop.IsEnabled = false;
+                return;
+            }
 
             btStart.IsEnabled = false;
             btStop.IsEnabled = true;

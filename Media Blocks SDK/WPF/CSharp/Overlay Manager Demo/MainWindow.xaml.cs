@@ -292,7 +292,13 @@ namespace Overlay_Manager_Demo
 
             _pipeline.Debug_Mode = cbDebugMode.IsChecked == true;
 
-            await _pipeline.StartAsync();
+            // StartAsync returns false (not throws) when a block fails to build, e.g. a model that cannot load.
+            if (!await _pipeline.StartAsync())
+            {
+                edLog.Text += "Failed to start the pipeline." + Environment.NewLine;
+                try { await _pipeline.StopAsync(); _pipeline.ClearBlocks(); } catch (Exception ex) { System.Diagnostics.Debug.WriteLine(ex); }
+                return;
+            }
 
             // Start any video overlays that were added before the main pipeline started
             foreach (var videoOverlay in _videoOverlays)

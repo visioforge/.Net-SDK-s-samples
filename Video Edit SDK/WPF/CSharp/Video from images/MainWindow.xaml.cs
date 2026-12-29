@@ -224,7 +224,14 @@ namespace Video_From_Images
             lbLogos.Items.Clear();
             ConfigureVideoEffects();
 
-            await VideoEdit1.StartAsync();
+            // StartAsync returns false (not throws) when a block fails to build, e.g. a model that cannot load.
+            if (!await VideoEdit1.StartAsync())
+            {
+                mmLog.Text += "Failed to start the pipeline." + Environment.NewLine;
+                try { await VideoEdit1.StopAsync(); } catch (Exception ex) { System.Diagnostics.Debug.WriteLine(ex); }
+                btStart.IsEnabled = true; btStop.IsEnabled = false;
+                return;
+            }
         }
 
         private async void btStop_Click(object sender, RoutedEventArgs e)

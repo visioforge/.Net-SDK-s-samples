@@ -297,7 +297,14 @@ namespace MediaBlocks_UNC_Player_Demo_WPF
 
                 _pipeline.Debug_Mode = cbDebugMode.IsChecked == true;
 
-                await _pipeline.StartAsync();
+                // StartAsync returns false (not throws) when a block fails to build, e.g. a model that cannot load.
+                if (!await _pipeline.StartAsync())
+                {
+                    edLog.Text += "Failed to start the pipeline." + Environment.NewLine;
+                    try { await _pipeline.StopAsync(); _pipeline.ClearBlocks(); } catch (Exception ex) { Debug.WriteLine(ex); }
+                    await StopEngineAsync();
+                    return;
+                }
 
                 _duration = TimeSpan.Zero;
                 _timer.Start();

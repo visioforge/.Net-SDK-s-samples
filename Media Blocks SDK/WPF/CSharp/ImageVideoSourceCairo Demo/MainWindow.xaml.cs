@@ -88,8 +88,16 @@ namespace ImageVideoSourceCairo_Demo
                 _pipeline.Connect(_imageSource.Output, _videoRenderer.Input);
 
                 // Start pipeline
-                await _pipeline.StartAsync();
-                
+                // StartAsync returns false (not throws) when a block fails to build, e.g. a model that cannot load.
+                if (!await _pipeline.StartAsync())
+                {
+                    lblStatus.Content = "Failed to start the pipeline.";
+                    try { await _pipeline.StopAsync(); _pipeline.ClearBlocks(); } catch (Exception ex) { Debug.WriteLine(ex); }
+                    btnStart.IsEnabled = true; btnStop.IsEnabled = false;
+                    UpdateButtonStates();
+                    return;
+                }
+
                 lblStatus.Content = $"Playing: {_imageFiles[_currentImageIndex]}";
                 UpdateButtonStates();
             }

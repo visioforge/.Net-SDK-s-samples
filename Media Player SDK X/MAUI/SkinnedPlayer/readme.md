@@ -21,10 +21,6 @@ This sample application demonstrates how to create a highly customizable media p
 
 ## Supported Frameworks
 
-* .NET 6
-* .NET 7
-* .NET 8
-* .NET 9
 * .NET 10
 
 ## Supported Platforms

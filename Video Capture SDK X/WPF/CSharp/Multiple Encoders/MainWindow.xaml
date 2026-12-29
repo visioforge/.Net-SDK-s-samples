@@ -66,7 +66,7 @@
                     <Label Content="Video encoder" Style="{StaticResource PipelineLabel}"/>
                     <ComboBox x:Name="cbVideoEncoder1" Tag="0" Style="{StaticResource PipelineCombo}"/>
                     <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
-                        <Button Content="Start" Width="65" Height="24" Tag="0" Click="btStart_Click"/>
+                        <Button x:Name="btStart1" Content="Start" Width="65" Height="24" Tag="0" Click="btStart_Click"/>
                         <Button Content="Stop" Width="65" Height="24" Margin="6,0,0,0" Tag="0" Click="btStop_Click"/>
                         <TextBlock x:Name="lbStatus1" Text="Idle" Margin="10,0,0,0" VerticalAlignment="Center" Foreground="Gray"/>
                     </StackPanel>
@@ -101,7 +101,7 @@
                     <Label Content="Video encoder" Style="{StaticResource PipelineLabel}"/>
                     <ComboBox x:Name="cbVideoEncoder2" Tag="1" Style="{StaticResource PipelineCombo}"/>
                     <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
-                        <Button Content="Start" Width="65" Height="24" Tag="1" Click="btStart_Click"/>
+                        <Button x:Name="btStart2" Content="Start" Width="65" Height="24" Tag="1" Click="btStart_Click"/>
                         <Button Content="Stop" Width="65" Height="24" Margin="6,0,0,0" Tag="1" Click="btStop_Click"/>
                         <TextBlock x:Name="lbStatus2" Text="Idle" Margin="10,0,0,0" VerticalAlignment="Center" Foreground="Gray"/>
                     </StackPanel>
@@ -136,7 +136,7 @@
                     <Label Content="Video encoder" Style="{StaticResource PipelineLabel}"/>
                     <ComboBox x:Name="cbVideoEncoder3" Tag="2" Style="{StaticResource PipelineCombo}"/>
                     <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
-                        <Button Content="Start" Width="65" Height="24" Tag="2" Click="btStart_Click"/>
+                        <Button x:Name="btStart3" Content="Start" Width="65" Height="24" Tag="2" Click="btStart_Click"/>
                         <Button Content="Stop" Width="65" Height="24" Margin="6,0,0,0" Tag="2" Click="btStop_Click"/>
                         <TextBlock x:Name="lbStatus3" Text="Idle" Margin="10,0,0,0" VerticalAlignment="Center" Foreground="Gray"/>
                     </StackPanel>
@@ -171,7 +171,7 @@
                     <Label Content="Video encoder" Style="{StaticResource PipelineLabel}"/>
                     <ComboBox x:Name="cbVideoEncoder4" Tag="3" Style="{StaticResource PipelineCombo}"/>
                     <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
-                        <Button Content="Start" Width="65" Height="24" Tag="3" Click="btStart_Click"/>
+                        <Button x:Name="btStart4" Content="Start" Width="65" Height="24" Tag="3" Click="btStart_Click"/>
                         <Button Content="Stop" Width="65" Height="24" Margin="6,0,0,0" Tag="3" Click="btStop_Click"/>
                         <TextBlock x:Name="lbStatus4" Text="Idle" Margin="10,0,0,0" VerticalAlignment="Center" Foreground="Gray"/>
                     </StackPanel>

@@ -1,5 +1,6 @@
 using System;
 using System.Diagnostics;
+using System.Globalization;
 using System.Linq;
 using System.Threading.Tasks;
 using System.Windows;
@@ -110,7 +111,7 @@ namespace Transparent_Video_Mixer_Demo
 
                 int width = Convert.ToInt32(edWidth.Text);
                 int height = Convert.ToInt32(edHeight.Text);
-                var frameRate = new VideoFrameRate(Convert.ToInt32(edFrameRate.Text));
+                var frameRate = new VideoFrameRate(Convert.ToDouble(edFrameRate.Text.Replace(',', '.'), CultureInfo.InvariantCulture));
                 var fullRect = new Rect(0, 0, width, height);
 
                 // Background: solid color virtual source
@@ -157,7 +158,14 @@ namespace Transparent_Video_Mixer_Demo
                 _pipeline.Connect(_videoMixer.Output, _videoRenderer.Input);
 
                 // Start
-                await _pipeline.StartAsync();
+                // StartAsync returns false (not throws) when a block fails to build, e.g. a model that cannot load.
+                if (!await _pipeline.StartAsync())
+                {
+                    LogMessage("Failed to start the pipeline.");
+                    try { await _pipeline.StopAsync(); _pipeline.ClearBlocks(); } catch (Exception ex) { Debug.WriteLine(ex); }
+                    return;
+                }
+
                 _timer.Start();
 
                 LogMessage("Pipeline started.");

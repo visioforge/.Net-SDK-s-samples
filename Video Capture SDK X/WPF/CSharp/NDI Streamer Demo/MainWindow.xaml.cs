@@ -172,6 +172,8 @@ namespace NDI_Streamer_Demo
                 return;
             }
 
+            btStart.IsEnabled = false;
+
             // video source
             VideoCaptureDeviceSourceSettings videoSourceSettings = null;
 
@@ -229,9 +231,17 @@ namespace NDI_Streamer_Demo
             _videoCapture.Outputs_Add(ndiOutput, true);
 
             // start
-            await _videoCapture.StartAsync();
+            // StartAsync returns false (not throws) when a block fails to build, e.g. a model that cannot load.
+            if (!await _videoCapture.StartAsync())
+            {
+                mmLog.Text += "Failed to start the pipeline." + Environment.NewLine;
+                try { await _videoCapture.StopAsync(); } catch (Exception ex) { System.Diagnostics.Debug.WriteLine(ex); }
+                btStart.IsEnabled = true; btStop.IsEnabled = false;
+                return;
+            }
 
             _timer.Start();
+            btStop.IsEnabled = true;
         }
 
         /// <summary>
@@ -242,11 +252,14 @@ namespace NDI_Streamer_Demo
         /// <param name="e">The <see cref="RoutedEventArgs"/> instance containing the event data.</param>
         private async void btStop_Click(object sender, RoutedEventArgs e)
         {
+            btStop.IsEnabled = false;
             _timer.Stop();
 
             await _videoCapture?.StopAsync();
 
             VideoView1.CallRefresh();
+
+            btStart.IsEnabled = true;
         }
 
         /// <summary>

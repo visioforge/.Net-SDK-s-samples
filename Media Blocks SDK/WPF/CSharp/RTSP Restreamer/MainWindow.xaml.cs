@@ -184,7 +184,13 @@ namespace RTSP_Restreamer
                     _pipeline.Connect(_rtspSource.AudioOutput, _server.AudioInput);
                 }
 
-                await _pipeline.StartAsync();
+                // StartAsync returns false (not throws) when a block fails to build, e.g. a model that cannot load.
+                if (!await _pipeline.StartAsync())
+                {
+                    MessageBox.Show("Failed to start the pipeline.", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                    try { await _pipeline.StopAsync(); _pipeline.ClearBlocks(); } catch (Exception ex) { Debug.WriteLine(ex); }
+                    return;
+                }
             }
             catch (Exception ex)
             {

@@ -278,6 +278,8 @@ namespace MediaBlocks_Simple_Player_3D_Demo_WPF
             Dispatcher.Invoke((Action)(() =>
             {
                 _timer.Stop();
+                _animationTimer.Stop();
+                _cubeContainer.Visibility = Visibility.Hidden;
                 tbTimeline.Value = 0;
                 lbTime.Text = "00:00:00 | " + _duration.ToString("hh\\:mm\\:ss");
             }));
@@ -433,13 +435,31 @@ namespace MediaBlocks_Simple_Player_3D_Demo_WPF
 
                 btStart.IsEnabled = false;
 
+                _timer.Stop();
+                _animationTimer.Stop();
+                _cubeContainer.Visibility = Visibility.Hidden;
+
                 edLog.Clear();
 
                 await CreateEngineAsync();
 
                 _pipeline.Debug_Mode = cbDebugMode.IsChecked == true;
 
-                await _pipeline.StartAsync();
+                // StartAsync returns false (not throws) when a block fails to build, e.g. a model that cannot load.
+                if (!await _pipeline.StartAsync())
+                {
+                    edLog.Text += "Failed to start the pipeline." + Environment.NewLine;
+                    try { await _pipeline.StopAsync(); _pipeline.ClearBlocks(); } catch (Exception ex) { Debug.WriteLine(ex); }
+                    await StopEngineAsync();
+
+                    // The previous session's timer and cube animation stop too.
+                    _timer.Stop();
+                    _animationTimer.Stop();
+                    _cubeContainer.Visibility = Visibility.Hidden;
+                    tbTimeline.Value = 0;
+                    lbTime.Text = "00:00:00 | 00:00:00";
+                    return;
+                }
 
                 _duration = TimeSpan.Zero;
                 _timer.Start();

@@ -259,6 +259,8 @@ namespace MediaBlocks_Simple_Video_Capture_Demo_WPF
                     return;
                 }
 
+                btStart.IsEnabled = false;
+
                 // video source
                 VideoCaptureDeviceSourceSettings videoSourceSettings = null;
 
@@ -371,12 +373,21 @@ namespace MediaBlocks_Simple_Video_Capture_Demo_WPF
                 }
 
                 // start
-                await _pipeline.StartAsync();
+                // StartAsync returns false (not throws) when a block fails to build, e.g. a model that cannot load.
+                if (!await _pipeline.StartAsync())
+                {
+                    mmLog.Text += "Failed to start the pipeline." + Environment.NewLine;
+                    try { await _pipeline.StopAsync(); _pipeline.ClearBlocks(); } catch (Exception ex) { Debug.WriteLine(ex); }
+                    btStart.IsEnabled = true; btStop.IsEnabled = false;
+                    return;
+                }
 
                 _timer.Start();
+                btStop.IsEnabled = true;
             }
             catch (Exception ex)
             {
+                btStart.IsEnabled = true; btStop.IsEnabled = false;
                 Debug.WriteLine(ex);
             }
         }
@@ -401,6 +412,7 @@ namespace MediaBlocks_Simple_Video_Capture_Demo_WPF
         {
             try
             {
+                btStop.IsEnabled = false;
                 _timer.Stop();
 
                 await _pipeline?.StopAsync();
@@ -408,9 +420,12 @@ namespace MediaBlocks_Simple_Video_Capture_Demo_WPF
                 _pipeline?.ClearBlocks();
 
                 VideoView1.CallRefresh();
+
+                btStart.IsEnabled = true;
             }
             catch (Exception ex)
             {
+                btStart.IsEnabled = true; btStop.IsEnabled = true;
                 Debug.WriteLine(ex);
             }
         }

@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -52,7 +53,7 @@ namespace Live_Video_Compositor_Demo
         /// </summary>
         public VideoFrameRate GetFrameRate()
         {
-            var frameRate = Convert.ToInt32(edFrameRate.Text);
+            var frameRate = Convert.ToDouble(edFrameRate.Text.Replace(',', '.'), CultureInfo.InvariantCulture);
             return new VideoFrameRate(frameRate);
         }
 

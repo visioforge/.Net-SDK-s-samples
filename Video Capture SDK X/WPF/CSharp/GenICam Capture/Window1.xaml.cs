@@ -195,7 +195,14 @@ namespace GenICam_Source_Demo
                     _core.Outputs_Add(_mp4Output);
                 }
 
-                await _core.StartAsync();
+                // StartAsync returns false (not throws) when a block fails to build, e.g. a model that cannot load.
+                if (!await _core.StartAsync())
+                {
+                    MessageBox.Show("Failed to start the pipeline.");
+                    try { await _core.StopAsync(); } catch (Exception ex) { Debug.WriteLine(ex); }
+                    await DestroyEngineAsync();
+                    return;
+                }
 
                 tmRecording.Start();
 

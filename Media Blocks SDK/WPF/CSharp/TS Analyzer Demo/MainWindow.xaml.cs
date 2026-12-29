@@ -186,7 +186,13 @@ namespace TS_Analyzer_Demo
             try
             {
                 _pipeline.Connect(sourcePad, _analyzer.Input);
-                await _pipeline.StartAsync();
+                // StartAsync returns false (not throws) when a block fails to build, e.g. a model that cannot load.
+                if (!await _pipeline.StartAsync())
+                {
+                    MessageBox.Show("Failed to start the pipeline.");
+                    await StopAsync();
+                    return;
+                }
             }
             catch (Exception ex)
             {
@@ -407,6 +413,8 @@ namespace TS_Analyzer_Demo
                 {
                     lines.Add($"   P{check.Priority} {check.Name}: {check.Count}");
                 }
+
+                lines.Add($"   Not measured: {string.Join(", ", tr.NotMeasured)}");
 
                 // Highlight when any priority group reported an error.
                 expTr101290.Background = tr.TotalCount > 0

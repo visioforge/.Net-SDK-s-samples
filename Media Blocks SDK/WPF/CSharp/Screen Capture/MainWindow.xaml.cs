@@ -344,7 +344,14 @@ namespace Screen_Capture_MB_WPF
                     }
                 }
 
-                await _pipeline.StartAsync();
+                // StartAsync returns false (not throws) when a block fails to build, e.g. a model that cannot load.
+                if (!await _pipeline.StartAsync())
+                {
+                    mmLog.Text += "Failed to start the pipeline." + Environment.NewLine;
+                    try { await _pipeline.StopAsync(); _pipeline.ClearBlocks(); } catch (Exception ex) { Debug.WriteLine(ex); }
+                    await DestroyEnginesAsync();
+                    return;
+                }
 
                 if (cbMouseHighlight.IsChecked == true)
                 {

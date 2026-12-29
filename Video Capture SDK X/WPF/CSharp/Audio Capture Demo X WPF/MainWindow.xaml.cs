@@ -195,6 +195,8 @@ namespace Audio_Capture_Demo_X_WPF
         {
             mmLog.Clear();
 
+            btStart.IsEnabled = false;
+
             VideoCapture1.Debug_Mode = cbDebugMode.IsChecked == true;
             VideoCapture1.Debug_Dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "VisioForge");
 
@@ -207,6 +209,7 @@ namespace Audio_Capture_Demo_X_WPF
             else if (cbMode.SelectedIndex == 0)
             {
                 MessageBox.Show(this, "No audio output device found.");
+                btStart.IsEnabled = true;
                 return;
             }
 
@@ -218,6 +221,7 @@ namespace Audio_Capture_Demo_X_WPF
                 var deviceItem = (await DeviceEnumerator.Shared.AudioSourcesAsync()).FirstOrDefault(device => device.DisplayName == cbAudioInputDevice.Text);
                 if (deviceItem == null)
                 {
+                    btStart.IsEnabled = true;
                     return;
                 }
 
@@ -235,6 +239,7 @@ namespace Audio_Capture_Demo_X_WPF
                 var deviceItem = (await DeviceEnumerator.Shared.AudioOutputsAsync(AudioOutputDeviceAPI.WASAPI2)).FirstOrDefault(device => device.Name == cbAudioLoopbackDevice.Text);
                 if (deviceItem == null)
                 {
+                    btStart.IsEnabled = true;
                     return;
                 }
 
@@ -354,9 +359,17 @@ namespace Audio_Capture_Demo_X_WPF
                 }
             }
 
-            await VideoCapture1.StartAsync();
+            // StartAsync returns false (not throws) when a block fails to build, e.g. a model that cannot load.
+            if (!await VideoCapture1.StartAsync())
+            {
+                Log("Failed to start the pipeline.");
+                try { await VideoCapture1.StopAsync(); } catch (Exception ex) { Debug.WriteLine(ex); }
+                btStart.IsEnabled = true; btStop.IsEnabled = false;
+                return;
+            }
 
             tmRecording.Start();
+            btStop.IsEnabled = true;
         }
 
         /// <summary>
@@ -367,9 +380,13 @@ namespace Audio_Capture_Demo_X_WPF
         /// <param name="e">The <see cref="RoutedEventArgs"/> instance containing the event data.</param>
         private async void btStop_Click(object sender, RoutedEventArgs e)
         {
+            btStop.IsEnabled = false;
+
             tmRecording.Stop();
 
             await VideoCapture1.StopAsync();
+
+            btStart.IsEnabled = true;
         }
 
         /// <summary>

@@ -129,7 +129,14 @@ namespace NDI_Source_Demo
                 _videoCapture.Audio_Play = true;
             }
 
-            await _videoCapture.StartAsync();
+            // StartAsync returns false (not throws) when a block fails to build, e.g. a model that cannot load.
+            if (!await _videoCapture.StartAsync())
+            {
+                MessageBox.Show("Failed to start the pipeline.");
+                try { await _videoCapture.StopAsync(); } catch (Exception ex) { Debug.WriteLine(ex); }
+                await DestroyEngineAsync();
+                return;
+            }
 
             tmRecording.Start();
         }

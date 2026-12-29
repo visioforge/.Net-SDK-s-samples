@@ -1,4 +1,6 @@
 ﻿using System;
+using System.Collections.Generic;
+using System.Globalization;
 using System.Threading.Tasks;
 using System.Windows;
 
@@ -43,6 +45,9 @@ namespace Overlay_Manager_Demo
 
         private VideoCaptureCoreX _videoCapture;
 
+        // The overlays shown in lbOverlays, in the same order, for re-adding after Stop.
+        private readonly List<IOverlayManagerElement> _overlays = new List<IOverlayManagerElement>();
+
         public MainWindow()
         {
             InitializeComponent();
@@ -83,6 +88,7 @@ namespace Overlay_Manager_Demo
             {
                 await VisioForgeX.InitSDKAsync();
                 if (_closeAfterInit) return;
+                CreateEngine();
                 this.IsEnabled = true;
                 Title = Title.Replace(" [FIRST TIME LOAD, BUILDING THE REGISTRY...]", "");
                 DeviceEnumerator.Shared.OnVideoSourceAdded += DeviceEnumerator_OnVideoSourceAdded;
@@ -133,7 +139,11 @@ namespace Overlay_Manager_Demo
         {
             Dispatcher.Invoke((Action)(() =>
             {
-
+                // Stop gives the engine a new overlay manager; add the listed overlays back to it.
+                foreach (var overlay in _overlays)
+                {
+                    _videoCapture.Video_Overlay_Add(overlay);
+                }
             }));
         }
 
@@ -269,44 +279,79 @@ namespace Overlay_Manager_Demo
         /// <param name="e">The <see cref="RoutedEventArgs"/> instance containing the event data.</param>
         private async void btStart_Click(object sender, RoutedEventArgs e)
         {
-            edLog.Clear();
+            // Keep Start down while the start runs; Stop or a failed start re-enables it.
+            btStart.IsEnabled = false;
+            var started = false;
 
-            CreateEngine();
-
-              // video source
-            VideoCaptureDeviceSourceSettings videoSourceSettings = null;
-
-            var deviceName = cbVideoInputDevice.Text;
-            var format = cbVideoInputFormat.Text;
-            if (!string.IsNullOrEmpty(deviceName) && !string.IsNullOrEmpty(format))
+            try
             {
-                var device = (await DeviceEnumerator.Shared.VideoSourcesAsync()).FirstOrDefault(x => x.DisplayName == deviceName);
-                if (device != null)
-                {
-                    var formatItem = device.VideoFormats.FirstOrDefault(x => x.Name == format);
-                    if (formatItem != null)
-                    {
-                        videoSourceSettings = new VideoCaptureDeviceSourceSettings(device)
-                        {
-                            Format = formatItem.ToFormat()
-                        };
+                edLog.Clear();
 
-                        if (!string.IsNullOrEmpty(cbVideoInputFrameRate.Text))
+                // video source
+                VideoCaptureDeviceSourceSettings videoSourceSettings = null;
+
+                var deviceName = cbVideoInputDevice.Text;
+                var format = cbVideoInputFormat.Text;
+                if (!string.IsNullOrEmpty(deviceName) && !string.IsNullOrEmpty(format))
+                {
+                    var device = (await DeviceEnumerator.Shared.VideoSourcesAsync()).FirstOrDefault(x => x.DisplayName == deviceName);
+                    if (device != null)
+                    {
+                        var formatItem = device.VideoFormats.FirstOrDefault(x => x.Name == format);
+                        if (formatItem != null)
                         {
-                            videoSourceSettings.Format.FrameRate = new VideoFrameRate(Convert.ToDouble(cbVideoInputFrameRate.Text));
+                            videoSourceSettings = new VideoCaptureDeviceSourceSettings(device)
+                            {
+                                Format = formatItem.ToFormat()
+                            };
+
+                            if (!string.IsNullOrEmpty(cbVideoInputFrameRate.Text))
+                            {
+                                videoSourceSettings.Format.FrameRate = new VideoFrameRate(Convert.ToDouble(cbVideoInputFrameRate.Text.Replace(',', '.'), CultureInfo.InvariantCulture));
+                            }
                         }
                     }
                 }
+
+                _videoCapture.Video_Source = videoSourceSettings;
+
+                // enable overlay manager
+                _videoCapture.Video_Overlay_Enabled = true;
+                _videoCapture.Debug_Mode = cbDebugMode.IsChecked == true;
+
+                // StartAsync returns false (not throws) when a block fails to build, e.g. a model that cannot load.
+                if (!await _videoCapture.StartAsync())
+                {
+                    // The window is closing: its teardown owns the engine, don't rebuild it after the SDK shuts down.
+                    if (_closing)
+                    {
+                        return;
+                    }
+
+                    edLog.Text += "Failed to start the pipeline." + Environment.NewLine;
+
+                    // A failed start disposes the overlay block wired into the pipeline: rebuild the engine
+                    // with the listed overlays so the next Start works.
+                    await DestroyEngineAsync();
+                    CreateEngine();
+                    foreach (var overlay in _overlays)
+                    {
+                        _videoCapture.Video_Overlay_Add(overlay);
+                    }
+
+                    return;
+                }
+
+                started = true;
+                _timer.Start();
             }
-
-            _videoCapture.Video_Source = videoSourceSettings;
-
-            // enable overlay manager
-            _videoCapture.Video_Overlay_Enabled = true;
-
-            await _videoCapture.StartAsync();
-
-            _timer.Start();
+            finally
+            {
+                if (!started)
+                {
+                    btStart.IsEnabled = true;
+                }
+            }
         }
 
         /// <summary>
@@ -323,6 +368,8 @@ namespace Overlay_Manager_Demo
             {
                 await _videoCapture.StopAsync();
             }
+
+            btStart.IsEnabled = true;
         }
 
         /// <summary>
@@ -397,12 +444,16 @@ namespace Overlay_Manager_Demo
                 if (dlg.FileName.ToLowerInvariant().EndsWith(".gif"))
                 {
                     
-                    _videoCapture.Video_Overlay_Add(new OverlayManagerGIF(dlg.FileName, new SkiaSharp.SKPoint(150, 150)));
+                    var gif = new OverlayManagerGIF(dlg.FileName, new SkiaSharp.SKPoint(150, 150));
+                    _videoCapture.Video_Overlay_Add(gif);
+                    _overlays.Add(gif);
                     lbOverlays.Items.Add($"[GIF] {dlg.FileName}");
                 }
                 else
                 {
-                    _videoCapture.Video_Overlay_Add(new OverlayManagerImage(dlg.FileName, 100, 100));
+                    var image = new OverlayManagerImage(dlg.FileName, 100, 100);
+                    _videoCapture.Video_Overlay_Add(image);
+                    _overlays.Add(image);
                     lbOverlays.Items.Add($"[Image] {dlg.FileName}");
                 }
             }
@@ -420,6 +471,7 @@ namespace Overlay_Manager_Demo
             text.Color = SkiaSharp.SKColors.Red;
             text.Font.Size = 32;
             _videoCapture.Video_Overlay_Add(text);
+            _overlays.Add(text);
             lbOverlays.Items.Add($"[Text] {text.Text}");
         }
 
@@ -442,6 +494,7 @@ namespace Overlay_Manager_Demo
                 + $"Sensor {_sensorValue:F1}   {DateTime.Now:HH:mm:ss}   {ts:hh\\:mm\\:ss}";
 
             _videoCapture.Video_Overlay_Add(text);
+            _overlays.Add(text);
             lbOverlays.Items.Add("[Text] dynamic");
         }
 
@@ -456,6 +509,7 @@ namespace Overlay_Manager_Demo
             var line = new OverlayManagerLine(new SkiaSharp.SKPoint(100, 100), new SkiaSharp.SKPoint(200, 200));
             line.Color = SkiaSharp.SKColors.Red;
             _videoCapture.Video_Overlay_Add(line);
+            _overlays.Add(line);
             lbOverlays.Items.Add($"[Line] {line.Start.X}x{line.Start.Y} - {line.End.X}x{line.End.Y}");
         }
 
@@ -470,6 +524,7 @@ namespace Overlay_Manager_Demo
             var rect = new OverlayManagerRectangle(new SkiaSharp.SKRect(100, 100, 200, 200));
             rect.Color = SkiaSharp.SKColors.Red;
             _videoCapture.Video_Overlay_Add(rect);
+            _overlays.Add(rect);
             lbOverlays.Items.Add($"[Rectangle] {rect.Rectangle.Left}x{rect.Rectangle.Top} - {rect.Rectangle.Right}x{rect.Rectangle.Bottom}");
         }
 
@@ -484,6 +539,7 @@ namespace Overlay_Manager_Demo
             var circle = new OverlayManagerCircle(new SkiaSharp.SKPoint(150, 150), 50);
             circle.Color = SkiaSharp.SKColors.Red;
             _videoCapture.Video_Overlay_Add(circle);
+            _overlays.Add(circle);
             lbOverlays.Items.Add($"[Circle] {circle.Center.X}x{circle.Center.Y} - {circle.Radius}");
         }
 
@@ -498,6 +554,7 @@ namespace Overlay_Manager_Demo
             if (lbOverlays.SelectedIndex != -1)
             {
                 _videoCapture.Video_Overlay_RemoveAt(lbOverlays.SelectedIndex);
+                _overlays.RemoveAt(lbOverlays.SelectedIndex);
                 lbOverlays.Items.RemoveAt(lbOverlays.SelectedIndex);
             }
         }

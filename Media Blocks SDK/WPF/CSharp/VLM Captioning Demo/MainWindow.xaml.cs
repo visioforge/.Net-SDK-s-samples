@@ -436,7 +436,8 @@ namespace VLM_Captioning_Demo
                 _vlm = new VLMBlock(settings);
                 _vlm.OnResultGenerated += Vlm_OnResultGenerated;
 
-                _videoRenderer = new VideoRendererBlock(_pipeline, VideoView1) { IsSync = false };
+                // A file is paced by the renderer clock so the model gets frames across the whole clip; a live source needs no pacing.
+                _videoRenderer = new VideoRendererBlock(_pipeline, VideoView1) { IsSync = rbFile.IsChecked == true };
 
                 _pipeline.Connect(_videoSource.Output, _vlm.Input);
                 _pipeline.Connect(_vlm.Output, _videoRenderer.Input);

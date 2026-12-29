@@ -380,7 +380,16 @@ namespace PreEventRecordingDemoMBWPF
                     _pipeline.Connect(_aacEncoder.Output, _preEventBlock.AudioInput);
                 }
 
-                await _pipeline.StartAsync();
+                // StartAsync returns false (not throws) when a block fails to build, e.g. a model that cannot load.
+                if (!await _pipeline.StartAsync())
+                {
+                    Log("Failed to start the pipeline.");
+                    try { await _pipeline.StopAsync(); _pipeline.ClearBlocks(); } catch (Exception ex) { Debug.WriteLine(ex); }
+                    _pipeline.OnError -= Pipeline_OnError;
+                    _pipeline.Dispose();
+                    _pipeline = null;
+                    return;
+                }
 
                 // Start status timer
                 _statusTimer = new System.Timers.Timer(500);

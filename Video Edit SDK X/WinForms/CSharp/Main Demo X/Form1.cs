@@ -57,6 +57,9 @@ namespace VideoEdit_CS_Demo
         {
             lbFiles.Items.Clear();
             VideoEdit1.Input_Clear_List();
+
+            lbTransitions.Items.Clear();
+            VideoEdit1.Video_Transition_Clear();
         }
 
         /// <summary>
@@ -156,7 +159,7 @@ namespace VideoEdit_CS_Demo
                     {
                         if (cbInsertAfterPreviousFile.Checked)
                         {
-                            VideoEdit1.Input_AddVideoFile(s, null);
+                            VideoEdit1.Input_AddAudioVideoFile(s, null);
                         }
                         else
                         {
@@ -409,6 +412,9 @@ namespace VideoEdit_CS_Demo
             }
 
             // Video effects CPU
+            VideoEdit1.Video_Effects.Clear();
+            VideoEdit1.Video_TextOverlays.Clear();
+
             AddVideoEffects();
 
             // video rotation
@@ -429,8 +435,6 @@ namespace VideoEdit_CS_Demo
             }
 
             VideoEdit1.Start();
-
-            //lbTransitions.Items.Clear();
         }
 
         /// <summary>
@@ -691,7 +695,9 @@ namespace VideoEdit_CS_Demo
 
                                        ProgressBar1.Value = 0;
                                        lbFiles.Items.Clear();
-                                       //lbTransitions.Items.Clear();
+
+                                       lbTransitions.Items.Clear();
+                                       VideoEdit1.Video_Transition_Clear();
 
                                        if (e.Successful)
                                        {
@@ -705,10 +711,6 @@ namespace VideoEdit_CS_Demo
                                        // DestroyEngine();
                                        //CreateEngine();
                                    }));
-
-            //VideoEdit1.Input_Clear_List();
-            //VideoEdit1.Video_Transitions.Clear();
-            //VideoEdit1.Video_Effects.Clear();         
         }
 
         /// <summary>

@@ -207,7 +207,14 @@ namespace File_Encryptor
 
                 _videoEdit.Video_Renderer.VideoRenderer = VideoRendererMode.None;
 
-                await _videoEdit.StartAsync();
+                // StartAsync returns false (not throws) when a block fails to build, e.g. a model that cannot load.
+                if (!await _videoEdit.StartAsync())
+                {
+                    edLog.Text += "Failed to start the pipeline." + Environment.NewLine;
+                    try { await _videoEdit.StopAsync(); } catch (Exception ex) { System.Diagnostics.Debug.WriteLine(ex); }
+                    btStart.IsEnabled = true; btStop.IsEnabled = false;
+                    return;
+                }
             }
 
             _tmProgress.Start();

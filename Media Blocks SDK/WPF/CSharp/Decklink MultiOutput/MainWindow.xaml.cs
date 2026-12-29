@@ -278,7 +278,13 @@ namespace Decklink_MultiOutput
                 _pipeline.Connect(_videoTee.Outputs[2], _decklinkVideoSink2.Input);
 
                 // start
-                await _pipeline.StartAsync();
+                // StartAsync returns false (not throws) when a block fails to build, e.g. a model that cannot load.
+                if (!await _pipeline.StartAsync())
+                {
+                    mmLog.Text += "Failed to start the pipeline." + Environment.NewLine;
+                    try { await _pipeline.StopAsync(); _pipeline.ClearBlocks(); } catch (Exception ex) { Debug.WriteLine(ex); }
+                    return;
+                }
 
                 _timer.Start();
             }

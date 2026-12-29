@@ -103,7 +103,14 @@ namespace Basler_Camera_Demo
             var device = (await DeviceEnumerator.Shared.BaslerSourcesAsync()).First(x => x.Name == cbCamera.Text);
             _core.Video_Source = new BaslerSourceSettings(device);
 
-            await _core.StartAsync();
+            // StartAsync returns false (not throws) when a block fails to build, e.g. a model that cannot load.
+            if (!await _core.StartAsync())
+            {
+                Debug.WriteLine("Failed to start the pipeline.");
+                try { await _core.StopAsync(); } catch (Exception ex) { Debug.WriteLine(ex); }
+                await DestroyEngineAsync();
+                return;
+            }
 
             tmRecording.Start();
         }

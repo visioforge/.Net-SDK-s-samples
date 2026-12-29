@@ -176,7 +176,7 @@ namespace NDIPlayer
             if (_availableSources.Length == 0)
             {
                 cbNDISources.SelectedIndex = -1;
-                SetStatus("No NDI sources found on the network");
+                SetStatus(NDISourceBlock.IsAvailable() ? "No NDI sources found on the network" : "NDI runtime is not installed");
                 return;
             }
 

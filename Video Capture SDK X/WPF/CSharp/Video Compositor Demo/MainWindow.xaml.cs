@@ -2,6 +2,7 @@ using Microsoft.Win32;
 using SkiaSharp;
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -243,7 +244,7 @@ namespace Video_Compositor_Demo
             {
                 var src = new CompositorSource();
                 var imageSettings = new ImageVideoSourceSettings(dlg.FileName);
-                imageSettings.FrameRate = new VideoFrameRate(Convert.ToInt32(edFrameRate.Text));
+                imageSettings.FrameRate = new VideoFrameRate(Convert.ToDouble(edFrameRate.Text.Replace(',', '.'), CultureInfo.InvariantCulture));
                 src.Source = imageSettings;
                 src.Rectangle = GetDefaultRectangleForNewSource();
                 src.DisplayName = $"Image [{System.IO.Path.GetFileName(dlg.FileName)}]";
@@ -347,7 +348,7 @@ namespace Video_Compositor_Demo
 
                 CreateEngine();
 
-                VideoMixerSourceSettings videoMixerSettings = new VideoMixerSourceSettings(Convert.ToInt32(edWidth.Text), Convert.ToInt32(edHeight.Text), new VideoFrameRate(Convert.ToInt32(edFrameRate.Text)));
+                VideoMixerSourceSettings videoMixerSettings = new VideoMixerSourceSettings(Convert.ToInt32(edWidth.Text), Convert.ToInt32(edHeight.Text), new VideoFrameRate(Convert.ToDouble(edFrameRate.Text.Replace(',', '.'), CultureInfo.InvariantCulture)));
 
                 if (cbMixerType.SelectedIndex == 0)
                 {
@@ -447,7 +448,14 @@ namespace Video_Compositor_Demo
                     }
                 }
 
-                await _videoCapture.StartAsync();
+                // StartAsync returns false (not throws) when a block fails to build, e.g. a model that cannot load.
+                if (!await _videoCapture.StartAsync())
+                {
+                    LogMessage("Failed to start the pipeline.", LogLevel.Error);
+                    try { await _videoCapture.StopAsync(); } catch (Exception ex) { System.Diagnostics.Debug.WriteLine(ex); }
+                    await DestroyEngineAsync();
+                    return;
+                }
 
                 // Get the mixer streams and assign them to the sources for GUID-based API usage
                 var mixer = _videoCapture.GetSourceMixerControl();

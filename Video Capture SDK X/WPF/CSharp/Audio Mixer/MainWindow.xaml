@@ -5,7 +5,7 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:Audio_Mixer_MB"
         mc:Ignorable="d"
-        Title="Audio Mixer Demo - Media Blocks SDK .Net" Height="640" Width="427" Loaded="Form1_Load" Closing="Window_Closing" Icon="visioforge_main_icon.ico">
+        Title="Audio Mixer Demo - Video Capture SDK X" Height="640" Width="427" Loaded="Form1_Load" Closing="Window_Closing" Icon="visioforge_main_icon.ico">
     <Grid>
         <TabControl Margin="15,12,0,0" Name="tabControl1" HorizontalAlignment="Left" Width="391" Height="544" VerticalAlignment="Top">
             <TabItem Header="Input device 1" IsEnabled="True" IsSelected="True">

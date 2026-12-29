@@ -322,7 +322,17 @@ namespace PreEventRecordingDemoVCX
                     Log($"Recording stopped: {args.Filename}");
                 };
 
-                await VideoCapture1.StartAsync();
+                // StartAsync returns false (not throws) when a block fails to build, e.g. a model that cannot load.
+                if (!await VideoCapture1.StartAsync())
+                {
+                    Log("Failed to start the pipeline.");
+                    try { await VideoCapture1.StopAsync(); } catch (Exception ex) { Debug.WriteLine(ex); }
+                    VideoCapture1.OnMotionDetection -= VideoCapture1_OnMotionDetection;
+                    VideoCapture1.OnError -= VideoCapture1_OnError;
+                    await VideoCapture1.DisposeAsync();
+                    VideoCapture1 = null;
+                    return;
+                }
 
                 // Start status timer
                 _statusTimer = new System.Timers.Timer(500);

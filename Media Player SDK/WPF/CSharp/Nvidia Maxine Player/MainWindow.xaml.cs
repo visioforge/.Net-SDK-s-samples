@@ -407,8 +407,8 @@ namespace Nvidia_Maxine_Player
                     {
                         gdDenoise.Visibility = Visibility.Collapsed;
                         gdArtifactReduction.Visibility = Visibility.Collapsed;
-                        gdSuperResolution.Visibility = Visibility.Visible;
-                        gdUpscale.Visibility = Visibility.Collapsed;
+                        gdSuperResolution.Visibility = Visibility.Collapsed;
+                        gdUpscale.Visibility = Visibility.Visible;
                         // gdAIGS.Visibility = Visibility.Collapsed;
                     }
                     break;
@@ -416,8 +416,8 @@ namespace Nvidia_Maxine_Player
                     {
                         gdDenoise.Visibility = Visibility.Collapsed;
                         gdArtifactReduction.Visibility = Visibility.Collapsed;
-                        gdSuperResolution.Visibility = Visibility.Collapsed;
-                        gdUpscale.Visibility = Visibility.Visible;
+                        gdSuperResolution.Visibility = Visibility.Visible;
+                        gdUpscale.Visibility = Visibility.Collapsed;
                         // gdAIGS.Visibility = Visibility.Collapsed;
                     }
                     break;

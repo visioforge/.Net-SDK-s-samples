@@ -164,7 +164,14 @@ namespace RTSP_RAW_Camera_Sample
                 lbStatus.Text = "Status: Connecting...";
                 LogMessage("Starting pipelines...");
 
-                await StartPipelinesAsync();
+                if (!await StartPipelinesAsync())
+                {
+                    await CleanupAsync();
+                    btStart.IsEnabled = true;
+                    btStop.IsEnabled = false;
+                    lbStatus.Text = "Status: Error";
+                    return;
+                }
 
                 _isRunning = true;
                 btStop.IsEnabled = true;
@@ -207,7 +214,7 @@ namespace RTSP_RAW_Camera_Sample
         /// <summary>
         /// Starts both pipelines - grabber and player.
         /// </summary>
-        private async Task StartPipelinesAsync()
+        private async Task<bool> StartPipelinesAsync()
         {
             // Reset statistics
             _frameCount = 0;
@@ -268,7 +275,13 @@ namespace RTSP_RAW_Camera_Sample
             _playerPipeline.Connect(_h264Decoder, _videoRenderer);
 
             // Preload player pipeline (Build() is called during preload)
-            await _playerPipeline.StartAsync(onlyPreload: true);
+            // StartAsync returns false (not throws) when a block fails to build, e.g. a model that cannot load.
+            if (!await _playerPipeline.StartAsync(onlyPreload: true))
+            {
+                LogMessage("Failed to start the pipeline.");
+                try { await _playerPipeline.StopAsync(); _playerPipeline.ClearBlocks(); } catch (Exception ex) { System.Diagnostics.Debug.WriteLine(ex); }
+                return false;
+            }
 
             // =============================================
             // PIPELINE 1: Grabber Pipeline
@@ -292,7 +305,13 @@ namespace RTSP_RAW_Camera_Sample
             // Start grabber pipeline - data will start flowing
             _firstFrameReceived = new TaskCompletionSource<bool>();
             _startTime = DateTime.Now;
-            await _grabberPipeline.StartAsync();
+            // StartAsync returns false (not throws) when a block fails to build, e.g. a model that cannot load.
+            if (!await _grabberPipeline.StartAsync())
+            {
+                LogMessage("Failed to start the pipeline.");
+                try { await _grabberPipeline.StopAsync(); _grabberPipeline.ClearBlocks(); } catch (Exception ex) { System.Diagnostics.Debug.WriteLine(ex); }
+                return false;
+            }
 
             // Wait for first frame to arrive (with 5s timeout fallback)
             var timeoutTask = Task.Delay(5000);
@@ -304,6 +323,7 @@ namespace RTSP_RAW_Camera_Sample
 
             // Resume player pipeline
             await _playerPipeline.ResumeAsync();
+            return true;
         }
 
         /// <summary>

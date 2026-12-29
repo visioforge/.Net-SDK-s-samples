@@ -305,7 +305,6 @@ namespace VideoEdit_CS_Demo
             this.cbOutputVideoFormat.Items.AddRange(new object[] {
             "MP4",
             "WebM",
-            "AVI",
             "MKV (Matroska)",
             "WMV (Windows Media Video)",
             "PCM",

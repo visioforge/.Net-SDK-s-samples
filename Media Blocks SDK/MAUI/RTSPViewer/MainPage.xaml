@@ -50,6 +50,7 @@
                 <Entry
                     x:Name="edURL"
                     Placeholder="RTSP URL or ONVIF HTTP URL"
+                    PlaceholderColor="#C8C8C8"
                     HorizontalOptions="FillAndExpand" />
 
                 <Grid Margin="0">
@@ -62,12 +63,14 @@
                     <Entry  
                         Grid.Column="0"
                         x:Name="edUsername"
-                        Placeholder="User name" />
+                        Placeholder="User name"
+                        PlaceholderColor="#C8C8C8" />
 
                     <Entry 
                         Grid.Column="1"
                         x:Name="edPassword"
-                        Placeholder="Password" />
+                        Placeholder="Password"
+                        PlaceholderColor="#C8C8C8" />
 
                     <Button  
                         Grid.Column="2"

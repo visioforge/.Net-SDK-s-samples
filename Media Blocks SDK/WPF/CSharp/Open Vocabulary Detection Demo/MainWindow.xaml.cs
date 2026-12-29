@@ -82,6 +82,7 @@ namespace Open_Vocabulary_Detection_Demo
             {
                 if (_uiBusy || _isClosing) return;
                 _timer?.Stop();
+                RefreshStatus();
                 btStart.IsEnabled = true;
                 btStop.IsEnabled = false;
             }));
@@ -194,16 +195,22 @@ namespace Open_Vocabulary_Detection_Demo
             PrefillModelPaths();
         }
 
+        // The detector keeps its last inference time after Stop, so the line still shows it once the clip ends.
+        private void RefreshStatus()
+        {
+            if (_detector != null)
+            {
+                lbStatus.Text = $"Provider: {_detector.ActiveProvider}   |   Inference: {_detector.LastInferenceTimeMs:F0} ms   |   Dropped frames: {_detector.DroppedFrameCount}";
+            }
+        }
+
         private async void Timer_Tick(object sender, EventArgs e)
         {
             if (_timerBusy) return; _timerBusy = true;
             try
             {
                 if (_pipeline != null) lbTime.Text = (await _pipeline.Position_GetAsync()).ToString("hh\\:mm\\:ss");
-                if (_detector != null)
-                {
-                    lbStatus.Text = $"Provider: {_detector.ActiveProvider}   |   Inference: {_detector.LastInferenceTimeMs:F0} ms   |   Dropped frames: {_detector.DroppedFrameCount}";
-                }
+                RefreshStatus();
             }
             catch (Exception ex) { Debug.WriteLine(ex); }
             finally { _timerBusy = false; }
@@ -501,7 +508,8 @@ namespace Open_Vocabulary_Detection_Demo
                 _detector = new OpenVocabularyDetectorBlock(settings);
                 _detector.OnObjectsDetected += Detector_OnObjectsDetected;
 
-                _videoRenderer = new VideoRendererBlock(_pipeline, VideoView1) { IsSync = false };
+                // A file is paced by the renderer clock so the detector gets frames across the whole clip; a live source needs no pacing.
+                _videoRenderer = new VideoRendererBlock(_pipeline, VideoView1) { IsSync = rbFile.IsChecked == true };
 
                 _pipeline.Connect(_videoSource.Output, _detector.Input);
                 _pipeline.Connect(_detector.Output, _videoRenderer.Input);
@@ -534,6 +542,8 @@ namespace Open_Vocabulary_Detection_Demo
             {
                 lbDetections.Items.Insert(0, $"[{e.Timestamp:hh\\:mm\\:ss}] {line}");
                 while (lbDetections.Items.Count > 200) lbDetections.Items.RemoveAt(lbDetections.Items.Count - 1);
+                // The timer stops at EOS, so the last inference finishing after it also refreshes the status line.
+                RefreshStatus();
             }));
         }
 

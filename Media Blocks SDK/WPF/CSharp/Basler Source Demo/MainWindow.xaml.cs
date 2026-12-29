@@ -120,7 +120,14 @@ namespace Basler_Source_Demo
 
                 _pipeline.Connect(_source.Output, _videoRenderer.Input);
 
-                await _pipeline.StartAsync();
+                // StartAsync returns false (not throws) when a block fails to build, e.g. a model that cannot load.
+                if (!await _pipeline.StartAsync())
+                {
+                    Debug.WriteLine("Failed to start the pipeline.");
+                    try { await _pipeline.StopAsync(); _pipeline.ClearBlocks(); } catch (Exception ex) { Debug.WriteLine(ex); }
+                    await DestroyEngineAsync();
+                    return;
+                }
 
                 tmRecording.Start();
             }

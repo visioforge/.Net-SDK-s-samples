@@ -260,6 +260,8 @@ namespace MediaBlocks_Simple_Video_Capture_Demo_WPF
                     return;
                 }
 
+                btStart.IsEnabled = false;
+
                 // Configure DirectShow video/audio source
                 VideoCapture1.Video_Sample_Grabber_Enabled = true;
 
@@ -294,7 +296,9 @@ namespace MediaBlocks_Simple_Video_Capture_Demo_WPF
                 // Disable video renderer
                 VideoCapture1.Video_Renderer.VideoRenderer = VideoRendererMode.None;
 
-                // Add video and audio frame callbacks
+                // Add video and audio frame callbacks (a retry after a failed start must not subscribe twice)
+                VideoCapture1.OnVideoFrameBuffer -= VideoCapture1_OnVideoFrameBuffer;
+                VideoCapture1.OnAudioFrameBuffer -= VideoCapture1_OnAudioFrameBuffer;
                 VideoCapture1.OnVideoFrameBuffer += VideoCapture1_OnVideoFrameBuffer;
                 VideoCapture1.OnAudioFrameBuffer += VideoCapture1_OnAudioFrameBuffer;
 
@@ -307,6 +311,7 @@ namespace MediaBlocks_Simple_Video_Capture_Demo_WPF
                 if (bps != 16)
                 {
                     MessageBox.Show("Only 16-bit audio is supported in this sample to make it simpler.");
+                    btStart.IsEnabled = true;
                     return;
                 }
 
@@ -332,7 +337,15 @@ namespace MediaBlocks_Simple_Video_Capture_Demo_WPF
                 _pipeline.Connect(_videoSource.Output, _videoRenderer.Input);
 
                 // Start DirectShow part first
-                await VideoCapture1.StartAsync();
+                // StartAsync returns false (not throws) when a block fails to build, e.g. a model that cannot load.
+                if (!await VideoCapture1.StartAsync())
+                {
+                    Log("Failed to start the pipeline.");
+                    try { await VideoCapture1.StopAsync(); } catch (Exception ex) { Debug.WriteLine(ex); }
+                    try { await _pipeline.StopAsync(); _pipeline.ClearBlocks(); } catch (Exception ex) { Debug.WriteLine(ex); }
+                    btStart.IsEnabled = true; btStop.IsEnabled = false;
+                    return;
+                }
 
                 // The pin's frame time is known only after the camera starts. Without it, videotestsrc runs at 30 fps.
                 if (videoSettings.FrameRate.IsEmpty)
@@ -343,6 +356,7 @@ namespace MediaBlocks_Simple_Video_Capture_Demo_WPF
                         MessageBox.Show("The camera did not report a frame rate.");
                         await VideoCapture1.StopAsync();
                         _pipeline.ClearBlocks();
+                        btStart.IsEnabled = true; btStop.IsEnabled = false;
                         return;
                     }
                 }
@@ -350,12 +364,22 @@ namespace MediaBlocks_Simple_Video_Capture_Demo_WPF
                 await Task.Delay(500); // give some time to DirectShow to start
 
                 // Start Media Blocks part
-                await _pipeline.StartAsync();
+                // StartAsync returns false (not throws) when a block fails to build, e.g. a model that cannot load.
+                if (!await _pipeline.StartAsync())
+                {
+                    Log("Failed to start the pipeline.");
+                    try { await _pipeline.StopAsync(); _pipeline.ClearBlocks(); } catch (Exception ex) { Debug.WriteLine(ex); }
+                    try { await VideoCapture1.StopAsync(); } catch (Exception ex) { Debug.WriteLine(ex); }
+                    btStart.IsEnabled = true; btStop.IsEnabled = false;
+                    return;
+                }
 
                 _timer.Start();
+                btStop.IsEnabled = true;
             }
             catch (Exception ex)
             {
+                btStart.IsEnabled = true; btStop.IsEnabled = false;
                 Debug.WriteLine(ex);
             }
         }
@@ -383,6 +407,7 @@ namespace MediaBlocks_Simple_Video_Capture_Demo_WPF
         {
             try
             {
+                btStop.IsEnabled = false;
                 _timer.Stop();
 
                 await VideoCapture1.StopAsync();
@@ -392,9 +417,12 @@ namespace MediaBlocks_Simple_Video_Capture_Demo_WPF
                 _pipeline?.ClearBlocks();
 
                 VideoView1.CallRefresh();
+
+                btStart.IsEnabled = true;
             }
             catch (Exception ex)
             {
+                btStart.IsEnabled = true; btStop.IsEnabled = true;
                 Debug.WriteLine(ex);
             }
         }      

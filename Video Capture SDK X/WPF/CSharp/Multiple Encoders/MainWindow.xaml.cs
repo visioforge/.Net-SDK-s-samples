@@ -46,6 +46,7 @@ namespace Multiple_Encoders
         private ComboBox[] _cbVideoEncoder;
         private CheckBox[] _cbRecordAudio;
         private TextBlock[] _lbStatus;
+        private Button[] _btStart;
 
         private static readonly Dictionary<string, Func<IVideoEncoder>> _encoderFactories =
             new Dictionary<string, Func<IVideoEncoder>>();
@@ -66,6 +67,7 @@ namespace Multiple_Encoders
             _cbVideoEncoder = new[] { cbVideoEncoder1, cbVideoEncoder2, cbVideoEncoder3, cbVideoEncoder4 };
             _cbRecordAudio = new[] { cbRecordAudio1, cbRecordAudio2, cbRecordAudio3, cbRecordAudio4 };
             _lbStatus = new[] { lbStatus1, lbStatus2, lbStatus3, lbStatus4 };
+            _btStart = new[] { btStart1, btStart2, btStart3, btStart4 };
         }
 
         private static int SlotFromTag(object tag) => Convert.ToInt32(tag);
@@ -360,13 +362,25 @@ namespace Multiple_Encoders
             }
 
             int slot = SlotFromTag(btn.Tag);
+            if (!_btStart[slot].IsEnabled)
+            {
+                return;
+            }
+
+            _btStart[slot].IsEnabled = false;
             try
             {
-                await StartPipelineAsync(slot);
+                if (!await StartPipelineAsync(slot))
+                {
+                    _btStart[slot].IsEnabled = true;
+                    return;
+                }
+
                 SetStatus(slot, "Recording", System.Windows.Media.Brushes.Green);
             }
             catch (Exception ex)
             {
+                _btStart[slot].IsEnabled = true;
                 Log($"[Pipeline {slot + 1}] Start failed: {ex.Message}");
                 SetStatus(slot, "Error", System.Windows.Media.Brushes.Red);
             }
@@ -382,19 +396,32 @@ namespace Multiple_Encoders
             int slot = SlotFromTag(btn.Tag);
             await StopPipelineAsync(slot);
             SetStatus(slot, "Idle", System.Windows.Media.Brushes.Gray);
+            _btStart[slot].IsEnabled = true;
         }
 
         private async void btStartAll_Click(object sender, RoutedEventArgs e)
         {
             for (int i = 0; i < PipelineCount; i++)
             {
+                if (!_btStart[i].IsEnabled)
+                {
+                    continue;
+                }
+
+                _btStart[i].IsEnabled = false;
                 try
                 {
-                    await StartPipelineAsync(i);
+                    if (!await StartPipelineAsync(i))
+                    {
+                        _btStart[i].IsEnabled = true;
+                        continue;
+                    }
+
                     SetStatus(i, "Recording", System.Windows.Media.Brushes.Green);
                 }
                 catch (Exception ex)
                 {
+                    _btStart[i].IsEnabled = true;
                     Log($"[Pipeline {i + 1}] Start failed: {ex.Message}");
                     SetStatus(i, "Error", System.Windows.Media.Brushes.Red);
                 }
@@ -407,10 +434,11 @@ namespace Multiple_Encoders
             {
                 await StopPipelineAsync(i);
                 SetStatus(i, "Idle", System.Windows.Media.Brushes.Gray);
+                _btStart[i].IsEnabled = true;
             }
         }
 
-        private async Task StartPipelineAsync(int slot)
+        private async Task<bool> StartPipelineAsync(int slot)
         {
             // Recreate the core if it was disposed (e.g. after a previous StopAsync) or never created.
             if (_cores[slot] == null)
@@ -488,7 +516,17 @@ namespace Multiple_Encoders
             core.Outputs_Clear();
             core.Outputs_Add(mp4Output, autostart: true);
 
-            await core.StartAsync();
+            // StartAsync returns false (not throws) when a block fails to build, e.g. a model that cannot load.
+            if (!await core.StartAsync())
+            {
+                Log($"[Pipeline {slot + 1}] Failed to start the pipeline.");
+                try { await core.StopAsync(); } catch (Exception ex) { Log($"[Pipeline {slot + 1}] Stop error: {ex.Message}"); }
+                await DestroyCoreAsync(slot);
+                SetStatus(slot, "Error", System.Windows.Media.Brushes.Red);
+                return false;
+            }
+
+            return true;
         }
 
         private async Task StopPipelineAsync(int slot)

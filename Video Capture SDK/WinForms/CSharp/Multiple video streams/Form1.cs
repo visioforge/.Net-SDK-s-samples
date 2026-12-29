@@ -4,6 +4,7 @@
 
 
 
+using System.Drawing;
 using System.Globalization;
 
 namespace multiple_video_streams
@@ -131,6 +132,7 @@ namespace multiple_video_streams
             tmRecording.Stop();
             await VideoCapture1.StopAsync();
 
+            videoScreen2.Image?.Dispose();
             videoScreen2.Image = null;
         }
 
@@ -231,7 +233,14 @@ namespace multiple_video_streams
         {
             if (e.SourceStream == VideoStreamType.PIP1)
             {
-                videoScreen2.Image = e.Frame;
+                // The SDK reuses e.Frame for the next frame; the PictureBox paints its own copy.
+                var bitmap = (Bitmap)e.Frame.Clone();
+                Invoke((Action)(() =>
+                {
+                    var previous = videoScreen2.Image;
+                    videoScreen2.Image = bitmap;
+                    previous?.Dispose();
+                }));
             }
         }
 

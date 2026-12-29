@@ -123,6 +123,7 @@ namespace Multiple_Audio_Tracks_Demo
         private void VideoEdit1_OnStop(object sender, StopEventArgs e)
         {
             Dispatcher?.Invoke(() => {
+                btStart.IsEnabled = true; btStop.IsEnabled = false;
                 pbProgress.Value = 0;
                 if (e.Successful)
                 {
@@ -218,6 +219,8 @@ namespace Multiple_Audio_Tracks_Demo
                 return;
             }
 
+            btStart.IsEnabled = false;
+
             var videoFile = new VideoSource(edVideoFile.Text, null, null, VideoEditStretchMode.Letterbox);
             await VideoEdit1.Input_AddVideoFileAsync(videoFile, null);
 
@@ -230,7 +233,16 @@ namespace Multiple_Audio_Tracks_Demo
             VideoEdit1.Output_Filename = edOutputFile.Text;
             VideoEdit1.Output_Format = new MP4Output();
 
-            await VideoEdit1.StartAsync();
+            // StartAsync returns false (not throws) when a block fails to build, e.g. a model that cannot load.
+            if (!await VideoEdit1.StartAsync())
+            {
+                edLog.Text += "Failed to start the pipeline." + Environment.NewLine;
+                try { await VideoEdit1.StopAsync(); } catch (Exception ex) { System.Diagnostics.Debug.WriteLine(ex); }
+                btStart.IsEnabled = true; btStop.IsEnabled = false;
+                return;
+            }
+
+            btStop.IsEnabled = true;
         }
 
         /// <summary>
@@ -241,7 +253,11 @@ namespace Multiple_Audio_Tracks_Demo
         /// <param name="e">The <see cref="RoutedEventArgs"/> instance containing the event data.</param>
         private async void btStop_Click(object sender, RoutedEventArgs e)
         {
+            btStop.IsEnabled = false;
+
             await VideoEdit1.StopAsync();
+
+            btStart.IsEnabled = true;
         }
     }
 }

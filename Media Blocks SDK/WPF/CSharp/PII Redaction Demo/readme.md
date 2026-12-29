@@ -15,6 +15,11 @@ redacted, each individually toggleable — even while the pipeline runs:
   default every recognized text region is redacted; an optional **text filter regex** narrows this to only the
   matching regions (e.g. `[\w.+-]+@[\w-]+\.[\w.]+` for e-mail addresses).
 
+**Find small faces and plates (applies on Start, slower)** (off by default) detects faces and plates in overlapping 640-pixel
+tiles of the frame as well as in the whole frame, so small or distant ones are masked too. Detection takes
+several times longer: at 1080p a frame takes about 9 passes instead of 1. Turn it on for files with small
+objects; on live video the stream keeps its frame rate but the masks come from older frames.
+
 Redaction styles: **Gaussian blur**, **Pixelate** (mosaic) and **Solid fill**, switchable while the video runs.
 `PIIRedactionSettings.DetectionMode` (`Auto` by default) decides when detection runs. A file is detected frame by
 frame: each frame is masked from its own detections before it leaves the block, so playback runs at detection
@@ -29,7 +34,8 @@ kept for a configurable time after the detector last saw them.
    `%USERPROFILE%/VisioForge/models`), or point the box at your own model.
 2. On the **Redaction** tab pick the categories, the style, and tune the blur radius / mosaic size /
    fill color. Optionally enter a text filter regex to redact only matching text, and the plates to keep
-   visible (comma-separated; the list can be edited while the video runs).
+   visible (comma-separated; the list can be edited while the video runs). Check **Find small faces and
+   plates (applies on Start, slower)** when small or distant faces and plates are missed.
 3. Pick a source on the **Source** tab. Check **Record the redacted video to MP4** to save the result, then
    press **Start**. Detected region counts are listed on the **Events** tab; the plates read against the
    allowed list, with their status, on the **Plates** tab.

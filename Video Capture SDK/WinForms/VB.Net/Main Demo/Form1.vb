@@ -1903,7 +1903,7 @@ Public Class Form1
         settings.AudioCapture = cbIPAudioCapture.Checked
         settings.Login = edIPLogin.Text
         settings.Password = edIPPassword.Text
-        settings.ForcedFramerate = New VideoFrameRate(Convert.ToInt32(edIPForcedFramerate.Text))
+        settings.ForcedFramerate = New VideoFrameRate(Convert.ToDouble(edIPForcedFramerate.Text.Replace(",", "."), CultureInfo.InvariantCulture))
         settings.ForcedFramerate_InstanceID = edIPForcedFramerateID.Text(0)
         settings.Debug_Enabled = cbDebugMode.Checked
         settings.Debug_Filename = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "VisioForge", "ip_cam_log.txt")

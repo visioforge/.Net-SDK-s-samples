@@ -7,6 +7,7 @@ namespace IP_MJPEG_Restreamer
 {
     using System;
     using System.Diagnostics;
+    using System.Globalization;
     using System.IO;
     using System.Timers;
     using System.Windows;
@@ -186,7 +187,7 @@ namespace IP_MJPEG_Restreamer
             VideoCapture1.IP_Camera_Source.Password = edIPPassword.Password;
             VideoCapture1.IP_Camera_Source.VLC_ZeroClockJitterEnabled = cbVLCZeroClockJitter.IsChecked == true;
             VideoCapture1.IP_Camera_Source.VLC_CustomLatency = Convert.ToInt32(edVLCCacheSize.Text);
-            VideoCapture1.IP_Camera_Source.ForcedFramerate = new VideoFrameRate(Convert.ToInt32(edIPForcedFramerate.Text));
+            VideoCapture1.IP_Camera_Source.ForcedFramerate = new VideoFrameRate(Convert.ToDouble(edIPForcedFramerate.Text.Replace(',', '.'), CultureInfo.InvariantCulture));
             VideoCapture1.IP_Camera_Source.ForcedFramerate_InstanceID = edIPForcedFramerateID.Text[0];
 
             if (cbIPCameraONVIF.IsChecked == true)

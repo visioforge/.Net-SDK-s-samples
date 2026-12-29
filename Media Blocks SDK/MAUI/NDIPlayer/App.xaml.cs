@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using Microsoft.Maui.ApplicationModel;
 using VisioForge.Core;
 
 namespace NDIPlayer
@@ -8,6 +9,7 @@ namespace NDIPlayer
         public App()
         {
             InitializeComponent();
+            UserAppTheme = AppTheme.Dark;
         }
 
         protected override Window CreateWindow(IActivationState activationState)

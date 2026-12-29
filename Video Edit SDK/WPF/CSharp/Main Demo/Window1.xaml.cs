@@ -1083,6 +1083,8 @@ namespace Main_Demo
                 VideoEdit1.Output_Format = mp4Output;
             }
 
+            btStart.IsEnabled = false;
+
             VideoEdit1.Audio_Preview_Enabled = true;
 
             // Audio enhancement
@@ -1214,11 +1216,19 @@ namespace Main_Demo
                 VideoEdit1.Tags = tags;
             }
 
-            await VideoEdit1.StartAsync();
+            // StartAsync returns false (not throws) when a block fails to build, e.g. a model that cannot load.
+            if (!await VideoEdit1.StartAsync())
+            {
+                mmLog.Text += "Failed to start the pipeline." + Environment.NewLine;
+                try { await VideoEdit1.StopAsync(); } catch (Exception ex) { Debug.WriteLine(ex); }
+                btStart.IsEnabled = true; btStop.IsEnabled = false;
+                return;
+            }
 
             lbTransitions.Items.Clear();
 
             edNetworkURL.Text = VideoEdit1.Network_Streaming_URL;
+            btStop.IsEnabled = true;
         }
 
         /// <summary>
@@ -1412,6 +1422,8 @@ namespace Main_Demo
         /// <param name="e">The <see cref="RoutedEventArgs"/> instance containing the event data.</param>
         private async void btStop_Click(object sender, RoutedEventArgs e)
         {
+            btStop.IsEnabled = false;
+
             await VideoEdit1.StopAsync();
 
             pbProgress.Value = 0;
@@ -1423,6 +1435,8 @@ namespace Main_Demo
 
             lbImageLogos.Items.Clear();
             lbTextLogos.Items.Clear();
+
+            btStart.IsEnabled = true;
         }
 
         /// <summary>
@@ -2075,6 +2089,7 @@ namespace Main_Demo
         /// <param name="e">The <see cref="StopEventArgs"/> instance containing the event data.</param>
         public void StopDelegateMethod(StopEventArgs e)
         {
+            btStart.IsEnabled = true; btStop.IsEnabled = false;
             pbProgress.Value = 0;
             if (e.Successful)
             {

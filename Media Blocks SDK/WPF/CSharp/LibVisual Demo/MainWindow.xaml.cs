@@ -210,7 +210,15 @@ namespace LibVisual_Demo
                 await StopEngineAsync();
 
                 await CreateEngineAsync(filename);
-                await _pipeline.StartAsync();
+                // StartAsync returns false (not throws) when a block fails to build, e.g. a model that cannot load.
+                if (!await _pipeline.StartAsync())
+                {
+                    UpdateStatus("Failed to start the pipeline.");
+                    try { await _pipeline.StopAsync(true); _pipeline.ClearBlocks(); } catch (Exception ex) { Debug.WriteLine(ex); }
+                    await StopEngineAsync();
+                    SetIdleUi();
+                    return;
+                }
 
                 btStop.IsEnabled = true;
                 UpdateStatus("Playing.");

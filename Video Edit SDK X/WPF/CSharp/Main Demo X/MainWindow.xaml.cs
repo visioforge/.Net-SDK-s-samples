@@ -42,6 +42,9 @@ namespace VideoEdit_CS_Demo_X
         {
             lbFiles.Items.Clear();
             VideoEdit1.Input_Clear_List();
+
+            lbTransitions.Items.Clear();
+            VideoEdit1.Video_Transition_Clear();
         }
 
         /// <summary>
@@ -598,6 +601,9 @@ namespace VideoEdit_CS_Demo_X
             {
                 ProgressBar1.Value = 0;
                 lbFiles.Items.Clear();
+
+                lbTransitions.Items.Clear();
+                VideoEdit1.Video_Transition_Clear();
 
                 if (e.Successful)
                 {

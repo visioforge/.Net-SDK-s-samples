@@ -244,7 +244,15 @@ namespace MediaBlocks_Virtual_Camera_Demo_WPF
 
             try
             {
-                await _pipeline.StartAsync();
+                // StartAsync returns false (not throws) when a block fails to build, e.g. a model that cannot load.
+                if (!await _pipeline.StartAsync())
+                {
+                    mmLog.Text += "Failed to start the pipeline." + Environment.NewLine;
+                    try { await _pipeline.StopAsync(); _pipeline.ClearBlocks(); } catch (Exception ex) { System.Diagnostics.Debug.WriteLine(ex); }
+                    btStart.IsEnabled = true; btStop.IsEnabled = false;
+                    return;
+                }
+
                 mmLog.Text += "Pipeline started. Virtual camera is now active." + Environment.NewLine;
             }
             catch (Exception ex)

@@ -717,7 +717,18 @@ namespace Audio_Capture
             VideoCapture1.Audio_Effects_Add(-1, AudioEffectType.TrueBass, AUDIO_EFFECT_ID_TRUE_BASS, cbAudTrueBassEnabled.IsChecked == true, TimeSpan.Zero, TimeSpan.Zero);
             VideoCapture1.Audio_Effects_Add(-1, AudioEffectType.Sound3D, AUDIO_EFFECT_ID_SOUND_3D, cbAudSound3DEnabled.IsChecked == true, TimeSpan.Zero, TimeSpan.Zero);
 
-            await VideoCapture1.StartAsync();
+            btStart.IsEnabled = false;
+
+            // StartAsync returns false (not throws) when a block fails to build, e.g. a model that cannot load.
+            if (!await VideoCapture1.StartAsync())
+            {
+                Log("Failed to start the pipeline.");
+                try { await VideoCapture1.StopAsync(); } catch (Exception ex) { Debug.WriteLine(ex); }
+                btStart.IsEnabled = true; btStop.IsEnabled = false;
+                return;
+            }
+
+            btStop.IsEnabled = true;
         }
 
         /// <summary>
@@ -727,7 +738,11 @@ namespace Audio_Capture
         /// <param name="e">Event args.</param>
         private async void btStop_Click(object sender, RoutedEventArgs e)
         {
+            btStop.IsEnabled = false;
+
             await VideoCapture1.StopAsync();
+
+            btStart.IsEnabled = true;
         }
 
         /// <summary>

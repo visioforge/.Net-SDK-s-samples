@@ -226,7 +226,14 @@ namespace Video_From_Images
                     Color.Black);
             }
 
-            await VideoEdit1.StartAsync();
+            // StartAsync returns false (not throws) when a block fails to build, e.g. a model that cannot load.
+            if (!await VideoEdit1.StartAsync())
+            {
+                mmLog.Text += "Failed to start the pipeline." + Environment.NewLine;
+                try { await VideoEdit1.StopAsync(); } catch (Exception ex) { System.Diagnostics.Debug.WriteLine(ex); }
+                btStart.IsEnabled = true; btStop.IsEnabled = false;
+                return;
+            }
         }
 
         private static string[] EnumerateImageFiles(string path)

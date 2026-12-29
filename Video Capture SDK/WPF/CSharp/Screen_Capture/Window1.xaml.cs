@@ -539,10 +539,20 @@ namespace Screen_Capture
             lbLogos.Items.Clear();
             ConfigureVideoEffects();
 
-            await VideoCapture1.StartAsync();
+            btStart.IsEnabled = false;
+
+            // StartAsync returns false (not throws) when a block fails to build, e.g. a model that cannot load.
+            if (!await VideoCapture1.StartAsync())
+            {
+                Log("Failed to start the pipeline.");
+                try { await VideoCapture1.StopAsync(); } catch (Exception ex) { Debug.WriteLine(ex); }
+                btStart.IsEnabled = true; btStop.IsEnabled = false;
+                return;
+            }
 
             tcMain.SelectedIndex = 3;
             tmRecording.Start();
+            btStop.IsEnabled = true;
         }
 
         /// <summary>
@@ -636,9 +646,13 @@ namespace Screen_Capture
         /// <param name="e">The <see cref="RoutedEventArgs"/> instance containing the event data.</param>
         private async void btStop_Click(object sender, RoutedEventArgs e)
         {
+            btStop.IsEnabled = false;
+
             tmRecording.Stop();
 
             await VideoCapture1.StopAsync();
+
+            btStart.IsEnabled = true;
         }
 
         /// <summary>

@@ -19,8 +19,8 @@ We're creating a fully-featured HLS streaming player with:
 
 ## Prerequisites
 
-- .NET 8.0 SDK or later
-- Visual Studio 2022 or VS Code with MAUI workload
+- .NET 10.0 SDK or later
+- Visual Studio 2026 or VS Code with MAUI workload
 - VisioForge Media Blocks SDK license (trial available)
 - Basic knowledge of C# and XAML
 
@@ -228,13 +228,6 @@ graph LR
 
 ## Supported frameworks
 
-* .Net 4.7.2
-* .Net Core 3.1
-* .Net 5
-* .Net 6
-* .Net 7
-* .Net 8
-* .Net 9
 * .Net 10
 
 ## Resources

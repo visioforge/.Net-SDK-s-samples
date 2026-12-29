@@ -175,47 +175,41 @@
                         }
                     case 5:
                         {
-                            var dvOutput = new DVOutput(edOutput.Text);
-                            VideoEdit1.Output_Format = dvOutput;
-                            break;
-                        }
-                    case 6:
-                        {
                             var acmOutput = new WAVOutput(edOutput.Text);
                             VideoEdit1.Output_Format = acmOutput;
                             break;
                         }
-                    case 7:
+                    case 6:
                         {
                             var mp3Output = new MP3Output(edOutput.Text);
                             VideoEdit1.Output_Format = mp3Output;
                             break;
                         }
-                    case 8:
+                    case 7:
                         {
                             var m4aOutput = new M4AOutput(edOutput.Text);
                             VideoEdit1.Output_Format = m4aOutput;
                             break;
                         }
-                    case 9:
+                    case 8:
                         {
                             var wmaOutput = new WMAOutput(edOutput.Text);
                             VideoEdit1.Output_Format = wmaOutput;
                             break;
                         }
-                    case 10:
+                    case 9:
                         {
                             var oggVorbisOutput = new OGGVorbisOutput(edOutput.Text);
                             VideoEdit1.Output_Format = oggVorbisOutput;
                             break;
                         }
-                    case 11:
+                    case 10:
                         {
                             var flacOutput = new FLACOutput(edOutput.Text);
                             VideoEdit1.Output_Format = flacOutput;
                             break;
                         }
-                    case 12:
+                    case 11:
                         {
                             var speexOutput = new SpeexOutput(edOutput.Text);
                             VideoEdit1.Output_Format = speexOutput;

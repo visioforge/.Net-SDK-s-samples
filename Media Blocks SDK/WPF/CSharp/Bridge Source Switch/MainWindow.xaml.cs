@@ -375,11 +375,29 @@ namespace Bridge_Source_Switch
         /// </summary>
         private async void btStart_Click(object sender, RoutedEventArgs e)
         {
+            btStart.IsEnabled = false;
+
             AddSources();
             await AddMainPipelineAsync();
 
-            await _pipelineSource1.StartAsync();
-            await _pipelineMain.StartAsync();
+            // StartAsync returns false (not throws) when a block fails to build, e.g. a model that cannot load.
+            if (!await _pipelineSource1.StartAsync())
+            {
+                Debug.WriteLine("Failed to start the pipeline.");
+                try { await _pipelineSource1.StopAsync(); _pipelineSource1.ClearBlocks(); } catch (Exception ex) { Debug.WriteLine(ex); }
+                await DestroyEnginesAsync();
+                btStart.IsEnabled = true;
+                return;
+            }
+
+            if (!await _pipelineMain.StartAsync())
+            {
+                Debug.WriteLine("Failed to start the pipeline.");
+                try { await _pipelineMain.StopAsync(); _pipelineMain.ClearBlocks(); } catch (Exception ex) { Debug.WriteLine(ex); }
+                await DestroyEnginesAsync();
+                btStart.IsEnabled = true;
+                return;
+            }
         }
 
         /// <summary>
@@ -388,6 +406,7 @@ namespace Bridge_Source_Switch
         private async void btStop_Click(object sender, RoutedEventArgs e)
         {
             await DestroyEnginesAsync();
+            btStart.IsEnabled = true;
         }
 
         /// <summary>
@@ -395,16 +414,48 @@ namespace Bridge_Source_Switch
         /// </summary>
         private async void btSwitch_Click(object sender, RoutedEventArgs e)
         {
+            btSwitch.IsEnabled = false;
+
             if (_pipelineSource1.State == PlaybackState.Play)
             {
                 await _pipelineSource1.StopAsync();
-                await _pipelineSource2.StartAsync();
+
+                // StartAsync returns false (not throws) when a block fails to build, e.g. a model that cannot load.
+                if (!await _pipelineSource2.StartAsync())
+                {
+                    Debug.WriteLine("Failed to start the pipeline.");
+                    try { await _pipelineSource2.StopAsync(); _pipelineSource2.ClearBlocks(); } catch (Exception ex) { Debug.WriteLine(ex); }
+                    if (!await _pipelineSource1.StartAsync())
+                    {
+                        Debug.WriteLine("Failed to start the pipeline.");
+                        try { await _pipelineSource1.StopAsync(); _pipelineSource1.ClearBlocks(); } catch (Exception ex) { Debug.WriteLine(ex); }
+                    }
+
+                    btSwitch.IsEnabled = true;
+                    return;
+                }
             }
             else
             {
                 await _pipelineSource2.StopAsync();
-                await _pipelineSource1.StartAsync();
+
+                // StartAsync returns false (not throws) when a block fails to build, e.g. a model that cannot load.
+                if (!await _pipelineSource1.StartAsync())
+                {
+                    Debug.WriteLine("Failed to start the pipeline.");
+                    try { await _pipelineSource1.StopAsync(); _pipelineSource1.ClearBlocks(); } catch (Exception ex) { Debug.WriteLine(ex); }
+                    if (!await _pipelineSource2.StartAsync())
+                    {
+                        Debug.WriteLine("Failed to start the pipeline.");
+                        try { await _pipelineSource2.StopAsync(); _pipelineSource2.ClearBlocks(); } catch (Exception ex) { Debug.WriteLine(ex); }
+                    }
+
+                    btSwitch.IsEnabled = true;
+                    return;
+                }
             }
+
+            btSwitch.IsEnabled = true;
         }
     }
 }

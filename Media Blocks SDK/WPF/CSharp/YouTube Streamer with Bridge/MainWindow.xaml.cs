@@ -194,7 +194,14 @@ namespace YouTube_Streamer_with_Bridge
             }
 
             await CreatePreviewPipelineAsync();
-            await _pipelinePreview.StartAsync();
+            // StartAsync returns false (not throws) when a block fails to build, e.g. a model that cannot load.
+            if (!await _pipelinePreview.StartAsync())
+            {
+                mmLog.Text += "Failed to start the pipeline." + Environment.NewLine;
+                try { await _pipelinePreview.StopAsync(); _pipelinePreview.ClearBlocks(); } catch (Exception ex) { System.Diagnostics.Debug.WriteLine(ex); }
+                UpdateUI();
+                return;
+            }
 
             _isPreviewRunning = true;
             UpdateUI();
@@ -328,7 +335,13 @@ namespace YouTube_Streamer_with_Bridge
             }
 
             CreateStreamingPipeline();
-            await _pipelineStreaming.StartAsync();
+            // StartAsync returns false (not throws) when a block fails to build, e.g. a model that cannot load.
+            if (!await _pipelineStreaming.StartAsync())
+            {
+                mmLog.Text += "Failed to start the pipeline." + Environment.NewLine;
+                await StopStreamingAsync();
+                return;
+            }
 
             _isStreamingRunning = true;
             UpdateUI();

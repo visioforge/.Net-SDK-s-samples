@@ -1,4 +1,6 @@
-﻿namespace Player_Semantic_Video_Search_X
+﻿using Microsoft.Maui.ApplicationModel;
+
+namespace Player_Semantic_Video_Search_X
 {
     /// <summary>
     /// The app class.
@@ -11,6 +13,7 @@
         public App()
         {
             InitializeComponent();
+            UserAppTheme = AppTheme.Dark;
 
             MainPage = new AppShell();
         }

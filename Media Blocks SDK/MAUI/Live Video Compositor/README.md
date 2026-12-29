@@ -19,7 +19,7 @@ This demo shows how to use the VisioForge Media Blocks SDK to create a live vide
 
 ## Requirements
 
-- .NET 8.0 or later
+- .NET 10.0 or later
 - VisioForge Media Blocks SDK
 - Platform-specific dependencies as specified in the project file
 
@@ -61,13 +61,6 @@ graph LR
 
 ## Supported frameworks
 
-* .Net 4.7.2
-* .Net Core 3.1
-* .Net 5
-* .Net 6
-* .Net 7
-* .Net 8
-* .Net 9
 * .Net 10
 
 ## Platform Notes

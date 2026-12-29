@@ -232,6 +232,8 @@ namespace MediaBlocks_Simple_Player_Core_Demo
 
                 btStart.IsEnabled = false;
 
+                _timer.Stop();
+
                 edLog.Clear();
 
                 await DestroyEngineAsync();
@@ -245,7 +247,19 @@ namespace MediaBlocks_Simple_Player_Core_Demo
                 _simplePlayer.OnError += Player_OnError;
                 _simplePlayer.OnStop += Pipeline_OnStop;
 
-                await _simplePlayer.StartAsync(await UniversalSourceSettings.CreateAsync(new Uri(edFilename.Text)));
+                // StartAsync returns false (not throws) when a block fails to build, e.g. a model that cannot load.
+                if (!await _simplePlayer.StartAsync(await UniversalSourceSettings.CreateAsync(new Uri(edFilename.Text))))
+                {
+                    edLog.Text += "Failed to start the pipeline." + Environment.NewLine;
+                    try { await _simplePlayer.StopAsync(); } catch (Exception ex) { Debug.WriteLine(ex); }
+                    await DestroyEngineAsync();
+
+                    // The previous session's timer stops too.
+                    _timer.Stop();
+                    tbTimeline.Value = 0;
+                    lbTime.Text = "00:00:00 | 00:00:00";
+                    return;
+                }
 
                 _duration = TimeSpan.Zero;
                 _timer.Start();

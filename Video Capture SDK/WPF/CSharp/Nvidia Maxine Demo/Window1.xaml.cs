@@ -491,6 +491,7 @@ namespace Nvidia_Maxine_Demo
             VideoCapture1.Mode = VideoCaptureMode.VideoPreview;
 
             // add effects
+            VideoCapture1.Video_Effects_Enabled = true;
             VideoCapture1.Video_Effects_Clear();
             VideoCapture1.Video_Resize = null;
             VideoCapture1.Video_ResizeOrCrop_Enabled = false;
@@ -541,10 +542,20 @@ namespace Nvidia_Maxine_Demo
                     throw new ArgumentOutOfRangeException();
             }
 
-            await VideoCapture1.StartAsync();
+            btStart.IsEnabled = false;
+
+            // StartAsync returns false (not throws) when a block fails to build, e.g. a model that cannot load.
+            if (!await VideoCapture1.StartAsync())
+            {
+                Log("Failed to start the pipeline.");
+                try { await VideoCapture1.StopAsync(); } catch (Exception ex) { Debug.WriteLine(ex); }
+                btStart.IsEnabled = true; btStop.IsEnabled = false;
+                return;
+            }
 
             tcMain.SelectedIndex = 2;
             tmRecording.Start();
+            btStop.IsEnabled = true;
         }
         
         /// <summary>
@@ -574,9 +585,14 @@ namespace Nvidia_Maxine_Demo
         /// <param name="e">The <see cref="RoutedEventArgs"/> instance containing the event data.</param>
         private async void btStop_Click(object sender, RoutedEventArgs e)
         {
+            btStop.IsEnabled = false;
+
             tmRecording.Stop();
 
-            await VideoCapture1.StopAsync();        }
+            await VideoCapture1.StopAsync();
+
+            btStart.IsEnabled = true;
+        }
 
         /// <summary>
         /// Cb video effect selection changed.
@@ -623,8 +639,8 @@ namespace Nvidia_Maxine_Demo
                     {
                         gdDenoise.Visibility = Visibility.Collapsed;
                         gdArtifactReduction.Visibility = Visibility.Collapsed;
-                        gdSuperResolution.Visibility = Visibility.Visible;
-                        gdUpscale.Visibility = Visibility.Collapsed;
+                        gdSuperResolution.Visibility = Visibility.Collapsed;
+                        gdUpscale.Visibility = Visibility.Visible;
                         // gdAIGS.Visibility = Visibility.Collapsed;
                     }
                     break;
@@ -632,8 +648,8 @@ namespace Nvidia_Maxine_Demo
                     {
                         gdDenoise.Visibility = Visibility.Collapsed;
                         gdArtifactReduction.Visibility = Visibility.Collapsed;
-                        gdSuperResolution.Visibility = Visibility.Collapsed;
-                        gdUpscale.Visibility = Visibility.Visible;
+                        gdSuperResolution.Visibility = Visibility.Visible;
+                        gdUpscale.Visibility = Visibility.Collapsed;
                         // gdAIGS.Visibility = Visibility.Collapsed;
                     }
                     break;

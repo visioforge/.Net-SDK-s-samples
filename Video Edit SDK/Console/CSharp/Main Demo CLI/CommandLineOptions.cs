@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 
 namespace VE_Main_Demo_CLI
 {
@@ -16,40 +17,36 @@ namespace VE_Main_Demo_CLI
         [Option(
             'i',
             "in1",
-            Separator = ':',
             Required = true,
-            HelpText = "Input video file 1. Value is \"filename:type\" or \"filename:type:start_time:stop_time:timeline_position\" (time in milliseconds, '-1' to add entire file, type is 'a' for audio, 'v' for video, 'x' to add video and audio).")]
-        public string[] InputFile1 { get; set; }
+            HelpText = "Input video file 1. Value is \"filename\" type [start_time stop_time timeline_position] or \"filename:type[:start_time:stop_time:timeline_position]\" (time in milliseconds; start_time and stop_time '-1' for the entire file, stop_time '-1' runs from start_time to the end; type is 'a' for audio, 'v' for video, 'x' to add video and audio; timeline_position '-1' appends to the end, and with 'x' video and audio are appended each to the end of its own stream group - pass a timeline_position to start both together).")]
+        public IEnumerable<string> InputFile1 { get; set; }
 
         /// <summary>
         /// Gets or sets the second input file.
         /// </summary>
         [Option(
             "in2",
-            Separator = ':',
             Required = false,
-            HelpText = "Input video file 2. Value is \"filename type\" or \"filename type start_time stop_time timeline_position\" (time in milliseconds, '-1' to add entire file, type is 'a' for audio, 'v' for video, 'x' to add video and audio).")]
-        public string[] InputFile2 { get; set; }
+            HelpText = "Input video file 2. Value is \"filename\" type [start_time stop_time timeline_position] or \"filename:type[:start_time:stop_time:timeline_position]\" (time in milliseconds; start_time and stop_time '-1' for the entire file, stop_time '-1' runs from start_time to the end; type is 'a' for audio, 'v' for video, 'x' to add video and audio; timeline_position '-1' appends to the end, and with 'x' video and audio are appended each to the end of its own stream group - pass a timeline_position to start both together).")]
+        public IEnumerable<string> InputFile2 { get; set; }
 
         /// <summary>
         /// Gets or sets the third input file.
         /// </summary>
         [Option(
             "in3",
-            Separator = ':',
             Required = false,
-            HelpText = "Input video file 3. Value is \"filename type\" or \"filename type start_time stop_time timeline_position\" (time in milliseconds, '-1' to add entire file, type is 'a' for audio, 'v' for video, 'x' to add video and audio).")]
-        public string[] InputFile3 { get; set; }
+            HelpText = "Input video file 3. Value is \"filename\" type [start_time stop_time timeline_position] or \"filename:type[:start_time:stop_time:timeline_position]\" (time in milliseconds; start_time and stop_time '-1' for the entire file, stop_time '-1' runs from start_time to the end; type is 'a' for audio, 'v' for video, 'x' to add video and audio; timeline_position '-1' appends to the end, and with 'x' video and audio are appended each to the end of its own stream group - pass a timeline_position to start both together).")]
+        public IEnumerable<string> InputFile3 { get; set; }
 
         /// <summary>
         /// Gets or sets the fourth input file.
         /// </summary>
         [Option(
             "in4",
-            Separator = ':',
             Required = false,
-            HelpText = "Input video file 4. Value is \"filename type\" or \"filename type start_time stop_time timeline_position\" (time in milliseconds, '-1' to add entire file, type is 'a' for audio, 'v' for video, 'x' to add video and audio).")]
-        public string[] InputFile4 { get; set; }
+            HelpText = "Input video file 4. Value is \"filename\" type [start_time stop_time timeline_position] or \"filename:type[:start_time:stop_time:timeline_position]\" (time in milliseconds; start_time and stop_time '-1' for the entire file, stop_time '-1' runs from start_time to the end; type is 'a' for audio, 'v' for video, 'x' to add video and audio; timeline_position '-1' appends to the end, and with 'x' video and audio are appended each to the end of its own stream group - pass a timeline_position to start both together).")]
+        public IEnumerable<string> InputFile4 { get; set; }
 
         /// <summary>
         /// Gets or sets the output file.
@@ -69,7 +66,6 @@ namespace VE_Main_Demo_CLI
         [Option(
             'r',
             "resize",
-            Separator = ':',
             Required = false,
             HelpText = "Resize option. Format is \"width:height\"")]
         public string Resize { get; set; }

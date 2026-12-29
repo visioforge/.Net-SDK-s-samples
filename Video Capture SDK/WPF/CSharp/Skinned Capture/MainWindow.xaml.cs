@@ -193,7 +193,13 @@ namespace Skinned_Capture
 
             _cameraIndex++;
 
-            await VideoCapture1.StartAsync();
+            // StartAsync returns false (not throws) when a block fails to build, e.g. a model that cannot load.
+            if (!await VideoCapture1.StartAsync())
+            {
+                System.Diagnostics.Debug.WriteLine("Failed to start the pipeline.");
+                try { await VideoCapture1.StopAsync(); } catch (Exception ex) { System.Diagnostics.Debug.WriteLine(ex); }
+                return;
+            }
         }
 
         /// <summary>

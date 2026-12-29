@@ -358,13 +358,26 @@ namespace File_to_NDI_Demo
                 _pipelineNDI.Debug_Mode = cbDebugMode.IsChecked == true;
 
                 // Start source pipeline first (creates interaudiosink/intervideosink on channels)
-                await _pipelineSource.StartAsync();
+                // StartAsync returns false (not throws) when a block fails to build, e.g. a model that cannot load.
+                if (!await _pipelineSource.StartAsync())
+                {
+                    edLog.Text += "Failed to start the pipeline." + Environment.NewLine;
+                    try { await _pipelineSource.StopAsync(); _pipelineSource.ClearBlocks(); } catch (Exception ex) { Debug.WriteLine(ex); }
+                    await StopEngineAsync();
+                    return;
+                }
 
                 // Brief delay to let bridge sinks initialize and accept first buffers
                 await Task.Delay(100);
 
                 // Then start NDI pipeline (interaudiosrc can now find existing surface with data)
-                await _pipelineNDI.StartAsync();
+                if (!await _pipelineNDI.StartAsync())
+                {
+                    edLog.Text += "Failed to start the pipeline." + Environment.NewLine;
+                    try { await _pipelineNDI.StopAsync(); _pipelineNDI.ClearBlocks(); } catch (Exception ex) { Debug.WriteLine(ex); }
+                    await StopEngineAsync();
+                    return;
+                }
 
                 _duration = TimeSpan.Zero;
                 _timer.Start();

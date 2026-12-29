@@ -636,6 +636,9 @@ namespace Live_Video_Compositor_Demo
             // StartAsync pipeline transition is still in flight.
             btStart.IsEnabled = false;
             btStop.IsEnabled = false;
+            btStartOutput.IsEnabled = false;
+            btStopOutput.IsEnabled = false;
+            bool started = false;
             try
             {
                 _compositor.Settings.VideoView = VideoView1;
@@ -659,7 +662,15 @@ namespace Live_Video_Compositor_Demo
                 _compositor.Settings.AudioOutput = new AudioRendererBlock(audioRenderer);
                 (previousAudioOutput as IDisposable)?.Dispose();
 
-                await _compositor.StartAsync();
+                // StartAsync returns false (not throws) when a block fails to build, e.g. a model that cannot load.
+                if (!await _compositor.StartAsync())
+                {
+                    mmLog.AppendText("Failed to start the pipeline." + Environment.NewLine);
+                    try { await _compositor.StopAsync(); } catch (Exception ex) { Debug.WriteLine(ex); }
+                    return;
+                }
+
+                started = true;
 
                 volumeMeterL.Start();
                 volumeMeterR.Start();
@@ -672,8 +683,10 @@ namespace Live_Video_Compositor_Demo
             }
             finally
             {
-                btStart.IsEnabled = true;
+                btStart.IsEnabled = !started;
                 btStop.IsEnabled = true;
+                btStartOutput.IsEnabled = true;
+                btStopOutput.IsEnabled = true;
             }
         }
 
@@ -693,6 +706,8 @@ namespace Live_Video_Compositor_Demo
             // StopAsync pipeline transition is still in flight.
             btStart.IsEnabled = false;
             btStop.IsEnabled = false;
+            btStartOutput.IsEnabled = false;
+            btStopOutput.IsEnabled = false;
             try
             {
                 // tmRecording may have been disposed+nulled by Window_Closing before a queued click arrives.
@@ -727,6 +742,8 @@ namespace Live_Video_Compositor_Demo
             {
                 btStart.IsEnabled = true;
                 btStop.IsEnabled = true;
+                btStartOutput.IsEnabled = true;
+                btStopOutput.IsEnabled = true;
             }
         }
 
@@ -2043,11 +2060,29 @@ namespace Live_Video_Compositor_Demo
                         return;
                     }
 
-                    await output.StartAsync();
+                    // A playing output ignores Start: StartAsync returns false and the branch below would stop it.
+                    if (output.Pipeline != null && output.Pipeline.State == PlaybackState.Play)
+                    {
+                        return;
+                    }
+
+                    btStartOutput.IsEnabled = false;
+
+                    // StartAsync returns false (not throws) when a block fails to build, e.g. a model that cannot load.
+                    if (!await output.StartAsync())
+                    {
+                        mmLog.AppendText("Failed to start the pipeline." + Environment.NewLine);
+                        try { await output.StopAsync(); } catch (Exception ex) { Debug.WriteLine(ex); }
+                        btStartOutput.IsEnabled = true;
+                        return;
+                    }
+
+                    btStartOutput.IsEnabled = true;
                 }
             }
             catch (Exception ex)
             {
+                btStartOutput.IsEnabled = true;
                 Debug.WriteLine(ex);
             }
         }

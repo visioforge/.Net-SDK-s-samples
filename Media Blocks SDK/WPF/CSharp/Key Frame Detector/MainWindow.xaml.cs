@@ -197,7 +197,14 @@ namespace key_frame_detector_mb
                 _pipeline.Connect(keyFrameDetector.Output, videoNullRenderer.Input);
 
                 // run pipeline
-                await _pipeline.StartAsync();
+                // StartAsync returns false (not throws) when a block fails to build, e.g. a model that cannot load.
+                if (!await _pipeline.StartAsync())
+                {
+                    Debug.WriteLine("Failed to start the pipeline.");
+                    try { await _pipeline.StopAsync(); _pipeline.ClearBlocks(); } catch (Exception ex) { Debug.WriteLine(ex); }
+                    btStart.IsEnabled = true; btStop.IsEnabled = false;
+                    return;
+                }
 
                 btStart.IsEnabled = false;
                 btStop.IsEnabled = true;

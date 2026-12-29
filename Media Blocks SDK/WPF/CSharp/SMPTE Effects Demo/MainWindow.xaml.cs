@@ -374,7 +374,16 @@ namespace MediaBlocks_SMPTE_Effects_Demo_WPF
                 return;
             }
 
-            await _pipeline.StartAsync();
+            // StartAsync returns false (not throws) when a block fails to build, e.g. a model that cannot load.
+            if (!await _pipeline.StartAsync())
+            {
+                AddToLog("Failed to start the pipeline.");
+                try { await _pipeline.StopAsync(); _pipeline.ClearBlocks(); } catch (Exception ex) { System.Diagnostics.Debug.WriteLine(ex); }
+                await StopEngineAsync();
+                _isPlaying = false;
+                UpdateUI();
+                return;
+            }
 
             _isPlaying = true;
             _duration = TimeSpan.Zero;

@@ -463,6 +463,7 @@ namespace MPEG_TS_Player_Demo
         private async Task RestartPlayback()
         {
             edLog.Clear();
+            _timer.Stop();
 
             await StopEngineAsync();
 
@@ -477,7 +478,19 @@ namespace MPEG_TS_Player_Demo
 
             _pipeline.Debug_Mode = cbDebugMode.IsChecked == true;
 
-            await _pipeline.StartAsync();
+            // StartAsync returns false (not throws) when a block fails to build, e.g. a model that cannot load.
+            if (!await _pipeline.StartAsync())
+            {
+                edLog.Text += "Failed to start the pipeline." + Environment.NewLine;
+                try { await _pipeline.StopAsync(); _pipeline.ClearBlocks(); } catch (Exception ex) { Debug.WriteLine(ex); }
+                await StopEngineAsync();
+
+                // The previous session's timer stops too.
+                _timer.Stop();
+                tbTimeline.Value = 0;
+                lbTime.Text = "00:00:00 | 00:00:00";
+                return;
+            }
 
             _duration = TimeSpan.Zero;
             _timer.Start();

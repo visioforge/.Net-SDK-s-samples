@@ -72,7 +72,7 @@ graph LR
 
 ### From Visual Studio
 
-1. Open the solution in Visual Studio 2022.
+1. Open the solution in Visual Studio 2026.
 2. Select your target platform (Windows, Android, iOS, etc.).
 3. Build and run.
 

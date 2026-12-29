@@ -47,7 +47,7 @@
                 </Grid.ColumnDefinitions>
 
                 <Label x:Name="lbIndex" Grid.Column="0" Text="Indexed frames: 0" VerticalOptions="Center" FontSize="14" FontAttributes="Bold" TextColor="#4CAF50" />
-                <Button x:Name="btStartStop" Grid.Column="1" Text="START" Clicked="btStartStop_Clicked" BackgroundColor="#4CAF50" />
+                <Button x:Name="btStartStop" Grid.Column="1" Text="START" Clicked="btStartStop_Clicked" BackgroundColor="#4CAF50" TextColor="#06121F" />
             </Grid>
 
             <!-- Query row -->

@@ -873,7 +873,7 @@ namespace Main_Demo
             settings.AudioCapture = cbIPAudioCapture.IsChecked == true;
             settings.Login = edIPLogin.Text;
             settings.Password = edIPPassword.Password;
-            settings.ForcedFramerate = new VideoFrameRate(Convert.ToInt32(edIPForcedFramerate.Text));
+            settings.ForcedFramerate = new VideoFrameRate(Convert.ToDouble(edIPForcedFramerate.Text.Replace(',', '.'), CultureInfo.InvariantCulture));
             settings.ForcedFramerate_InstanceID = edIPForcedFramerateID.Text[0];
             settings.Debug_Enabled = cbDebugMode.IsChecked == true;
             settings.Debug_Filename = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "VisioForge", "ip_cam_log.txt");

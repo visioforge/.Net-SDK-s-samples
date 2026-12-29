@@ -289,7 +289,13 @@ namespace MediaBlocks_ChromaKey_Demo_WPF
                 BuildPipeline();
 
                 // Start pipeline
-                await _pipeline.StartAsync();
+                // StartAsync returns false (not throws) when a block fails to build, e.g. a model that cannot load.
+                if (!await _pipeline.StartAsync())
+                {
+                    LogMessage("Failed to start the pipeline.");
+                    await StopPipeline();
+                    return;
+                }
 
                 _timer.Start();
 

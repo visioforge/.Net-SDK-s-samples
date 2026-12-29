@@ -112,7 +112,7 @@ namespace multiple_ap_cams
 
             if (cbFrameRate1.SelectedIndex != -1)
             {
-                VideoCapture1.Video_CaptureDevice.FrameRate = new VideoFrameRate(Convert.ToInt32(cbFrameRate1.Text));
+                VideoCapture1.Video_CaptureDevice.FrameRate = new VideoFrameRate(Convert.ToDouble(cbFrameRate1.Text));
             }
             else
             {

@@ -2510,7 +2510,7 @@ namespace VideoCapture_CSharp_Demo
             settings.AudioCapture = cbIPAudioCapture.Checked;
             settings.Login = edIPLogin.Text;
             settings.Password = edIPPassword.Text;
-            settings.ForcedFramerate = new VideoFrameRate(Convert.ToInt32(edIPForcedFramerate.Text));
+            settings.ForcedFramerate = new VideoFrameRate(Convert.ToDouble(edIPForcedFramerate.Text.Replace(',', '.'), CultureInfo.InvariantCulture));
             settings.ForcedFramerate_InstanceID = edIPForcedFramerateID.Text[0];
             settings.Debug_Enabled = cbDebugMode.Checked;
             settings.Debug_Filename = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyVideos), "ip_cam_log.txt");
@@ -2605,7 +2605,7 @@ namespace VideoCapture_CSharp_Demo
                 settings.DisplayIndex = Convert.ToInt32(cbScreenCaptureDisplayIndex.Text);
             }
 
-            settings.FrameRate = new VideoFrameRate(Convert.ToInt32(edScreenFrameRate.Text));
+            settings.FrameRate = new VideoFrameRate(Convert.ToDouble(edScreenFrameRate.Text.Replace(',', '.'), CultureInfo.InvariantCulture));
 
             settings.GrabMouseCursor = cbScreenCapture_GrabMouseCursor.Checked;
             settings.MouseHighlight = cbScreenCapture_HighlightMouseCursor.Checked;

@@ -214,6 +214,8 @@ namespace TS_Analyzer_CLI
                         Console.WriteLine($"    P{priority} {check.Name}: {check.Count}");
                     }
                 }
+
+                Console.WriteLine($"    Not measured: {string.Join(", ", tr.NotMeasured)}");
             }
 
             // EPG events, when EPG parsing produced any.

@@ -423,7 +423,8 @@ namespace OCR_Text_Recognition_Demo
                     return;
                 }
 
-                _videoRenderer = new VideoRendererBlock(_pipeline, VideoView1) { IsSync = false };
+                // A file is paced by the renderer clock so the detector gets frames across the whole clip; a live source needs no pacing.
+                _videoRenderer = new VideoRendererBlock(_pipeline, VideoView1) { IsSync = rbFile.IsChecked == true };
 
                 var useAngle = cbUseAngle.IsChecked == true;
 

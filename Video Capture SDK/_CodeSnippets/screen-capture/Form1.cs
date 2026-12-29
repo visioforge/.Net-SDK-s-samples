@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Globalization;
 using System.Linq;
 using System.Windows.Forms;
 
@@ -92,7 +93,7 @@ namespace screen_capture
             screenSource.Right = Convert.ToInt32(edScreenRight.Text);
 
             screenSource.DisplayIndex = Convert.ToInt32(cbScreenCaptureDisplayIndex.Text);
-            screenSource.FrameRate = new VideoFrameRate(Convert.ToInt32(edScreenFrameRate.Text));
+            screenSource.FrameRate = new VideoFrameRate(Convert.ToDouble(edScreenFrameRate.Text.Replace(',', '.'), CultureInfo.InvariantCulture));
             screenSource.GrabMouseCursor = cbScreenCapture_GrabMouseCursor.Checked;
             screenSource.AllowDesktopDuplicationEngine = cbScreenCapture_DesktopDuplication.Checked;
             VideoCapture1.Screen_Capture_Source = screenSource;

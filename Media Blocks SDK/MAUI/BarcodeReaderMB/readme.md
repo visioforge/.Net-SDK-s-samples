@@ -32,7 +32,7 @@ This cross-platform MAUI application demonstrates real-time barcode and QR code 
 
 ## Requirements
 
-- .NET 9
+- .NET 10
 - Supported platforms:
   - Windows 10 (19041) or later
   - Android 6.0 (API 23) or later
@@ -106,23 +106,23 @@ _barcodeDetector.OnBarcodeDetected += BarcodeDetector_OnBarcodeDetected;
 ## Building and Running
 
 ### From Visual Studio
-1. Open the solution in Visual Studio 2022
+1. Open the solution in Visual Studio 2026
 2. Select your target platform (Windows, Android, iOS, etc.)
 3. Build and run
 
 ### From Command Line
 ```bash
 # For Windows
-dotnet build -f net9.0-windows10.0.19041.0
+dotnet build -f net10.0-windows10.0.19041.0
 
 # For Android
-dotnet build -f net9.0-android
+dotnet build -f net10.0-android
 
 # For iOS
-dotnet build -f net9.0-ios
+dotnet build -f net10.0-ios
 
 # For macOS
-dotnet build -f net9.0-maccatalyst
+dotnet build -f net10.0-maccatalyst
 ```
 
 ## Troubleshooting
@@ -158,7 +158,6 @@ graph LR
 
 ## Supported Frameworks
 
-- .NET 9
 - .NET 10
 
 ---

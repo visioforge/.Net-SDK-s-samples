@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -299,7 +300,7 @@ namespace Video_Compositor_Demo
             {
                 var src = new CompositorSource();
                 var imageSettings = new ImageVideoSourceSettings(dlg.FileName);
-                imageSettings.FrameRate = new VideoFrameRate(Convert.ToInt32(edFrameRate.Text));
+                imageSettings.FrameRate = new VideoFrameRate(Convert.ToDouble(edFrameRate.Text.Replace(',', '.'), CultureInfo.InvariantCulture));
                 src.CreateSource = () => new ImageVideoSourceBlock(imageSettings);
                 src.Rectangle = new Rect(Convert.ToInt32(edRectLeft.Text), Convert.ToInt32(edRectTop.Text), Convert.ToInt32(edRectRight.Text), Convert.ToInt32(edRectBottom.Text));
                 src.DisplayName = $"Image [{System.IO.Path.GetFileName(dlg.FileName)}]";
@@ -424,15 +425,15 @@ namespace Video_Compositor_Demo
 
                 if (cbMixerType.SelectedIndex == 0)
                 {
-                    videoMixerSettings = new VideoMixerSettings(Convert.ToInt32(edWidth.Text), Convert.ToInt32(edHeight.Text), new VideoFrameRate(Convert.ToInt32(edFrameRate.Text)));
+                    videoMixerSettings = new VideoMixerSettings(Convert.ToInt32(edWidth.Text), Convert.ToInt32(edHeight.Text), new VideoFrameRate(Convert.ToDouble(edFrameRate.Text.Replace(',', '.'), CultureInfo.InvariantCulture)));
                 }
                 else if (cbMixerType.SelectedIndex == 1)
                 {
-                    videoMixerSettings = new D3D11VideoCompositorSettings(Convert.ToInt32(edWidth.Text), Convert.ToInt32(edHeight.Text), new VideoFrameRate(Convert.ToInt32(edFrameRate.Text)));
+                    videoMixerSettings = new D3D11VideoCompositorSettings(Convert.ToInt32(edWidth.Text), Convert.ToInt32(edHeight.Text), new VideoFrameRate(Convert.ToDouble(edFrameRate.Text.Replace(',', '.'), CultureInfo.InvariantCulture)));
                 }
                 else
                 {
-                    videoMixerSettings = new GLVideoMixerSettings(Convert.ToInt32(edWidth.Text), Convert.ToInt32(edHeight.Text), new VideoFrameRate(Convert.ToInt32(edFrameRate.Text)));
+                    videoMixerSettings = new GLVideoMixerSettings(Convert.ToInt32(edWidth.Text), Convert.ToInt32(edHeight.Text), new VideoFrameRate(Convert.ToDouble(edFrameRate.Text.Replace(',', '.'), CultureInfo.InvariantCulture)));
                 }
 
                 uint i = 0;
@@ -529,7 +530,14 @@ namespace Video_Compositor_Demo
                     }
                 }
 
-                await _pipeline.StartAsync();
+                // StartAsync returns false (not throws) when a block fails to build, e.g. a model that cannot load.
+                if (!await _pipeline.StartAsync())
+                {
+                    LogMessage("Failed to start the pipeline.", LogLevel.Error);
+                    try { await _pipeline.StopAsync(); _pipeline.ClearBlocks(); } catch (Exception ex) { Debug.WriteLine(ex); }
+                    await DestroyEngineAsync();
+                    return;
+                }
 
                 //_pipeline.SavePipeline("compositor");
 

@@ -11,6 +11,7 @@ namespace VE_Main_Demo_CLI
     using VisioForge.Core.Types.VideoEffects;
     using CommandLine;
     using System.Collections.Generic;
+    using System.Linq;
 
     /// <summary>
     /// Represents the main program for the Video Edit CLI demo.
@@ -49,10 +50,18 @@ namespace VE_Main_Demo_CLI
                     return false;
                 }
 
-                src = new VideoSource(
-                    option[0],
-                    new[] { new FileSegment(TimeSpan.FromMilliseconds(startMs), TimeSpan.FromMilliseconds(endMs)) });
-                core.Input_AddVideoFile(src, TimeSpan.FromMilliseconds(insertMs));
+                if (startMs == -1 && endMs != -1)
+                {
+                    Console.WriteLine("Start time -1 requires stop time -1 in video source option.");
+                    return false;
+                }
+
+                // -1 means the entire file or the end of the stream; the engine reads only null as the open value.
+                var segment = startMs == -1
+                    ? new FileSegment(null, null)
+                    : new FileSegment(TimeSpan.FromMilliseconds(startMs), endMs == -1 ? (TimeSpan?)null : TimeSpan.FromMilliseconds(endMs));
+                src = new VideoSource(option[0], new[] { segment });
+                core.Input_AddVideoFile(src, insertMs == -1 ? (TimeSpan?)null : TimeSpan.FromMilliseconds(insertMs));
             }
             else
             {
@@ -95,10 +104,18 @@ namespace VE_Main_Demo_CLI
                     return false;
                 }
 
-                src = new AudioSource(
-                    option[0],
-                    new[] { new FileSegment(TimeSpan.FromMilliseconds(startMs), TimeSpan.FromMilliseconds(endMs)) });
-                core.Input_AddAudioFile(src, TimeSpan.FromMilliseconds(insertMs));
+                if (startMs == -1 && endMs != -1)
+                {
+                    Console.WriteLine("Start time -1 requires stop time -1 in audio source option.");
+                    return false;
+                }
+
+                // -1 means the entire file or the end of the stream; the engine reads only null as the open value.
+                var segment = startMs == -1
+                    ? new FileSegment(null, null)
+                    : new FileSegment(TimeSpan.FromMilliseconds(startMs), endMs == -1 ? (TimeSpan?)null : TimeSpan.FromMilliseconds(endMs));
+                src = new AudioSource(option[0], new[] { segment });
+                core.Input_AddAudioFile(src, insertMs == -1 ? (TimeSpan?)null : TimeSpan.FromMilliseconds(insertMs));
             }
             else
             {
@@ -107,6 +124,52 @@ namespace VE_Main_Demo_CLI
             }
 
             return true;
+        }
+
+        /// <summary>
+        /// Expands the single-argument form "filename:type[:start_time:stop_time:timeline_position]" into separate tokens.
+        /// </summary>
+        /// <param name="option">The option values parsed by the command line parser.</param>
+        /// <returns>The source option as separate tokens.</returns>
+        private static string[] ExpandSourceOption(IEnumerable<string> option)
+        {
+            var tokens = option == null ? new string[0] : option.ToArray();
+            if (tokens.Length != 1)
+            {
+                return tokens;
+            }
+
+            var parts = tokens[0].Split(':');
+            var typeIndex = parts.Length - 1;
+            if (!IsSourceType(parts[typeIndex]))
+            {
+                // "type" is the fourth token from the end when the time values are present.
+                typeIndex -= 3;
+                if (typeIndex < 0 || !IsSourceType(parts[typeIndex]))
+                {
+                    return tokens;
+                }
+            }
+
+            var result = new string[1 + parts.Length - typeIndex];
+            result[0] = string.Join(":", parts, 0, typeIndex);
+            if (result[0].Length == 0)
+            {
+                return tokens;
+            }
+
+            Array.Copy(parts, typeIndex, result, 1, parts.Length - typeIndex);
+            return result;
+        }
+
+        /// <summary>
+        /// Checks whether the value is a source type token.
+        /// </summary>
+        /// <param name="value">The token to check.</param>
+        /// <returns>True for 'v', 'a' or 'x'.</returns>
+        private static bool IsSourceType(string value)
+        {
+            return value == "v" || value == "a" || value == "x";
         }
 
         /// <summary>
@@ -169,7 +232,10 @@ namespace VE_Main_Demo_CLI
         static void HandleParseError(IEnumerable<Error> errs)
         {
             Console.WriteLine("Wrong arguments. Press any key to exit...");
-            Console.ReadKey();
+            if (!Console.IsInputRedirected)
+            {
+                Console.ReadKey();
+            }
         }
 
         /// <summary>
@@ -206,16 +272,16 @@ namespace VE_Main_Demo_CLI
             }
 
             // add source files
-            if (!AddSources(options.InputFile1, core))
+            if (!AddSources(ExpandSourceOption(options.InputFile1), core))
             {
                 Console.WriteLine("Failed to add primary input file.");
                 core.Dispose();
                 return;
             }
 
-            if (options.InputFile2 != null)
+            if (options.InputFile2 != null && options.InputFile2.Any(v => !string.IsNullOrWhiteSpace(v)))
             {
-                if (!AddSources(options.InputFile2, core))
+                if (!AddSources(ExpandSourceOption(options.InputFile2), core))
                 {
                     Console.WriteLine("Failed to add input file 2.");
                     core.Dispose();
@@ -223,9 +289,9 @@ namespace VE_Main_Demo_CLI
                 }
             }
 
-            if (options.InputFile3 != null)
+            if (options.InputFile3 != null && options.InputFile3.Any(v => !string.IsNullOrWhiteSpace(v)))
             {
-                if (!AddSources(options.InputFile3, core))
+                if (!AddSources(ExpandSourceOption(options.InputFile3), core))
                 {
                     Console.WriteLine("Failed to add input file 3.");
                     core.Dispose();
@@ -233,9 +299,9 @@ namespace VE_Main_Demo_CLI
                 }
             }
 
-            if (options.InputFile4 != null)
+            if (options.InputFile4 != null && options.InputFile4.Any(v => !string.IsNullOrWhiteSpace(v)))
             {
-                if (!AddSources(options.InputFile4, core))
+                if (!AddSources(ExpandSourceOption(options.InputFile4), core))
                 {
                     Console.WriteLine("Failed to add input file 4.");
                     core.Dispose();
@@ -336,7 +402,10 @@ namespace VE_Main_Demo_CLI
 
             core.Start();
 
-            Console.ReadKey();
+            if (!Console.IsInputRedirected)
+            {
+                Console.ReadKey();
+            }
 
             core.Stop();
             core.Dispose();

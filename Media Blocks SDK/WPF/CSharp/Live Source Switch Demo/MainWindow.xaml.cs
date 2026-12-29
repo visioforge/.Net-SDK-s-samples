@@ -188,7 +188,14 @@ namespace Live_Source_Switch_Demo
 
                 _pipeline.Connect(_switch.Output, _videoRenderer.Input);
 
-                await _pipeline.StartAsync();
+                // StartAsync returns false (not throws) when a block fails to build, e.g. a model that cannot load.
+                if (!await _pipeline.StartAsync())
+                {
+                    mmLog.Text += "Failed to start the pipeline." + Environment.NewLine;
+                    try { await _pipeline.StopAsync(); _pipeline.ClearBlocks(); } catch (Exception ex) { Debug.WriteLine(ex); }
+                    await DestroyEnginesAsync();
+                    return;
+                }
             }
             catch (Exception ex)
             {

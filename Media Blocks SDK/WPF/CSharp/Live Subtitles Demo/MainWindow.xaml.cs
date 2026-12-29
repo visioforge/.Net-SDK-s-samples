@@ -539,7 +539,15 @@ namespace Live_Subtitles_Demo
 
                 // Mark running before StartAsync: a short file can EOS the moment it reaches PLAYING.
                 _running = true;
-                await _pipeline.StartAsync();
+                // StartAsync returns false (not throws) when a block fails to build, e.g. a model that cannot load.
+                if (!await _pipeline.StartAsync())
+                {
+                    _running = false;
+                    Log("Failed to start the pipeline.");
+                    await TeardownPipelineAsync();
+                    btStart.IsEnabled = true; btStop.IsEnabled = false;
+                    return;
+                }
 
                 Log(realTime
                     ? "Mode: real-time playback (1x, audible audio)."

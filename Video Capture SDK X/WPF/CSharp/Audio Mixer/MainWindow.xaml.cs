@@ -348,7 +348,14 @@ namespace Audio_Mixer_MB
                 _core.Outputs_Add(mp3Output);
             }
 
-            await _core.StartAsync();
+            // StartAsync returns false (not throws) when a block fails to build, e.g. a model that cannot load.
+            if (!await _core.StartAsync())
+            {
+                Log("Failed to start the pipeline.");
+                try { await _core.StopAsync(); } catch (Exception ex) { Debug.WriteLine(ex); }
+                await DestroyPipelineAsync();
+                return;
+            }
 
             tmRecording.Start();
         }

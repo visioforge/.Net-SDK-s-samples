@@ -32,7 +32,7 @@ Esta aplicación multiplataforma MAUI demuestra la detección de códigos de bar
 
 ## Requisitos
 
-- .NET 9
+- .NET 10
 - Plataformas soportadas:
   - Windows 10 (19041) o posterior
   - Android 6.0 (API 23) o posterior
@@ -106,23 +106,23 @@ _barcodeDetector.OnBarcodeDetected += BarcodeDetector_OnBarcodeDetected;
 ## Compilación y ejecución
 
 ### Desde Visual Studio
-1. Abra la solución en Visual Studio 2022
+1. Abra la solución en Visual Studio 2026
 2. Seleccione su plataforma objetivo (Windows, Android, iOS, etc.)
 3. Compile y ejecute
 
 ### Desde línea de comandos
 ```bash
 # Para Windows
-dotnet build -f net9.0-windows10.0.19041.0
+dotnet build -f net10.0-windows10.0.19041.0
 
 # Para Android
-dotnet build -f net9.0-android
+dotnet build -f net10.0-android
 
 # Para iOS
-dotnet build -f net9.0-ios
+dotnet build -f net10.0-ios
 
 # Para macOS
-dotnet build -f net9.0-maccatalyst
+dotnet build -f net10.0-maccatalyst
 ```
 
 ## Solución de problemas
@@ -158,7 +158,6 @@ graph LR
 
 ## Frameworks soportados
 
-- .NET 9
 - .NET 10
 
 ---
