@@ -510,14 +510,15 @@ namespace Multiple_Encoders
 
             var filename = Path.Combine(edOutputFolder.Text, $"output_{slot + 1}.mp4");
             var mp4Output = recordAudio
-                ? new MP4Output(filename, new NVENCH264EncoderSettings(), new AVENCAACEncoderSettings())
-                : new MP4Output(filename, new NVENCH264EncoderSettings());
+                ? new MP4Output(filename, encoderFactory(), new AVENCAACEncoderSettings())
+                : new MP4Output(filename, encoderFactory());
 
             core.Outputs_Clear();
             core.Outputs_Add(mp4Output, autostart: true);
 
-            // StartAsync returns false (not throws) when a block fails to build, e.g. a model that cannot load.
-            if (!await core.StartAsync())
+            // StartAsync returns false (not throws) when a block fails to build, e.g. a model that cannot load;
+            // an output that failed to start leaves it true, so check the output's state too.
+            if (!await core.StartAsync() || !core.IsCaptureStarted(0))
             {
                 Log($"[Pipeline {slot + 1}] Failed to start the pipeline.");
                 try { await core.StopAsync(); } catch (Exception ex) { Log($"[Pipeline {slot + 1}] Stop error: {ex.Message}"); }

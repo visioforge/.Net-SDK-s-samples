@@ -64,11 +64,16 @@ namespace EncoderConcurrencyTestX
                 _core.Outputs_Clear();
                 _core.Outputs_Add(output, autostart: true);
 
-                var started = await _core.StartAsync();
+                // An output that failed to start leaves StartAsync true; IsCaptureStarted tells the real result.
+                var started = await _core.StartAsync() && _core.IsCaptureStarted(0);
                 if (!started)
                 {
                     StartFailed = true;
                     LastStatus = "Failed to start capture. This encoder runtime is either unavailable on this machine or already at its session limit - pick another Encoder entry.";
+
+                    // The capture or preview may have started; release it so the tile is not running.
+                    await StopAsync();
+
                     lbStatus.Text = LastStatus;
                 }
                 else
