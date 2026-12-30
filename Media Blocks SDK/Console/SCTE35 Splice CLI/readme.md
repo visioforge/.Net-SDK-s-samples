@@ -1,36 +1,57 @@
 # Media Blocks SDK .Net - SCTE35 Splice CLI (C#/Console)
 
-This console application shows the SCTE-35 ad marker API. It writes an MPEG-TS file from test sources, inserts a splice out and a splice in while recording, then reads the file back and prints every splice event the demuxer raises.
-
-## Used media blocks
-
-* `VirtualVideoSourceBlock` - generated video test signal
-* `H264EncoderBlock` - H.264/AVC video encoding
-* `VirtualAudioSourceBlock` - generated audio test tone
-* `AACEncoderBlock` - AAC audio encoding
-* `MPEGTSSinkBlock` - MPEG-TS file output with a SCTE-35 PID
-* `BasicFileSourceBlock` - file playback
-* `MPEGTSDemuxBlock` - MPEG-TS demuxer with SCTE-35 enabled
-* `NullRendererBlock` - discards the video
+A TV channel announces its ad breaks with SCTE-35 markers: small messages inside the MPEG-TS stream that say when a break starts and how long it lasts. This console application writes such markers, reads them, and replaces the ads of a channel with your own.
 
 ## How to use
 
-1. Run the application. Pass the output file name as the first parameter to change it from `scte35-demo.ts`.
-2. Wait about 12 seconds while the file is recorded with a 5-second break from 3 s to 8 s.
-3. The application reads the file back and prints the splice events.
+```text
+dotnet run -- write channel.ts
+dotnet run -- read channel.ts
+dotnet run -- replace channel.ts ad.mp4 out.ts
+```
 
-## Pipeline
+1. `write` makes a 15-second test channel with a 5-second break starting at 5 s.
+2. `read` prints every marker in the file.
+3. `replace` puts the picture and the sound of `ad.mp4` into every break and writes the result to `out.ts`. The channel and the ad both need video and audio.
+
+`replace` also takes a live UDP or SRT address, for example `udp://127.0.0.1:5000`. It still writes a file. Press Enter to stop it.
+
+## How the replacement works
+
+The channel is decoded, and `Program.cs` keeps the list of breaks that the markers announce. While a break is on, the ad's picture and sound are copied over the channel's own, and the result is encoded again. `Ad.cs` decodes the ad ahead of time and converts it to the size and the sound format of the channel.
+
+* An ad longer than the break is cut at the return. After a shorter one the channel's own picture and sound come back.
+* If no return marker comes, the break ends after the length given in the first marker.
+* Only `splice_insert` markers are followed, one break at a time.
+* The whole channel is encoded again, not only the breaks, and the file from `replace` has no SCTE-35 markers.
+
+## Used media blocks
+
+* `VirtualVideoSourceBlock`, `VirtualAudioSourceBlock` - test picture and tone
+* `H264EncoderBlock`, `AACEncoderBlock` - video and audio encoding
+* `MPEGTSSinkBlock` - MPEG-TS output; `write` adds a SCTE-35 PID to it
+* `BasicFileSourceBlock`, `MPEGTSDemuxBlock` - reading the markers of a file
+* `UniversalSourceBlock` - decoding the channel and the ad
+* `VideoSampleGrabberBlock`, `AudioSampleGrabberBlock` - access to the channel's frames
+* `VideoResizeBlock`, `AudioResamplerBlock`, `BufferSinkBlock` - preparing the ad
+
+## Pipelines of `replace`
 
 ```mermaid
 graph LR
-    VirtualVideoSourceBlock -- video --> H264EncoderBlock --> MPEGTSSinkBlock
-    VirtualAudioSourceBlock -- audio --> AACEncoderBlock --> MPEGTSSinkBlock
+    UniversalSourceBlock -- video --> VideoSampleGrabberBlock --> H264EncoderBlock --> MPEGTSSinkBlock
+    UniversalSourceBlock -- audio --> AudioSampleGrabberBlock --> AACEncoderBlock --> MPEGTSSinkBlock
 ```
 
 ```mermaid
 graph LR
-    BasicFileSourceBlock --> MPEGTSDemuxBlock --> NullRendererBlock
+    Ad[UniversalSourceBlock, the ad] -- video --> VideoResizeBlock --> V[BufferSinkBlock]
+    Ad -- audio --> AudioResamplerBlock --> A[BufferSinkBlock]
 ```
+
+## Tested with
+
+Windows 11 x64, .NET 10, VisioForge.DotNet.MediaBlocks 2026.12.29: MPEG-TS files, UDP and SRT.
 
 ## Supported frameworks
 

@@ -3,12 +3,16 @@
     <OutputType>Exe</OutputType>
     <TargetFrameworks Condition="$([MSBuild]::IsOsPlatform('Windows'))">net10.0-windows</TargetFrameworks>
     <TargetFramework Condition="$([MSBuild]::IsOsPlatform('Linux'))">net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="VisioForge.DotNet.MediaBlocks" Version="[2026.12.29]" />
   </ItemGroup>
   <ItemGroup Condition="$([MSBuild]::IsOsPlatform('Windows'))">
     <PackageReference Include="VisioForge.CrossPlatform.Core.Windows.x64" Version="[2026.12.26]" />
+    <!-- SRT input -->
+    <PackageReference Include="VisioForge.CrossPlatform.Core.Windows.Adds.x64" Version="[2026.12.26]" />
     <PackageReference Include="VisioForge.CrossPlatform.Libav.Windows.x64" Version="[2026.12.26]" />
   </ItemGroup>
   <!-- Linux: VisioForge native libraries (GStreamer comes from the system); the package follows the runtime identifier. -->
