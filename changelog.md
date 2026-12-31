@@ -26,6 +26,38 @@ primary_api_classes:
 
 Changes and updates for all .NET SDKs.
 
+## 2026.12.31
+
+* [Media Blocks SDK .NET] [Video Capture SDK .NET] Added: `RTSPSinkBlock` and the `RTSPOutput` of `VideoCaptureCoreX` publish H.264 or HEVC video with AAC or Opus audio to an RTSP server such as MediaMTX or Wowza, over TCP, UDP or `rtsps://`. They reconnect by themselves after a lost connection. Not available on tvOS; on Linux install `gstreamer1.0-rtsp`.
+* [Media Blocks SDK .NET] [Android] Added: `WHIPSinkBlock` publishes to a WebRTC server from Android. It needs the new `VisioForge.CrossPlatform.Core.Android.Adds` package next to `VisioForge.CrossPlatform.Core.Android`.
+* [Media Blocks SDK .NET] [Media Player SDK .NET] [Android] Added: `VideoViewTX` and the MAUI `VideoViewX` tone-map HDR10 and HLG video to SDR on Android 13 or later. On older versions the picture stays washed out.
+* [Media Blocks SDK .NET] [Media Player SDK .NET] [Windows] [iOS] [tvOS] [Mac Catalyst] [Android] **Behavior change:** HLG video shown in SDR is darker than before, matches Apple's own conversion and keeps the detail in bright areas. On Windows this needs the `VisioForge.CrossPlatform.Core.Windows` package of this release.
+* [Media Blocks SDK .NET] [Video Capture SDK .NET] **Behavior change:** a RIST output to `localhost`, the default address, now goes to 127.0.0.1. If your receiver listens on the IPv6 loopback, set the address to `::1`.
+* [Media Blocks SDK .NET] **Behavior change:** `LVCVideoInput` and `LVCVideoAudioInput` of `LiveVideoCompositor` now show late video frames instead of dropping them, so an input with a slow effect no longer stutters. When the effects are too slow for the frame rate, the input skips frames once it is more than 100 ms behind.
+* [Media Blocks SDK .NET] [Video Capture SDK .NET] [Media Player SDK .NET] [Video Edit SDK .NET] Changed: at every start of a trial, the debugger Output window names the edition your configuration needs and the features that ask for it. Media Blocks and `VideoEditCore` show the price page only.
+* [Media Blocks SDK .NET] [Android] Fixed: 10-bit 1080p video played in slow motion on low-end phones. `ResizeToScreen` of `VideoRendererBlock` now also works with sources that report their size only after the start, such as `DecodeBinBlock`.
+* [Media Blocks SDK .NET] Fixed: `DecodeBinBlock` stopped with "Internal data stream error" on a file with a track that no installed decoder supports, for example videos recorded on an iPhone. The rest of the file now plays. `UniversalSourceBlockMini` had the same error for a file on a network share.
+* [Media Blocks SDK .NET] [Media Player SDK .NET] [Video Capture SDK .NET] [Windows] [Android] Fixed: HDR10 and HLG video looked washed out when it did not come from `UniversalSourceBlock`, for example from `StreamSourceBlock` with `DecodeBinBlock`.
+* [Media Blocks SDK .NET] [Media Player SDK .NET] [Video Capture SDK .NET] Fixed: snapshots of HDR10 and HLG video were pale, from `MediaInfoReaderX.GetFileSnapshot*`, `Snapshot_GetSK`, `Snapshot_Save`, `Snapshot_Get` and `GetLastFrameAs*`. If your application corrects these pictures itself, remove that step.
+* [Media Player SDK .NET] [Media Blocks SDK .NET] [Video Capture SDK .NET] [Video Edit SDK .NET] [Windows] Fixed: WMV files with VC-1 video did not open. They now play with the `VisioForge.CrossPlatform.Libav.Windows` package; WMV, WMA and MS-MPEG4 files open without it, with the `VisioForge.CrossPlatform.Core.Windows` package of this release. The error for a file that needs Libav now names the package to install.
+* [Media Blocks SDK .NET] [Media Player SDK .NET] Fixed: an MPEG-TS file whose audio starts long after the video, for example 30 seconds, did not play in `UniversalSourceBlock` and `MediaPlayerCoreX`.
+* [Media Player SDK .NET] [Video Capture SDK .NET] [Media Blocks SDK .NET] Fixed: with `FallbackSwitch`, an MJPEG camera in `HTTPMJPEGSourceSettings` or `HTTPSourceSettings` showed only its first frame, and the fallback never appeared when the camera was lost.
+* [Media Blocks SDK .NET] [Media Player SDK .NET] Fixed: `RTSPRAWSourceBlock` and `MediaPlayerCoreX` could fail to connect, or to reconnect, when an RTSP server answered `503 Service Unavailable`. The connection is now repeated up to three times.
+* [Media Blocks SDK .NET] [Video Capture SDK .NET] Fixed: ffmpeg, VLC and other receivers built on librist could not read a RIST output. A receiver that joined an `SRTOutput` or `RISTOutput` of `VideoCaptureCoreX` after its start got no picture with some H.264 encoders, NVENC among them.
+* [Media Blocks SDK .NET] [macOS] [iOS] [Linux] Fixed: an error inside the WebRTC session could abort the whole application while `WHIPSinkBlock` was publishing. Needs the `VisioForge.CrossPlatform.Core.iOS`, `Core.macOS.Adds` or `Core.Linux.Adds` package of this release.
+* [Media Blocks SDK .NET] Fixed: chroma key could not be switched on during playback for a video mixer input that started without it. An unknown input ID or an image input now raises `OnError`.
+* [Media Blocks SDK .NET] [Windows] Fixed: a pipeline with `D3D11VideoCompositorBlock` stopped with "Internal data stream error" when an input changed its pixel format while playing. Needs the `VisioForge.CrossPlatform.Core.Windows` package of this release.
+* [Media Blocks SDK .NET] Fixed: disposing a block in a running `MediaBlocksPipeline` could stop the whole pipeline with a `not-linked` error when its output had been cut with `DisconnectLive`.
+* [Media Blocks SDK .NET] Fixed: an application could crash, rarely, when it stopped a pipeline with `UniversalDemuxDecoderBlock` or `UniversalDecoderBlock` a few seconds after its start.
+* [Media Blocks SDK .NET] Fixed: `VideoSampleGrabberBlock.GetLastFrame()`, `GetLastFrameAsSKBitmap()` and `GetLastFrameAsBitmap()` returned `null` after the pipeline stopped.
+* [Media Blocks SDK .NET] Fixed: the first part of a split MP4 recording sometimes did not open when the source had no audio track but its audio output was connected to the recording.
+* [Video Capture SDK .NET] [Media Player SDK .NET] [Windows] Fixed: timeshift in `VideoCaptureCore` never started and failed with "Unable to connect SBE encoder". The buffer now records, and `MediaPlayerCore` plays it while the capture runs.
+* [Video Capture SDK .NET] [Media Player SDK .NET] [Video Edit SDK .NET] [Windows] Fixed: an NDI output of the classic engines lost sound and picture on a computer with no CPU time left. Sound now goes out first, and only the oldest video frames are dropped.
+* [Media Blocks SDK .NET] [Video Capture SDK .NET] [Windows] Fixed: a packaged (MSIX) app got an empty list of Allied Vision cameras although Vimba X was installed. Basler pylon 7.4 and Teledyne Spinnaker are now looked up the same way.
+* [Core] Fixed: the SDK logs, `OnError` and the `OnNetworkSourceDisconnect` event of `VideoCaptureCoreX` and `MediaPlayerCoreX` still showed some camera logins, such as `loginuse=` and `loginpas=` in the address or an SRT `streamid` login. They are now masked; a login under a camera's own parameter name can still be visible.
+* [Media Blocks SDK .NET] Fixed: `MediaBlockCatalog` had no `Description` for blocks whose class is nested in another class.
+* [Demos] Added: SCTE35 Splice CLI, a Media Blocks SDK console sample that replaces the ads of a channel with your own.
+
 ## 2026.12.29
 
 * [Core] [Windows] Changed (breaking): `VisioForge.DotNet.Core.UI.MAUI` no longer supports .NET 9 on Windows. A .NET 9 Windows MAUI app stops at restore with `NU1202`; move it to `net10.0-windows10.0.19041.0` or later. Versions 2026.11.12 to 2026.12.24 could not be restored in such an app.
