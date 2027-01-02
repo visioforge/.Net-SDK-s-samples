@@ -12,6 +12,7 @@ using VisioForge.Core.MediaBlocks;
 using VisioForge.Core.MediaBlocks.VideoRendering;
 using VisioForge.Core.MediaBlocks.Sources;
 using VisioForge.Core.MediaBlocks.AudioRendering;
+using System.Threading.Tasks;
 using System.Diagnostics;
 
 namespace ip_camera_preview
@@ -33,10 +34,28 @@ namespace ip_camera_preview
             try
             {
                 // Create Media Blocks pipeline
-                _pipeline = new MediaBlocksPipeline();
+                var pipeline = new MediaBlocksPipeline();
+                _pipeline = pipeline;
+
+                // A failed start raises several errors, the first one names the cause
+                var errorShown = false;
+                pipeline.OnError += (sender2, args) => BeginInvoke(new Action(async () =>
+                {
+                    if (!errorShown)
+                    {
+                        errorShown = true;
+                        MessageBox.Show(this, args.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    }
+
+                    // A fatal error stops the pipeline, so a recording is finalized
+                    if (args.IsFatal)
+                    {
+                        await StopPipelineAsync(pipeline);
+                    }
+                }));
 
                 // Create video renderer
-                var videoRenderer = new VideoRendererBlock(_pipeline, VideoView1);
+                var videoRenderer = new VideoRendererBlock(pipeline, VideoView1);
 
                 // No audio output device: take the video only.
                 var audioOutputDevice = (await DeviceEnumerator.Shared.AudioOutputsAsync(AudioOutputDeviceAPI.DirectSound)).FirstOrDefault();
@@ -45,17 +64,26 @@ namespace ip_camera_preview
                 var rtsp = await RTSPSourceSettings.CreateAsync(new Uri(edURL.Text), edLogin.Text, edPassword.Text, audioEnabled: audioOutputDevice != null);
                 var rtspSource = new RTSPSourceBlock(rtsp);
 
-                _pipeline.Connect(rtspSource, videoRenderer);
+                pipeline.Connect(rtspSource, videoRenderer);
 
                 // Add audio output (if required)
                 if (rtsp.IsAudioAvailable())
                 {
                     var audioOutput = new AudioRendererBlock(new AudioRendererSettings(audioOutputDevice));
-                    _pipeline.Connect(rtspSource, audioOutput);
+                    pipeline.Connect(rtspSource, audioOutput);
                 }
 
                 // Start IP camera preview
-                await _pipeline.StartAsync();
+                if (!await pipeline.StartAsync())
+                {
+                    if (!errorShown)
+                    {
+                        MessageBox.Show(this, "Failed to start the pipeline.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    }
+
+                    await StopPipelineAsync(pipeline);
+                    return;
+                }
             }
             catch (Exception ex)
             {
@@ -65,20 +93,42 @@ namespace ip_camera_preview
         }
 
         /// <summary>
-        /// Handles the bt stop click event.
+        /// Stops and disposes the current pipeline.
         /// </summary>
-        private async void btStop_Click(object sender, EventArgs e)
+        private async Task StopPipelineAsync(MediaBlocksPipeline pipeline = null)
         {
+            if (pipeline == null)
+            {
+                pipeline = _pipeline;
+            }
+
+            if (pipeline == null)
+            {
+                return;
+            }
+
             try
             {
-                await _pipeline.StopAsync();
-
-                await _pipeline.DisposeAsync();
+                await pipeline.StopAsync();
+                await pipeline.DisposeAsync();
             }
             catch (Exception ex)
             {
                 Debug.WriteLine(ex);
             }
+
+            if (_pipeline == pipeline)
+            {
+                _pipeline = null;
+            }
+        }
+
+        /// <summary>
+        /// Handles the bt stop click event.
+        /// </summary>
+        private async void btStop_Click(object sender, EventArgs e)
+        {
+            await StopPipelineAsync();
         }
 
         /// <summary>
@@ -106,12 +156,14 @@ namespace ip_camera_preview
         /// </summary>
         private async void Form1_FormClosing(object sender, FormClosingEventArgs e)
         {
-            if (_pipeline != null)
+            if (_pipeline == null)
             {
-                await _pipeline.StopAsync();
-                await _pipeline.DisposeAsync();
-                _pipeline = null;
+                return;
             }
+
+            e.Cancel = true;
+            await StopPipelineAsync();
+            Close();
 
             VisioForgeX.DestroySDK();
         }

@@ -584,7 +584,7 @@ namespace Live_Video_Compositor_MB_MAUI
         /// </summary>
         private async Task AddScreenSourceAsync()
         {
-#if __MACCATALYST__ || __MACOS__ || NET_WINDOWS
+#if __MACCATALYST__ || __MACOS__ || WINDOWS
             try
             {
 #if __MACCATALYST__
@@ -643,6 +643,21 @@ namespace Live_Video_Compositor_MB_MAUI
                     {
                         frameRate = macSettings.FrameRate;
                     }
+                }
+#elif WINDOWS
+                if (screenSettings is ScreenCaptureD3D11SourceSettings d3d11Settings)
+                {
+                    // A null rectangle captures the whole primary monitor, in physical pixels. DeviceDisplay reports
+                    // the monitor the app window is on, which can be another display of a different size.
+                    var display = Microsoft.UI.Windowing.DisplayArea.Primary;
+                    if (display != null && display.OuterBounds.Width > 0 && display.OuterBounds.Height > 0)
+                    {
+                        width = display.OuterBounds.Width;
+                        height = display.OuterBounds.Height;
+                    }
+
+                    // The D3D11 source defaults to 10 fps; capture at the rate this input declares.
+                    d3d11Settings.FrameRate = frameRate;
                 }
 #endif
 

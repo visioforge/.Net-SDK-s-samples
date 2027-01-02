@@ -23,6 +23,7 @@
                         <TextBlock Text="x" VerticalAlignment="Center" Margin="0,0,5,0"/>
                         <TextBox x:Name="edHeight" Width="60" Text="576"/>
                     </StackPanel>
+                    <TextBlock Text="Resize: set before adding files, clear the list to change it" FontStyle="Italic" Margin="0,0,0,10"/>
 
                     <StackPanel Orientation="Horizontal" Margin="0,0,0,15">
                         <TextBlock Text="Frame rate:" VerticalAlignment="Center" Margin="0,0,10,0"/>

@@ -27,7 +27,6 @@ using Windows.Foundation;
 using Windows.Foundation.Collections;
 using Windows.Storage.Pickers;
 using Windows.UI;
-using Windows.ApplicationModel;
 using Microsoft.UI.Windowing;
 using VisioForge.Core.UI.WinUI;
 
@@ -628,6 +627,16 @@ public sealed partial class MainWindow : Window
         {
             cbFlipY_Checked(null, null);
         }
+
+        if (cbTextLogo.IsChecked == true)
+        {
+            cbTextLogo_Click(null, null);
+        }
+
+        if (cbImageLogo.IsChecked == true)
+        {
+            cbImageLogo_Click(null, null);
+        }
     }
 
         /// <summary>
@@ -826,7 +835,7 @@ public sealed partial class MainWindow : Window
         var effect = VideoCapture1.Video_Effects_Get("ImageLogo");
         if (effect == null)
         {
-            var imagePath = Path.Combine(Package.Current.InstalledLocation.Path, "Assets", "LogoOverlay.png");
+            var imagePath = Path.Combine(AppContext.BaseDirectory, "Assets", "LogoOverlay.png");
             textLogo = new VideoEffectImageLogo(cbImageLogo.IsChecked == true) { Filename = imagePath };
             VideoCapture1.Video_Effects_Add(textLogo);
         }
@@ -850,7 +859,7 @@ public sealed partial class MainWindow : Window
             IntPtr windowHandle = WinRT.Interop.WindowNative.GetWindowHandle(this);
             WindowId windowId = Win32Interop.GetWindowIdFromWindow(windowHandle);
             var appWindow = AppWindow.GetFromWindowId(windowId);
-            appWindow.SetIcon(Path.Combine(Package.Current.InstalledLocation.Path, "Assets", "visioforge_main_icon.ico"));
+            appWindow.SetIcon(Path.Combine(AppContext.BaseDirectory, "Assets", "visioforge_main_icon.ico"));
         }
         catch (Exception ex)
         {

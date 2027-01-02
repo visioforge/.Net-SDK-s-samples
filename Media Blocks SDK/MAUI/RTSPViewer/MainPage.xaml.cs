@@ -106,7 +106,8 @@ namespace RTSPViewer
         /// <summary>
         /// Open async.
         /// </summary>
-        private async Task OpenAsync()
+        /// <returns><c>true</c> if the playback started.</returns>
+        private async Task<bool> OpenAsync()
         {
             CreateEngine();
 
@@ -114,7 +115,7 @@ namespace RTSPViewer
             if (uri.Scheme != "rtsp" && uri.Scheme != "http" && uri.Scheme != "https")
             {
                 await DisplayAlertAsync("Alert", "Unsupported URL", "OK");
-                return;
+                return false;
             }
 
             // An ONVIF device-service URL (http://<camera>/onvif/device_service) is resolved to the camera's best stream.
@@ -131,7 +132,7 @@ namespace RTSPViewer
             if (info == null)
             {
                 await DisplayAlertAsync("Alert", "Unable to get RTSP source info. Check the URL (an ONVIF camera: http://<camera>/onvif/device_service), the login and the password.", "OK");
-                return;
+                return false;
             }
 
             _rtspSource = new RTSPSourceBlock(rtsp);
@@ -153,7 +154,13 @@ namespace RTSPViewer
                 _pipeline.Connect(_rtspSource.AudioOutput, _audioRenderer.Input);
             }
 
-            await _pipeline.StartAsync();
+            if (!await _pipeline.StartAsync())
+            {
+                await DisplayAlertAsync("Alert", "Unable to start the playback.", "OK");
+                return false;
+            }
+
+            return true;
         }
 
         /// <summary>
@@ -174,13 +181,20 @@ namespace RTSPViewer
         /// </summary>
         private async void btPlay_Clicked(object? sender, EventArgs e)
         {
+            btPlay.IsEnabled = false;
+
             try
             {
                 if (btPlay.Text == "PLAY")
                 {
                     btPlay.Text = "STOP";
 
-                    await OpenAsync();
+                    if (!await OpenAsync())
+                    {
+                        btPlay.Text = "PLAY";
+
+                        await DestroyEngineAsync();
+                    }
                 }
                 else
                 {
@@ -196,6 +210,12 @@ namespace RTSPViewer
                 
                 // Reset button state on error
                 btPlay.Text = "PLAY";
+
+                await DestroyEngineAsync();
+            }
+            finally
+            {
+                btPlay.IsEnabled = true;
             }
         }
 

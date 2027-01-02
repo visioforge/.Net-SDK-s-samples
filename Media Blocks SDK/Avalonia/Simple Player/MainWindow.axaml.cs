@@ -293,7 +293,7 @@ namespace SimplePlayerAMB
         {
             try
             {
-                if (!File.Exists(edFilenameOrURL.Text) && !edFilenameOrURL.Text.Contains("://"))
+                if (string.IsNullOrWhiteSpace(edFilenameOrURL.Text) || (!edFilenameOrURL.Text.Contains("://") && !File.Exists(edFilenameOrURL.Text)))
                 {
                     Log.Add("Please select a file or enter a URL.");
                     return;

@@ -1,3 +1,9 @@
+if (args.Length == 0)
+{
+    Console.WriteLine("Usage: " +
+        "udp-mpegts-short-console <video-file>");
+    return;
+}
 await VisioForgeX.InitSDKAsync();
 await using var p = new MediaBlocksPipeline();
 p.OnError += (_, e) =>

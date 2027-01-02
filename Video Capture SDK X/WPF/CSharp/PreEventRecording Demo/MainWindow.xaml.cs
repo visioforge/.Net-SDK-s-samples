@@ -375,7 +375,6 @@ namespace PreEventRecordingDemoVCX
                 var filename = Path.Combine(_outputFolder,
                     $"motion_{DateTime.Now:yyyyMMdd_HHmmss}.mp4");
                 VideoCapture1.TriggerPreEventRecording(0, filename);
-                Log($"Motion triggered recording: {filename}");
             }
             else if (state == PreEventRecordingState.Recording ||
                      state == PreEventRecordingState.PostEventRecording)

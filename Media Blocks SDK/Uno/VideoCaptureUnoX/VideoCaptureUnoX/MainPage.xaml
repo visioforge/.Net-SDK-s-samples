@@ -67,6 +67,15 @@
                     Click="btStop_Clicked" 
                     MinWidth="100" />
             </StackPanel>
+
+            <TextBlock x:Name="lblStatus"
+                       Text=""
+                       Foreground="#FF0000"
+                       FontSize="14"
+                       FontWeight="Bold"
+                       HorizontalAlignment="Center"
+                       TextWrapping="Wrap"
+                       Margin="10,0,10,5"/>
         </StackPanel>
     </Grid>
 </Page>

@@ -547,7 +547,7 @@ public sealed partial class MainPage : Page
         picker.FileTypeFilter.Add(".jpeg");
         picker.FileTypeFilter.Add(".png");
 
-#if NET_WINDOWS
+#if WINDOWS
         // WinUI requires the picker to be associated with the app window (HWND).
         if (App.MainWindow != null)
         {

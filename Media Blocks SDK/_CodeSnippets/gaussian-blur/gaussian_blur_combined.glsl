@@ -10,34 +10,27 @@ varying vec2 v_texcoord;
 uniform sampler2D tex;
 
 // Blur parameters
-uniform float blur_strength; // Blur strength from 0.0 to 1.0
-uniform float tex_width;     // Texture width
-uniform float tex_height;    // Texture height
+uniform float blur_radius;  // Distance between the samples in pixels (0.0 to 10.0)
+uniform float tex_width;    // Texture width
+uniform float tex_height;   // Texture height
+
+// Gaussian sigma in samples, matches the two-pass standard kernel
+#define SIGMA 1.8
 
 void main() {
-    // Single-pass approximation of Gaussian blur
-    // This is less efficient than two-pass but simpler for demonstration
-    
+    // 9x9 Gaussian kernel in one pass: simpler than two passes, but 81 texture reads per pixel instead of 18
     vec2 texelSize = vec2(1.0 / tex_width, 1.0 / tex_height);
-    vec4 color = vec4(0.0);
-    
-    // Define offsets and weights for a 3x3 kernel
-    // Center weight
-    color += texture2D(tex, v_texcoord) * 0.25;
-    
-    // Cross pattern (horizontal and vertical neighbors)
-    float crossWeight = 0.125;
-    color += texture2D(tex, v_texcoord + vec2(texelSize.x * blur_strength, 0.0)) * crossWeight;
-    color += texture2D(tex, v_texcoord - vec2(texelSize.x * blur_strength, 0.0)) * crossWeight;
-    color += texture2D(tex, v_texcoord + vec2(0.0, texelSize.y * blur_strength)) * crossWeight;
-    color += texture2D(tex, v_texcoord - vec2(0.0, texelSize.y * blur_strength)) * crossWeight;
-    
-    // Diagonal neighbors
-    float diagWeight = 0.0625;
-    color += texture2D(tex, v_texcoord + texelSize * blur_strength) * diagWeight;
-    color += texture2D(tex, v_texcoord - texelSize * blur_strength) * diagWeight;
-    color += texture2D(tex, v_texcoord + vec2(texelSize.x, -texelSize.y) * blur_strength) * diagWeight;
-    color += texture2D(tex, v_texcoord + vec2(-texelSize.x, texelSize.y) * blur_strength) * diagWeight;
-    
-    gl_FragColor = color;
+    vec3 result = vec3(0.0);
+    float weightSum = 0.0;
+
+    for (int y = -4; y <= 4; y++) {
+        for (int x = -4; x <= 4; x++) {
+            vec2 tap = vec2(float(x), float(y));
+            float weight = exp(-dot(tap, tap) / (2.0 * SIGMA * SIGMA));
+            result += texture2D(tex, v_texcoord + tap * blur_radius * texelSize).rgb * weight;
+            weightSum += weight;
+        }
+    }
+
+    gl_FragColor = vec4(result / weightSum, 1.0);
 }

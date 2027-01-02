@@ -85,6 +85,13 @@ namespace TV_Tuner_Demo
                 Console.WriteLine(i + @": " + tuners[i]);
             }
 
+            if (tuners.Count == 0)
+            {
+                Console.WriteLine(@"No TV tuner found.");
+                videoCapture.Dispose();
+                return;
+            }
+
             Console.Write(@"Select TV tuner index: ");
             int tunerIndex = Convert.ToInt32(Console.ReadLine());
 

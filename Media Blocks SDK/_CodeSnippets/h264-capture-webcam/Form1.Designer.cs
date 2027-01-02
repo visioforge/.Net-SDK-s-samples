@@ -173,6 +173,7 @@
             btSelectOutputFile.TabIndex = 138;
             btSelectOutputFile.Text = "...";
             btSelectOutputFile.UseVisualStyleBackColor = true;
+            btSelectOutputFile.Click += btSelectOutputFile_Click;
             // 
             // Form1
             // 

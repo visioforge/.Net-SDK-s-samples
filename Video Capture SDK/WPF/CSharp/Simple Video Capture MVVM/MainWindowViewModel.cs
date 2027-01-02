@@ -747,8 +747,8 @@ namespace Simple_Video_Capture
         {
             Microsoft.Win32.SaveFileDialog dlg = new Microsoft.Win32.SaveFileDialog
             {
-                DefaultExt = ".jpg; *.bmp; *.gif;",
-                Filter = "Images|*.jpg; *.bmp; *.gif;"
+                DefaultExt = SelectedOutputFormat.Extension,
+                Filter = $"{SelectedOutputFormat.Description}|*{SelectedOutputFormat.Extension}"
             };
 
             if (dlg.ShowDialog() == true)

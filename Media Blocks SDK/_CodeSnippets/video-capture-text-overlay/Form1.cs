@@ -14,6 +14,7 @@ using VisioForge.Core.MediaBlocks.VideoRendering;
 using VisioForge.Core.MediaBlocks;
 using VisioForge.Core.MediaBlocks.VideoProcessing;
 using VisioForge.Core.Types.X.VideoEffects;
+using System.Threading.Tasks;
 using System.Diagnostics;
 
 namespace video_capture_text_overlay
@@ -55,7 +56,25 @@ namespace video_capture_text_overlay
             try
             {
                 // create MediaBlocks pipeline
-                _pipeline = new MediaBlocksPipeline();
+                var pipeline = new MediaBlocksPipeline();
+                _pipeline = pipeline;
+
+                // A failed start raises several errors, the first one names the cause
+                var errorShown = false;
+                pipeline.OnError += (sender2, args) => BeginInvoke(new Action(async () =>
+                {
+                    if (!errorShown)
+                    {
+                        errorShown = true;
+                        MessageBox.Show(this, args.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    }
+
+                    // A fatal error stops the pipeline, so a recording is finalized
+                    if (args.IsFatal)
+                    {
+                        await StopPipelineAsync(pipeline);
+                    }
+                }));
 
                 // add default video and audio sources
                 var videoSources = (await DeviceEnumerator.Shared.VideoSourcesAsync()).ToList();
@@ -65,7 +84,7 @@ namespace video_capture_text_overlay
                 var audioSource = new SystemAudioSourceBlock(audioSources[0].CreateSourceSettings());
 
                 // add video renderer
-                var videoRenderer = new VideoRendererBlock(_pipeline, videoView: VideoView1);
+                var videoRenderer = new VideoRendererBlock(pipeline, videoView: VideoView1);
 
                 // audio output device
                 var audioOutputDevice = (await DeviceEnumerator.Shared.AudioOutputsAsync()).FirstOrDefault();
@@ -81,27 +100,67 @@ namespace video_capture_text_overlay
                 var textOverlay = new TextOverlayBlock(new TextOverlaySettings("Hello world!"));
 
                 // connect everything
-                _pipeline.Connect(videoSource, textOverlay);
-                _pipeline.Connect(textOverlay, videoTee);
-                _pipeline.Connect(audioSource, audioTee);
+                pipeline.Connect(videoSource, textOverlay);
+                pipeline.Connect(textOverlay, videoTee);
+                pipeline.Connect(audioSource, audioTee);
 
-                _pipeline.Connect(videoTee, videoRenderer);
+                pipeline.Connect(videoTee, videoRenderer);
 
                 // no audio output device: record the sound without playing it
                 if (audioOutputDevice != null)
                 {
-                    _pipeline.Connect(audioTee, new AudioRendererBlock(new AudioRendererSettings(audioOutputDevice)));
+                    pipeline.Connect(audioTee, new AudioRendererBlock(new AudioRendererSettings(audioOutputDevice)));
                 }
 
-                _pipeline.Connect(videoTee, output);
-                _pipeline.Connect(audioTee, output);
+                pipeline.Connect(videoTee, output);
+                pipeline.Connect(audioTee, output);
 
                 // start
-                await _pipeline.StartAsync();
+                if (!await pipeline.StartAsync())
+                {
+                    if (!errorShown)
+                    {
+                        MessageBox.Show(this, "Failed to start the pipeline.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    }
+
+                    await StopPipelineAsync(pipeline);
+                    return;
+                }
             }
             catch (Exception ex)
             {
                 Debug.WriteLine(ex);
+            }
+        }
+
+        /// <summary>
+        /// Stops and disposes the current pipeline.
+        /// </summary>
+        private async Task StopPipelineAsync(MediaBlocksPipeline pipeline = null)
+        {
+            if (pipeline == null)
+            {
+                pipeline = _pipeline;
+            }
+
+            if (pipeline == null)
+            {
+                return;
+            }
+
+            try
+            {
+                await pipeline.StopAsync();
+                await pipeline.DisposeAsync();
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine(ex);
+            }
+
+            if (_pipeline == pipeline)
+            {
+                _pipeline = null;
             }
         }
 
@@ -110,16 +169,7 @@ namespace video_capture_text_overlay
         /// </summary>
         private async void btStop_Click(object sender, EventArgs e)
         {
-            try
-            {
-                await _pipeline.StopAsync();
-
-                await _pipeline.DisposeAsync();
-            }
-            catch (Exception ex)
-            {
-                Debug.WriteLine(ex);
-            }
+            await StopPipelineAsync();
         }
 
         /// <summary>
@@ -127,12 +177,14 @@ namespace video_capture_text_overlay
         /// </summary>
         private async void Form1_FormClosing(object sender, FormClosingEventArgs e)
         {
-            if (_pipeline != null)
+            if (_pipeline == null)
             {
-                await _pipeline.StopAsync();
-                await _pipeline.DisposeAsync();
-                _pipeline = null;
+                return;
             }
+
+            e.Cancel = true;
+            await StopPipelineAsync();
+            Close();
 
             VisioForgeX.DestroySDK();
         }

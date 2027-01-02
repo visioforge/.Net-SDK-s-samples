@@ -56,10 +56,22 @@ namespace VideoEdit_CS_Demo
         private void btClearList_Click(object sender, EventArgs e)
         {
             lbFiles.Items.Clear();
+            EnableResize(true);
             VideoEdit1.Input_Clear_List();
 
             lbTransitions.Items.Clear();
             VideoEdit1.Video_Transition_Clear();
+        }
+
+        /// <summary>
+        /// Enables or disables the resize controls. The size can be changed only while the file list is empty.
+        /// </summary>
+        /// <param name="enabled">True to enable the controls.</param>
+        private void EnableResize(bool enabled)
+        {
+            cbResize.Enabled = enabled;
+            edWidth.Enabled = enabled;
+            edHeight.Enabled = enabled;
         }
 
         /// <summary>
@@ -74,12 +86,22 @@ namespace VideoEdit_CS_Demo
             {
                 string s = OpenDialog1.FileName;
 
-                lbFiles.Items.Add(s);
-
-                if (!string.IsNullOrEmpty(edWidth.Text) && !string.IsNullOrEmpty(edHeight.Text))
+                if (lbFiles.Items.Count == 0)
                 {
-                    VideoEdit1.Output_VideoSize = new VisioForge.Core.Types.Size(Convert.ToInt32(edWidth.Text), Convert.ToInt32(edHeight.Text));
+                    // The output size has to be set before the first file is added. 0x0 takes the size of the first video file.
+                    if (cbResize.Checked && !string.IsNullOrEmpty(edWidth.Text) && !string.IsNullOrEmpty(edHeight.Text))
+                    {
+                        VideoEdit1.Output_VideoSize = new VisioForge.Core.Types.Size(Convert.ToInt32(edWidth.Text), Convert.ToInt32(edHeight.Text));
+                    }
+                    else
+                    {
+                        VideoEdit1.Output_VideoSize = new VisioForge.Core.Types.Size(0, 0);
+                    }
+
+                    EnableResize(false);
                 }
+
+                lbFiles.Items.Add(s);
 
                 var frameRate = Convert.ToInt32(cbFrameRate.Text, CultureInfo.InvariantCulture);
                 if (frameRate != 0)
@@ -397,18 +419,21 @@ namespace VideoEdit_CS_Demo
             // Audio effects
             VideoEdit1.Audio_Effects.Clear();
 
-            if (cbAudAmplifyEnabled.Checked)
+            if (cbAudioEffectsEnabled.Checked)
             {
-                var amplify = new AmplifyAudioEffect(tbAudAmplifyAmp.Value / 100.0);
-                VideoEdit1.Audio_Effects.Add(amplify);
-            }
+                if (cbAudAmplifyEnabled.Checked)
+                {
+                    var amplify = new AmplifyAudioEffect(tbAudAmplifyAmp.Value / 100.0);
+                    VideoEdit1.Audio_Effects.Add(amplify);
+                }
 
-            if (cbAudEqualizerEnabled.Checked)
-            {
-                var levels = new double[] { tbAudEq0.Value, tbAudEq1.Value, tbAudEq2.Value, tbAudEq3.Value, tbAudEq4.Value,
-                                            tbAudEq5.Value,tbAudEq6.Value,tbAudEq7.Value,tbAudEq8.Value,tbAudEq9.Value};
-                var eq10 = new Equalizer10AudioEffect(levels);
-                VideoEdit1.Audio_Effects.Add(eq10);
+                if (cbAudEqualizerEnabled.Checked)
+                {
+                    var levels = new double[] { tbAudEq0.Value, tbAudEq1.Value, tbAudEq2.Value, tbAudEq3.Value, tbAudEq4.Value,
+                                                tbAudEq5.Value,tbAudEq6.Value,tbAudEq7.Value,tbAudEq8.Value,tbAudEq9.Value};
+                    var eq10 = new Equalizer10AudioEffect(levels);
+                    VideoEdit1.Audio_Effects.Add(eq10);
+                }
             }
 
             // Video effects CPU
@@ -442,12 +467,25 @@ namespace VideoEdit_CS_Demo
         /// </summary>
         private void AddVideoEffects()
         {
+            if (!cbEffects.Checked)
+            {
+                return;
+            }
+
             // Deinterlace
             if (cbDeinterlace.Checked)
             {
                 var deint = new DeinterlaceVideoEffect();
 
                 VideoEdit1.Video_Effects.Add(deint);
+            }
+
+            // Denoise
+            if (cbDenoise.Checked)
+            {
+                var denoise = new SmoothVideoEffect();
+
+                VideoEdit1.Video_Effects.Add(denoise);
             }
 
             // Balance
@@ -522,6 +560,7 @@ namespace VideoEdit_CS_Demo
             VideoEdit1.Stop();
 
             lbFiles.Items.Clear();
+            EnableResize(true);
             VideoEdit1.Input_Clear_List();
             ProgressBar1.Value = 0;
 
@@ -695,6 +734,7 @@ namespace VideoEdit_CS_Demo
 
                                        ProgressBar1.Value = 0;
                                        lbFiles.Items.Clear();
+                                       EnableResize(true);
 
                                        lbTransitions.Items.Clear();
                                        VideoEdit1.Video_Transition_Clear();

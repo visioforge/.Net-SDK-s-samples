@@ -14,8 +14,6 @@ using VisioForge.Core.MediaBlocks.Sources;
 using System.Threading;
 using System.Timers;
 using System.IO;
-using System.Net.Http;
-using System.Threading.Tasks;
 
 using VisioForge.Core.MediaBlocks.Special;
 
@@ -63,39 +61,51 @@ namespace media_player
         /// </summary>
         private async void btStart_Click(object sender, EventArgs e)
         {
-            if (string.IsNullOrEmpty(edFilename.Text))
+            try
             {
-                MessageBox.Show("Please select an H264 file.");
-                return;
+                if (string.IsNullOrEmpty(edFilename.Text))
+                {
+                    MessageBox.Show("Please select an H264 file.");
+                    return;
+                }
+
+                if (!File.Exists(edFilename.Text))
+                {
+                    MessageBox.Show("Selected file does not exist.");
+                    return;
+                }
+
+                var filename = edFilename.Text;
+
+                // Create MediaBlocks pipeline
+                _pipeline = new MediaBlocksPipeline();
+
+                // Add source
+                _stream = new FileStream(filename, FileMode.Open, FileAccess.Read);
+                _source = new StreamSourceBlock(_stream);
+
+                // Add decoder and parser
+                _decoder = new DecodeBinBlock(renderAudio: false);
+
+                // Add video renderer
+                _videoRenderer = new VideoRendererBlock(_pipeline, VideoView1) { IsSync = true };
+
+                // Connect blocks
+                _pipeline.Connect(_source.Output, _decoder.Input);
+                _pipeline.Connect(_decoder.VideoOutput, _videoRenderer.Input);
+
+                // Create pipeline and configure elements
+                await _pipeline.StartAsync(onlyPreload: true);
+
+                // Start playback
+                await _pipeline.ResumeAsync();
+
+                _tmPosition.Start();
             }
-
-            var filename = edFilename.Text;
-            var httpSource = filename.Contains("http://") || filename.Contains("https://");
-
-            // Create MediaBlocks pipeline
-            _pipeline = new MediaBlocksPipeline();
-
-            // Add source
-            _stream = new FileStream(filename, FileMode.Open, FileAccess.Read);
-            _source = new StreamSourceBlock(_stream);
-
-            // Add decoder and parser
-            _decoder = new DecodeBinBlock(renderAudio: false);
-
-            // Add video renderer
-            _videoRenderer = new VideoRendererBlock(_pipeline, VideoView1) { IsSync = true };
-
-            // Connect blocks
-            _pipeline.Connect(_source.Output, _decoder.Input);
-            _pipeline.Connect(_decoder.VideoOutput, _videoRenderer.Input);
-
-            // Create pipeline and configure elements
-            await _pipeline.StartAsync(onlyPreload: true);
-
-            // Start playback
-            await _pipeline.ResumeAsync();
-
-            _tmPosition.Start();
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message);
+            }
         }
 
         /// <summary>
@@ -103,6 +113,11 @@ namespace media_player
         /// </summary>
         private async void btStop_Click(object sender, EventArgs e)
         {
+            if (_pipeline == null)
+            {
+                return;
+            }
+
             //_stopFlag = true;
 
             _tmPosition.Stop();
@@ -110,20 +125,6 @@ namespace media_player
             await _pipeline.StopAsync();
 
             await _pipeline.DisposeAsync();
-        }
-
-        /// <summary>
-        /// Open http stream async.
-        /// </summary>
-        private async Task<Stream> OpenHTTPStreamAsync()
-        {
-            using (HttpClient httpClient = new HttpClient())
-            using (HttpResponseMessage response = await httpClient.GetAsync(edFilename.Text, HttpCompletionOption.ResponseHeadersRead))
-            {
-                response.EnsureSuccessStatusCode();
-
-                return await response.Content.ReadAsStreamAsync();
-            }
         }
 
         /// <summary>

@@ -1,3 +1,9 @@
+if (args.Length == 0)
+{
+    Console.WriteLine("Usage: " +
+        "ndi-receive-short-console <source-name>");
+    return;
+}
 await VisioForgeX.InitSDKAsync();
 await using var p = new MediaBlocksPipeline();
 p.OnError += (_, e) =>

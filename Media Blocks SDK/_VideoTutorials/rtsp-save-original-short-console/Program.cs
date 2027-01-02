@@ -1,3 +1,9 @@
+if (args.Length == 0)
+{
+    Console.WriteLine("Usage: " +
+        "rtsp-save-original-short-console <rtsp-url>");
+    return;
+}
 await VisioForgeX.InitSDKAsync();
 await using var p = new MediaBlocksPipeline();
 p.OnError += (_, e) =>

@@ -13,6 +13,7 @@ using VisioForge.Core.MediaBlocks;
 using VisioForge.Core.MediaBlocks.Sinks;
 using VisioForge.Core.MediaBlocks.Special;
 using System.IO;
+using System.Threading.Tasks;
 using System.Diagnostics;
 
 namespace ip_camera_capture_mp4
@@ -34,46 +35,73 @@ namespace ip_camera_capture_mp4
             try
             {
                 // create MediaBlocks pipeline
-                _pipeline = new MediaBlocksPipeline();
+                var pipeline = new MediaBlocksPipeline();
+                _pipeline = pipeline;
+
+                // A failed start raises several errors, the first one names the cause
+                var errorShown = false;
+                pipeline.OnError += (sender2, args) => BeginInvoke(new Action(async () =>
+                {
+                    if (!errorShown)
+                    {
+                        errorShown = true;
+                        MessageBox.Show(this, args.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    }
+
+                    // A fatal error stops the pipeline, so a recording is finalized
+                    if (args.IsFatal)
+                    {
+                        await StopPipelineAsync(pipeline);
+                    }
+                }));
 
                 // video renderer
-                var videoRenderer = new VideoRendererBlock(_pipeline, VideoView1);
+                var videoRenderer = new VideoRendererBlock(pipeline, VideoView1);
 
                 // RTSP camera source
                 var rtsp = await RTSPSourceSettings.CreateAsync(new Uri(edURL.Text), edLogin.Text, edPassword.Text, audioEnabled: true);
                 var rtspSource = new RTSPSourceBlock(rtsp);
 
                 // configure MP4 output
-                var mp4Output = new MP4OutputBlock(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyVideos), "output.mp4"));
+                var mp4Output = new MP4OutputBlock(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyVideos), $"output_{DateTime.Now:yyyyMMdd_HHmmss}.mp4"));
 
                 // add video tee
                 var videoTee = new TeeBlock(2, MediaBlockPadMediaType.Video);
-                _pipeline.Connect(rtspSource, videoTee);
+                pipeline.Connect(rtspSource, videoTee);
 
                 // connect video tee to video renderer and MP4 output
-                _pipeline.Connect(videoTee, videoRenderer);
-                _pipeline.Connect(videoTee, mp4Output);
+                pipeline.Connect(videoTee, videoRenderer);
+                pipeline.Connect(videoTee, mp4Output);
 
                 // audio output
                 if (rtsp.IsAudioAvailable())
                 {
                     var audioTee = new TeeBlock(2, MediaBlockPadMediaType.Audio);
 
-                    _pipeline.Connect(rtspSource, audioTee);
+                    pipeline.Connect(rtspSource, audioTee);
 
                     // No audio output device: record the sound without playing it.
                     var audioOutputDevice = (await DeviceEnumerator.Shared.AudioOutputsAsync(AudioOutputDeviceAPI.DirectSound)).FirstOrDefault();
                     if (audioOutputDevice != null)
                     {
                         var audioOutput = new AudioRendererBlock(new AudioRendererSettings(audioOutputDevice));
-                        _pipeline.Connect(audioTee, audioOutput);
+                        pipeline.Connect(audioTee, audioOutput);
                     }
 
-                    _pipeline.Connect(audioTee, mp4Output);
+                    pipeline.Connect(audioTee, mp4Output);
                 }
 
                 // start
-                await _pipeline.StartAsync();
+                if (!await pipeline.StartAsync())
+                {
+                    if (!errorShown)
+                    {
+                        MessageBox.Show(this, "Failed to start the pipeline.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    }
+
+                    await StopPipelineAsync(pipeline);
+                    return;
+                }
             }
             catch (Exception ex)
             {
@@ -83,20 +111,42 @@ namespace ip_camera_capture_mp4
         }
 
         /// <summary>
-        /// Handles the bt stop click event.
+        /// Stops and disposes the current pipeline.
         /// </summary>
-        private async void btStop_Click(object sender, EventArgs e)
+        private async Task StopPipelineAsync(MediaBlocksPipeline pipeline = null)
         {
+            if (pipeline == null)
+            {
+                pipeline = _pipeline;
+            }
+
+            if (pipeline == null)
+            {
+                return;
+            }
+
             try
             {
-                await _pipeline.StopAsync();
-
-                await _pipeline.DisposeAsync();
+                await pipeline.StopAsync();
+                await pipeline.DisposeAsync();
             }
             catch (Exception ex)
             {
                 Debug.WriteLine(ex);
             }
+
+            if (_pipeline == pipeline)
+            {
+                _pipeline = null;
+            }
+        }
+
+        /// <summary>
+        /// Handles the bt stop click event.
+        /// </summary>
+        private async void btStop_Click(object sender, EventArgs e)
+        {
+            await StopPipelineAsync();
         }
 
         /// <summary>
@@ -119,12 +169,14 @@ namespace ip_camera_capture_mp4
         /// </summary>
         private async void Form1_FormClosing(object sender, FormClosingEventArgs e)
         {
-            if (_pipeline != null)
+            if (_pipeline == null)
             {
-                await _pipeline.StopAsync();
-                await _pipeline.DisposeAsync();
-                _pipeline = null;
+                return;
             }
+
+            e.Cancel = true;
+            await StopPipelineAsync();
+            Close();
 
             VisioForgeX.DestroySDK();
         }

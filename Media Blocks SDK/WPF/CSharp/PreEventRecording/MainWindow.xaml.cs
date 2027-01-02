@@ -445,12 +445,12 @@ namespace PreEventRecordingDemoMBWPF
             }
 
             var state = _preEventBlock.State;
-            if (state == PreEventRecordingState.Buffering)
+            // Motion can come before the encoder delivers video, and a recording cannot start until then.
+            if (state == PreEventRecordingState.Buffering && _preEventBlock.BufferedDuration > TimeSpan.Zero)
             {
                 var filename = Path.Combine(_outputFolder,
                     $"motion_{DateTime.Now:yyyyMMdd_HHmmss}.mp4");
                 _preEventBlock.TriggerRecording(filename);
-                Log($"Motion triggered recording: {filename}");
             }
             else if (state == PreEventRecordingState.Recording ||
                      state == PreEventRecordingState.PostEventRecording)

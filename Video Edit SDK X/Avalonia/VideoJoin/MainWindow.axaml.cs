@@ -156,6 +156,17 @@ public partial class MainWindow : Window
     }
 
     /// <summary>
+    /// Enables or disables the resize controls. The size can be changed only while the file list is empty.
+    /// </summary>
+    /// <param name="enabled">True to enable the controls.</param>
+    private void EnableResize(bool enabled)
+    {
+        cbResize.IsEnabled = enabled;
+        edWidth.IsEnabled = enabled;
+        edHeight.IsEnabled = enabled;
+    }
+
+    /// <summary>
     /// Handles the Click event of the btAddFile control.
     /// Opens a file dialog and adds the selected file to the engine's input list.
     /// </summary>
@@ -182,10 +193,19 @@ public partial class MainWindow : Window
             using var pickedFile = pickedFiles[0];
             string filename = pickedFile.Path.LocalPath;
 
-            // if resolution and output format not set we should set it the same as in added file
-            if (cbResize.IsChecked == true)
+            if (InputFiles.Count == 0)
             {
-                VideoEdit1.Output_VideoSize = new VisioForge.Core.Types.Size(Convert.ToInt32(edWidth.Text), Convert.ToInt32(edHeight.Text));
+                // The output size has to be set before the first file is added. 0x0 takes the size of the first video or image.
+                if (cbResize.IsChecked == true)
+                {
+                    VideoEdit1.Output_VideoSize = new VisioForge.Core.Types.Size(Convert.ToInt32(edWidth.Text), Convert.ToInt32(edHeight.Text));
+                }
+                else
+                {
+                    VideoEdit1.Output_VideoSize = new VisioForge.Core.Types.Size(0, 0);
+                }
+
+                EnableResize(false);
             }
 
             var frameRate = Convert.ToInt32((string)cbFrameRate.SelectedItem, CultureInfo.InvariantCulture);
@@ -280,6 +300,7 @@ public partial class MainWindow : Window
         VideoEdit1.Stop();
 
         InputFiles.Clear();
+        EnableResize(true);
         VideoEdit1.Input_Clear_List();
         pbProgress.Value = 0;
     }
@@ -293,6 +314,7 @@ public partial class MainWindow : Window
     private void btClearFiles_Click(object sender, RoutedEventArgs e)
     {
         InputFiles.Clear();
+        EnableResize(true);
         VideoEdit1.Input_Clear_List();
     }
 
@@ -416,6 +438,7 @@ public partial class MainWindow : Window
         {
             pbProgress.Value = 0;
             InputFiles.Clear();
+            EnableResize(true);
 
             if (e.Successful)
             {

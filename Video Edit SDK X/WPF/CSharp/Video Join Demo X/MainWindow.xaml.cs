@@ -58,6 +58,17 @@ namespace Video_Join_Demo_X
         }
 
         /// <summary>
+        /// Enables or disables the resize controls. The size can be changed only while the file list is empty.
+        /// </summary>
+        /// <param name="enabled">True to enable the controls.</param>
+        private void EnableResize(bool enabled)
+        {
+            cbResize.IsEnabled = enabled;
+            edWidth.IsEnabled = enabled;
+            edHeight.IsEnabled = enabled;
+        }
+
+        /// <summary>
         /// Handles the Click event of the btAddInputFile control.
         /// Opens a file dialog to select and add multimedia files to the join list.
         /// </summary>
@@ -72,9 +83,19 @@ namespace Video_Join_Demo_X
             {
                 string filename = dlg.FileName;
 
-                if (cbResize.IsChecked == true && !string.IsNullOrEmpty(edWidth.Text) && !string.IsNullOrEmpty(edHeight.Text))
+                if (lbFiles.Items.Count == 0)
                 {
-                    VideoEdit1.Output_VideoSize = new VisioForge.Core.Types.Size(Convert.ToInt32(edWidth.Text), Convert.ToInt32(edHeight.Text));
+                    // The output size has to be set before the first file is added. 0x0 takes the size of the first video or image.
+                    if (cbResize.IsChecked == true && !string.IsNullOrEmpty(edWidth.Text) && !string.IsNullOrEmpty(edHeight.Text))
+                    {
+                        VideoEdit1.Output_VideoSize = new VisioForge.Core.Types.Size(Convert.ToInt32(edWidth.Text), Convert.ToInt32(edHeight.Text));
+                    }
+                    else
+                    {
+                        VideoEdit1.Output_VideoSize = new VisioForge.Core.Types.Size(0, 0);
+                    }
+
+                    EnableResize(false);
                 }
 
                 var frameRate = Convert.ToInt32(((System.Windows.Controls.ComboBoxItem)cbFrameRate.SelectedItem).Content.ToString(), CultureInfo.InvariantCulture);
@@ -122,6 +143,7 @@ namespace Video_Join_Demo_X
         private void btClearList_Click(object sender, RoutedEventArgs e)
         {
             lbFiles.Items.Clear();
+            EnableResize(true);
             VideoEdit1.Input_Clear_List();
         }
 
@@ -236,6 +258,7 @@ namespace Video_Join_Demo_X
             VideoEdit1.Stop();
 
             lbFiles.Items.Clear();
+            EnableResize(true);
             VideoEdit1.Input_Clear_List();
             ProgressBar1.Value = 0;
         }
@@ -268,6 +291,7 @@ namespace Video_Join_Demo_X
             {
                 ProgressBar1.Value = 0;
                 lbFiles.Items.Clear();
+                EnableResize(true);
 
                 if (e.Successful)
                 {

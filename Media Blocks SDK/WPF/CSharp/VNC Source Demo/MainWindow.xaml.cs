@@ -34,6 +34,8 @@ namespace VNC_Source_Demo
 
         private System.Timers.Timer tmRecording = new System.Timers.Timer(1000);
 
+        private readonly Stopwatch _elapsed = new Stopwatch();
+
         public MainWindow()
         {
             InitializeComponent();
@@ -47,6 +49,12 @@ namespace VNC_Source_Demo
         private void Pipeline_OnError(object sender, ErrorsEventArgs e)
         {
             Debug.WriteLine(e.Message);
+
+            // The source connects after the start: a failed connection comes here
+            if (e.IsFatal)
+            {
+                tmRecording.Stop();
+            }
         }
 
         /// <summary>
@@ -63,6 +71,8 @@ namespace VNC_Source_Demo
         /// </summary>
         private async Task DestroyEngineAsync()
         {
+            tmRecording.Stop();
+
             if (_pipeline != null)
             {
                 await _pipeline.StopAsync();
@@ -76,18 +86,12 @@ namespace VNC_Source_Demo
         /// Update recording time.
         /// </summary>
         private void UpdateRecordingTime()
-        {            
-            //var ts = _pipeline.Duration();
-
-            //if (Math.Abs(ts.TotalMilliseconds) < 0.01)
-            //{
-            //    return;
-            //}
-
-            //Dispatcher.BeginInvoke((Action)(() =>
-            //{
-            //    lbTimestamp.Text = "Recording time: " + ts.ToString(@"hh\:mm\:ss");
-            //}));
+        {
+            // Time since Start, not the pipeline position: a VNC server sends no frames while its screen is still.
+            Dispatcher.BeginInvoke((Action)(() =>
+            {
+                lbTimestamp.Text = _elapsed.Elapsed.ToString(@"hh\:mm\:ss");
+            }));
         }
 
         /// <summary>
@@ -97,6 +101,7 @@ namespace VNC_Source_Demo
         {
             try
             {
+                await DestroyEngineAsync();
                 CreateEngine();
 
                 //_pipeline.Debug_Mode = cbDebugMode.IsChecked == true;
@@ -123,6 +128,9 @@ namespace VNC_Source_Demo
                 _pipeline.Connect(_source.Output, _videoRenderer.Input);
                // _pipeline.Connect(_ndiSource.AudioOutput, _audioRenderer.Input);
 
+                _elapsed.Restart();
+                tmRecording.Start();
+
                 // StartAsync returns false (not throws) when a block fails to build, e.g. a model that cannot load.
                 if (!await _pipeline.StartAsync())
                 {
@@ -133,8 +141,6 @@ namespace VNC_Source_Demo
                 }
 
                 //_pipeline.SavePipeline("ndi_source");
-
-                tmRecording.Start();
             }
             catch (Exception ex)
             {

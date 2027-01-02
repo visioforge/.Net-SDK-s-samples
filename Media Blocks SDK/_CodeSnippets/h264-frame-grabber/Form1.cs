@@ -71,8 +71,11 @@ namespace media_player
                     return;
                 }
 
-                var filename = edFilename.Text;
-                var httpSource = filename.Contains("http://") || filename.Contains("https://");
+                if (!File.Exists(edFilename.Text))
+                {
+                    MessageBox.Show("Selected file does not exist.");
+                    return;
+                }
 
                 // Create MediaBlocks pipeline
                 _pipeline = new MediaBlocksPipeline();

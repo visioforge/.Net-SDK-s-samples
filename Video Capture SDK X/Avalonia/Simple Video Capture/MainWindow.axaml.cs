@@ -511,6 +511,12 @@ namespace SimpleVideoCaptureA
         /// <param name="e">The <see cref="RoutedEventArgs"/> instance containing the event data.</param>
         private async void btStart_Click(object sender, RoutedEventArgs e)
         {
+            // Enabled again by Stop: a second Start would clear the outputs that are recording.
+            btStart.IsEnabled = false;
+
+            // Stop waits until the engine has started.
+            btStop.IsEnabled = false;
+
             Logs.Clear();
 
             VideoCapture1.Debug_Mode = cbDebugMode.IsChecked == true;
@@ -589,6 +595,9 @@ namespace SimpleVideoCaptureA
 
             VideoCapture1.Snapshot_Grabber_Enabled = true;
 
+            // Outputs autostart, so Preview must not keep the ones a previous Capture added.
+            VideoCapture1.Outputs_Clear();
+
             if (rbPreview.IsChecked == false)
             {
                 // add MP4 output with default parameters
@@ -596,9 +605,16 @@ namespace SimpleVideoCaptureA
                 VideoCapture1.Outputs_Add(mp4output, autostart: true);
             }
 
-            await VideoCapture1.StartAsync();
+            var started = await VideoCapture1.StartAsync();
+            btStop.IsEnabled = true;
+            if (!started)
+            {
+                tcMain.SelectedIndex = 2;
+                btStart.IsEnabled = true;
+                return;
+            }
 
-            tcMain.SelectedIndex = 3;
+            tcMain.SelectedIndex = 2;
             tmRecording.Start();
         }
 
@@ -632,9 +648,14 @@ namespace SimpleVideoCaptureA
         /// <param name="e">The <see cref="RoutedEventArgs"/> instance containing the event data.</param>
         private async void btStop_Click(object sender, RoutedEventArgs e)
         {
+            // Enabled again by the next Start.
+            btStop.IsEnabled = false;
+
             tmRecording.Stop();
 
             await VideoCapture1.StopAsync();
+
+            btStart.IsEnabled = true;
         }
 
         /// <summary>

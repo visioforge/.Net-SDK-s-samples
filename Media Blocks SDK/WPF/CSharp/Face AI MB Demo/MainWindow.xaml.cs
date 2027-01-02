@@ -81,7 +81,7 @@ namespace Face_AI_MB_Demo
             await _core.AddKnownPersonsAsync(files);
 
             // load images to detect (JPEG, PNG, BMP)
-            var exts = new string[] { ".jpg", ".png", ".bmp", "*.jpeg" };
+            var exts = new string[] { ".jpg", ".png", ".bmp", ".jpeg" };
             files = Directory.GetFiles(edImagesToDetect.Text, "*.*", SearchOption.AllDirectories)
                 .Where(s => exts.Contains(Path.GetExtension(s).ToLower())).ToArray();
 

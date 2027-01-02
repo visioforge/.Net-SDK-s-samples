@@ -60,15 +60,25 @@
                     IsEnabled="False"
                     Click="btStartCapture_Clicked"
                     MinWidth="100" />
-
-                <TextBlock x:Name="lblStatus" 
-                           Text="" 
-                           Foreground="#00FF00" 
-                           FontSize="14"
-                           FontWeight="Bold"
-                           VerticalAlignment="Center"
-                           Margin="15,0,0,0"/>
             </StackPanel>
+
+            <TextBlock x:Name="lblStatus"
+                       Text=""
+                       Foreground="#00FF00"
+                       FontSize="14"
+                       FontWeight="Bold"
+                       HorizontalAlignment="Center"
+                       TextWrapping="Wrap"
+                       Margin="10,0,10,5"/>
+
+            <TextBlock x:Name="lblError"
+                       Foreground="#FF0000"
+                       FontSize="14"
+                       FontWeight="Bold"
+                       Visibility="Collapsed"
+                       HorizontalAlignment="Center"
+                       TextWrapping="Wrap"
+                       Margin="10,0,10,5"/>
         </StackPanel>
     </Grid>
 </Page>

@@ -39,7 +39,7 @@ using Android.Content.PM;
 using AndroidX.Core.Content;
 using AndroidX.Core.App;
 #endif
-#if NET_WINDOWS
+#if WINDOWS
 using Windows.Media.Capture;
 #endif
 using DebugLogger = System.Diagnostics.Debug;
@@ -82,6 +82,12 @@ public sealed partial class MainPage : Page
 
     private int _speakerSelectedIndex = 0;
 
+    private bool _errorShown;
+
+    private bool _fatalError;
+
+    private bool _messageOpen;
+
     public MainPage()
     {
         this.InitializeComponent();
@@ -118,6 +124,9 @@ public sealed partial class MainPage : Page
     {
         try
         {
+            _errorShown = false;
+            _fatalError = false;
+            lblStatus.Text = string.Empty;
             _pipeline = new MediaBlocksPipeline();
 
             _videoRenderer = new VideoRendererBlock(_pipeline, videoView) { IsSync = false };
@@ -146,7 +155,7 @@ public sealed partial class MainPage : Page
             var permissionsOk = await EnsureApplePermissionsAsync();
 #elif __ANDROID__
             var permissionsOk = await EnsureAndroidPermissionsAsync();
-#elif NET_WINDOWS
+#elif WINDOWS
             var permissionsOk = await EnsureWindowsPermissionsAsync();
 #else
             var permissionsOk = true;
@@ -350,7 +359,7 @@ public sealed partial class MainPage : Page
     }
 #endif
 
-#if NET_WINDOWS
+#if WINDOWS
         /// <summary>
         /// Ensure windows permissions async.
         /// </summary>
@@ -358,20 +367,27 @@ public sealed partial class MainPage : Page
     {
         try
         {
-            // Request camera access
-            var cameraAccess = await MediaCapture.RequestAccessAsync(Windows.Media.Capture.StreamingCaptureMode.VideoAndAudio);
-            
-            if (cameraAccess != Windows.Media.Capture.MediaCaptureAccessStatus.Allowed)
+            // Initializing a temporary MediaCapture with audio and video asks Windows for camera and microphone access.
+            var settings = new MediaCaptureInitializationSettings
             {
-                return false;
-            }
+                StreamingCaptureMode = StreamingCaptureMode.AudioAndVideo
+            };
+
+            var mediaCapture = new MediaCapture();
+            await mediaCapture.InitializeAsync(settings);
+            mediaCapture.Dispose();
 
             return true;
         }
+        catch (UnauthorizedAccessException)
+        {
+            return false;
+        }
         catch (Exception ex)
         {
+            // A missing microphone or a busy camera fails to initialize too, but access is not denied.
             DebugLogger.WriteLine($"Windows permission check failed: {ex.Message}");
-            return false;
+            return true;
         }
     }
 #endif
@@ -412,6 +428,24 @@ public sealed partial class MainPage : Page
     private void Core_OnError(object? sender, VisioForge.Core.Types.Events.ErrorsEventArgs e)
     {
         DebugLogger.WriteLine(e.Message);
+
+        DispatcherQueue.TryEnqueue(() =>
+        {
+            // Show the first error of a run and its first fatal error
+            var firstFatal = e.IsFatal && !_fatalError;
+            _fatalError |= e.IsFatal;
+            if (!_errorShown || firstFatal)
+            {
+                _errorShown = true;
+                _ = ShowMessageAsync("Error", e.Message);
+            }
+
+            // A fatal error stops the pipeline as the STOP button does, so a recording is finalized and saved
+            if (e.IsFatal && _pipeline == sender && btStop.IsEnabled)
+            {
+                btStop_Clicked(this, new RoutedEventArgs());
+            }
+        });
     }
 
         /// <summary>
@@ -419,55 +453,57 @@ public sealed partial class MainPage : Page
         /// </summary>
     private async Task StopAllAsync()
     {
-        if (_pipeline == null)
+        var pipeline = _pipeline;
+        if (pipeline != null)
         {
-            return;
+            try
+            {
+                // Proper GStreamer disposal sequence
+                await pipeline.StopAsync();
+                await pipeline.DisposeAsync();
+            }
+            catch (Exception ex)
+            {
+                DebugLogger.WriteLine($"Error stopping pipeline: {ex.Message}");
+            }
+            finally
+            {
+                if (_pipeline == pipeline)
+                {
+                    _pipeline = null;
+                }
+            }
         }
 
-        try
-        {
-            // Proper GStreamer disposal sequence
-            await _pipeline.StopAsync();
-            await _pipeline.DisposeAsync();
-        }
-        catch (Exception ex)
-        {
-            DebugLogger.WriteLine($"Error stopping pipeline: {ex.Message}");
-        }
-        finally
-        {
-            _pipeline = null;
+        // Dispose blocks after pipeline is disposed
+        _videoEncoder?.Dispose();
+        _videoEncoder = null;
 
-            // Dispose blocks after pipeline is disposed
-            _videoEncoder?.Dispose();
-            _videoEncoder = null;
+        _mp4Sink?.Dispose();
+        _mp4Sink = null;
 
-            _mp4Sink?.Dispose();
-            _mp4Sink = null;
+        _videoSource?.Dispose();
+        _videoSource = null;
 
-            _videoSource?.Dispose();
-            _videoSource = null;
+        _audioSource?.Dispose();
+        _audioSource = null;
 
-            _audioSource?.Dispose();
-            _audioSource = null;
+        _videoTee?.Dispose();
+        _videoTee = null;
 
-            _videoTee?.Dispose();
-            _videoTee = null;
+        _audioTee?.Dispose();
+        _audioTee = null;
 
-            _audioTee?.Dispose();
-            _audioTee = null;
+        _audioEncoder?.Dispose();
+        _audioEncoder = null;
 
-            _audioEncoder?.Dispose();
-            _audioEncoder = null;
-
-            _videoRenderer?.Dispose();
-            _videoRenderer = null;
+        _videoRenderer?.Dispose();
+        _videoRenderer = null;
 
 #if !MOBILE
-            _audioOutput?.Dispose();
-            _audioOutput = null;
+        _audioOutput?.Dispose();
+        _audioOutput = null;
 #endif
-        }
     }
 
 #if __IOS__
@@ -507,6 +543,8 @@ public sealed partial class MainPage : Page
         /// </summary>
     private async void btStop_Clicked(object sender, RoutedEventArgs e)
     {
+        btStop.IsEnabled = false;
+
         try
         {
 #if __IOS__
@@ -522,7 +560,7 @@ public sealed partial class MainPage : Page
 
             // save video to iOS photo library
 #if __IOS__
-            if (capture)
+            if (capture && new FileInfo(filename) is { Exists: true, Length: > 0 })
             {
                 AddVideoToPhotosLibrary(filename);
             }
@@ -538,6 +576,10 @@ public sealed partial class MainPage : Page
         {
             System.Diagnostics.Debug.WriteLine($"Error stopping capture: {ex.Message}");
             await ShowMessageAsync("Error", $"Failed to stop capture: {ex.Message}");
+        }
+        finally
+        {
+            btStop.IsEnabled = true;
         }
     }
 
@@ -604,14 +646,14 @@ public sealed partial class MainPage : Page
         /// <summary>
         /// Configure preview async.
         /// </summary>
-    private async Task ConfigurePreviewAsync(bool connect)
+    private async Task<bool> ConfigurePreviewAsync(bool connect)
     {
 #if !MOBILE
         // audio output
         if (_speakers == null || _speakers.Length == 0)
         {
             await ShowMessageAsync("Error", "No audio output devices available");
-            return;
+            return false;
         }
 
         _audioOutput = new AudioRendererBlock(_speakers[_speakerSelectedIndex]) { IsSync = false };
@@ -642,7 +684,7 @@ public sealed partial class MainPage : Page
         if (videoSourceSettings == null)
         {
             await ShowMessageAsync("Error", "Unable to configure camera settings");
-            return;
+            return false;
         }
 
         _videoSource = new SystemVideoSourceBlock(videoSourceSettings);
@@ -665,7 +707,7 @@ public sealed partial class MainPage : Page
         if (audioSourceSettings == null)
         {
             await ShowMessageAsync("Error", "Unable to configure audio source settings");
-            return;
+            return false;
         }
 
         //_audioSource = new VirtualAudioSourceBlock(new VirtualAudioSourceSettings());
@@ -676,7 +718,7 @@ public sealed partial class MainPage : Page
             if (_pipeline == null || _videoSource == null || _audioSource == null || _videoRenderer == null)
             {
                 await ShowMessageAsync("Error", "Pipeline components not initialized");
-                return;
+                return false;
             }
 
             _pipeline.Connect(_videoSource.Output, _videoRenderer.Input);
@@ -688,6 +730,8 @@ public sealed partial class MainPage : Page
             }
 #endif
         }
+
+        return true;
     }
 
         /// <summary>
@@ -814,7 +858,33 @@ public sealed partial class MainPage : Page
     {
         try
         {
+            // While the preview runs, the button pauses and resumes it; a running capture is
+            // another mode, so the button switches to preview as before.
+            if (_pipeline != null && _mp4Sink == null)
+            {
+                if (_pipeline.State == PlaybackState.Play)
+                {
+                    await _pipeline.PauseAsync();
+
+                    DispatcherQueue.TryEnqueue(() => btStartPreview.Content = "PREVIEW");
+                    return;
+                }
+
+                if (_pipeline.State == PlaybackState.Pause)
+                {
+                    await _pipeline.ResumeAsync();
+
+                    DispatcherQueue.TryEnqueue(() => btStartPreview.Content = "PAUSE");
+                    return;
+                }
+            }
+
             await StopAllAsync();
+            DispatcherQueue.TryEnqueue(() =>
+            {
+                btStartPreview.Content = "PREVIEW";
+                btStartCapture.Content = "CAPTURE";
+            });
 
             CreateEngine();
 
@@ -824,57 +894,43 @@ public sealed partial class MainPage : Page
                 return;
             }
 
-            switch (_pipeline.State)
+            if (!await ConfigurePreviewAsync(true))
             {
-                case PlaybackState.Play:
-                {
-                    await _pipeline.PauseAsync();
-
-                    DispatcherQueue.TryEnqueue(() => btStartPreview.Content = "PREVIEW");
-                }
-
-                    break;
-                case PlaybackState.Pause:
-                {
-                    await _pipeline.ResumeAsync();
-
-                    DispatcherQueue.TryEnqueue(() => btStartPreview.Content = "PAUSE");
-                }
-
-                    break;
-                case PlaybackState.Free:
-                {
-                    if (_pipeline == null)
-                    {
-                        return;
-                    }
-
-                    if (_pipeline.State == PlaybackState.Play || _pipeline.State == PlaybackState.Pause)
-                    {
-                        return;
-                    }
-
-                    await ConfigurePreviewAsync(true);
-
-                    if (_pipeline != null)
-                    {
-                        // start
-                        await _pipeline.StartAsync();
-
-                        DispatcherQueue.TryEnqueue(() => btStartPreview.Content = "PAUSE");
-                    }
-                }
-
-                    break;
-                default:
-                    break;
+                await StopAllAsync();
+                return;
             }
+
+            // start
+            var pipeline = _pipeline;
+            if (!await pipeline.StartAsync())
+            {
+                await StopAllAsync();
+                if (!_errorShown)
+                {
+                    await ShowMessageAsync("Error", "Unable to start the preview");
+                }
+
+                return;
+            }
+
+            // A fatal error right after the start has already stopped the pipeline
+            if (_pipeline != pipeline)
+            {
+                return;
+            }
+
+            DispatcherQueue.TryEnqueue(() => btStartPreview.Content = "PAUSE");
         }
         catch (Exception ex)
         {
             System.Diagnostics.Debug.WriteLine($"Error starting preview: {ex.Message}");
+            await StopAllAsync();
             await ShowMessageAsync("Error", $"Failed to start preview: {ex.Message}");
-            DispatcherQueue.TryEnqueue(() => btStartPreview.Content = "PREVIEW");
+            DispatcherQueue.TryEnqueue(() =>
+            {
+                btStartPreview.Content = "PREVIEW";
+                btStartCapture.Content = "CAPTURE";
+            });
         }
     }
 
@@ -885,7 +941,33 @@ public sealed partial class MainPage : Page
     {
         try
         {
+            // While the capture runs, the button pauses and resumes it; a running preview is
+            // another mode, so the button switches to capture as before.
+            if (_pipeline != null && _mp4Sink != null)
+            {
+                if (_pipeline.State == PlaybackState.Play)
+                {
+                    await _pipeline.PauseAsync();
+
+                    DispatcherQueue.TryEnqueue(() => btStartCapture.Content = "CAPTURE");
+                    return;
+                }
+
+                if (_pipeline.State == PlaybackState.Pause)
+                {
+                    await _pipeline.ResumeAsync();
+
+                    DispatcherQueue.TryEnqueue(() => btStartCapture.Content = "PAUSE");
+                    return;
+                }
+            }
+
             await StopAllAsync();
+            DispatcherQueue.TryEnqueue(() =>
+            {
+                btStartPreview.Content = "PREVIEW";
+                btStartCapture.Content = "CAPTURE";
+            });
 
             CreateEngine();
 
@@ -895,59 +977,45 @@ public sealed partial class MainPage : Page
                 return;
             }
 
-            switch (_pipeline.State)
+            if (!await ConfigurePreviewAsync(false))
             {
-                case PlaybackState.Play:
-                {
-                    await _pipeline.PauseAsync();
-
-                    DispatcherQueue.TryEnqueue(() => btStartCapture.Content = "CAPTURE");
-                }
-
-                    break;
-                case PlaybackState.Pause:
-                {
-                    await _pipeline.ResumeAsync();
-
-                    DispatcherQueue.TryEnqueue(() => btStartCapture.Content = "PAUSE");
-                }
-
-                    break;
-                case PlaybackState.Free:
-                {
-                    if (_pipeline == null)
-                    {
-                        return;
-                    }
-
-                    if (_pipeline.State == PlaybackState.Play || _pipeline.State == PlaybackState.Pause)
-                    {
-                        return;
-                    }
-
-                    await ConfigurePreviewAsync(false);
-
-                    if (_pipeline != null && _videoSource != null && _audioSource != null)
-                    {
-                        ConfigureCapture();
-
-                        // start
-                        await _pipeline.StartAsync();
-
-                        DispatcherQueue.TryEnqueue(() => btStartCapture.Content = "PAUSE");
-                    }
-                }
-
-                    break;
-                default:
-                    break;
+                await StopAllAsync();
+                return;
             }
+
+            ConfigureCapture();
+
+            // start
+            var pipeline = _pipeline;
+            if (!await pipeline.StartAsync())
+            {
+                await StopAllAsync();
+                if (!_errorShown)
+                {
+                    await ShowMessageAsync("Error", "Unable to start the capture");
+                }
+
+                return;
+            }
+
+            // A fatal error right after the start has already stopped the pipeline
+            if (_pipeline != pipeline)
+            {
+                return;
+            }
+
+            DispatcherQueue.TryEnqueue(() => btStartCapture.Content = "PAUSE");
         }
         catch (Exception ex)
         {
             System.Diagnostics.Debug.WriteLine($"Error starting capture: {ex.Message}");
+            await StopAllAsync();
             await ShowMessageAsync("Error", $"Failed to start capture: {ex.Message}");
-            DispatcherQueue.TryEnqueue(() => btStartCapture.Content = "CAPTURE");
+            DispatcherQueue.TryEnqueue(() =>
+            {
+                btStartPreview.Content = "PREVIEW";
+                btStartCapture.Content = "CAPTURE";
+            });
         }
     }
 
@@ -960,9 +1028,16 @@ public sealed partial class MainPage : Page
         Toast.MakeText(Android.App.Application.Context, $"{title}: {message}", ToastLength.Long)?.Show();
         await Task.CompletedTask;
 #else
-        if (DispatcherQueue.HasThreadAccess)
+        if (_messageOpen)
         {
+            // Only one box can be open
+            DispatcherQueue.TryEnqueue(() => lblStatus.Text = message);
+        }
+        else if (DispatcherQueue.HasThreadAccess)
+        {
+            _messageOpen = true;
             await ShowDialogOnUIThreadAsync(title, message);
+            _messageOpen = false;
         }
         else
         {

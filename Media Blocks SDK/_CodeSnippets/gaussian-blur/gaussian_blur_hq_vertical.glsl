@@ -16,13 +16,13 @@ uniform float tex_height;   // Texture height for calculating pixel offsets
 // 13-tap Gaussian kernel weights for higher quality blur
 // These are precomputed for sigma = 3.0 and normalized
 // Using defines for GLSL ES 2.0 compatibility
-#define WEIGHT0 0.133571
-#define WEIGHT1 0.125794
-#define WEIGHT2 0.106483
-#define WEIGHT3 0.080657
-#define WEIGHT4 0.054670
-#define WEIGHT5 0.033159
-#define WEIGHT6 0.018012
+#define WEIGHT0 0.137543
+#define WEIGHT1 0.129535
+#define WEIGHT2 0.109650
+#define WEIGHT3 0.083056
+#define WEIGHT4 0.056296
+#define WEIGHT5 0.034145
+#define WEIGHT6 0.018548
 
 void main() {
     float texelSize = 1.0 / tex_height;

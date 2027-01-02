@@ -40,10 +40,17 @@ namespace media_player
                     return;
                 }
 
+                // Stop is unavailable until the start ends
+                btStart.Enabled = false;
+                btStop.Enabled = false;
+
                 // Add file source
                 var fileSourceSettings = await UniversalSourceSettings.CreateAsync(edFilename.Text);
-                var videoStreamAvailable = fileSourceSettings.GetInfo().VideoStreams.Count > 0;
-                var audioStreamAvailable = fileSourceSettings.GetInfo().AudioStreams.Count > 0;
+
+                // A URL has no media info: connect its first video and audio stream
+                var info = fileSourceSettings.GetInfo();
+                var videoStreamAvailable = info == null || info.VideoStreams.Count > 0;
+                var audioStreamAvailable = info == null || info.AudioStreams.Count > 0;
 
                 // No audio output device: play the video only.
                 var audioOutputDevice = (await DeviceEnumerator.Shared.AudioOutputsAsync(AudioOutputDeviceAPI.DirectSound)).FirstOrDefault();
@@ -60,33 +67,101 @@ namespace media_player
                 }
 
                 // Create MediaBlocks pipeline
-                _pipeline = new MediaBlocksPipeline();
+                var pipeline = new MediaBlocksPipeline();
+                _pipeline = pipeline;
+
+                // A failed start raises several errors, the first one names the cause
+                var errorShown = false;
+                pipeline.OnError += (sender2, args) => BeginInvoke(new Action(async () =>
+                {
+                    if (!errorShown)
+                    {
+                        errorShown = true;
+                        MessageBox.Show(this, args.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    }
+
+                    // A fatal error stops playback
+                    if (args.IsFatal)
+                    {
+                        await StopPipelineAsync(pipeline);
+                    }
+                }));
 
                 var fileSource = new UniversalSourceBlock(fileSourceSettings);
 
                 // Add video renderer
                 if (videoStreamAvailable)
                 {
-                    var videoRenderer = new VideoRendererBlock(_pipeline, VideoView1);
-                    _pipeline.Connect(fileSource, videoRenderer);
+                    var videoRenderer = new VideoRendererBlock(pipeline, VideoView1);
+                    pipeline.Connect(fileSource, videoRenderer);
                 }
 
                 // Add audio output
                 if (audioStreamAvailable)
                 {
                     var audioOutput = new AudioRendererBlock(new AudioRendererSettings(audioOutputDevice));
-                    _pipeline.Connect(fileSource, audioOutput);
+                    pipeline.Connect(fileSource, audioOutput);
                 }
 
                 // Start playback
-                await _pipeline.StartAsync();
+                if (!await pipeline.StartAsync())
+                {
+                    if (!errorShown)
+                    {
+                        errorShown = true;
+                        MessageBox.Show(this, "Failed to start the pipeline.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    }
+
+                    await StopPipelineAsync(pipeline);
+                    return;
+                }
 
                 timer1.Start();
             }
             catch (Exception ex)
             {
-                Debug.WriteLine(ex);
+                MessageBox.Show($"Error starting playback: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                await StopPipelineAsync();
             }
+            finally
+            {
+                btStart.Enabled = true;
+                btStop.Enabled = true;
+            }
+        }
+
+        /// <summary>
+        /// Stops and disposes the current pipeline.
+        /// </summary>
+        private async Task StopPipelineAsync(MediaBlocksPipeline pipeline = null)
+        {
+            if (pipeline == null)
+            {
+                pipeline = _pipeline;
+            }
+
+            timer1.Stop();
+
+            if (pipeline != null)
+            {
+                try
+                {
+                    await pipeline.StopAsync(force: true);
+                    await pipeline.DisposeAsync();
+                }
+                catch (Exception ex)
+                {
+                    Debug.WriteLine(ex);
+                }
+            }
+
+            if (_pipeline == pipeline)
+            {
+                _pipeline = null;
+            }
+
+            btStart.Enabled = true;
+            btStop.Enabled = true;
         }
 
         /// <summary>
@@ -94,18 +169,7 @@ namespace media_player
         /// </summary>
         private async void btStop_Click(object sender, EventArgs e)
         {
-            try
-            {
-                timer1.Stop();
-
-                await _pipeline.StopAsync(force: true);
-
-                await _pipeline.DisposeAsync();
-            }
-            catch (Exception ex)
-            {
-                Debug.WriteLine(ex);
-            }
+            await StopPipelineAsync();
         }
 
         /// <summary>
@@ -133,12 +197,7 @@ namespace media_player
         /// </summary>
         private async void Form1_FormClosing(object sender, FormClosingEventArgs e)
         {
-            if (_pipeline != null)
-            {
-                await _pipeline.StopAsync();
-                await _pipeline.DisposeAsync();
-                _pipeline = null;
-            }
+            await StopPipelineAsync();
 
             VisioForgeX.DestroySDK();
         }

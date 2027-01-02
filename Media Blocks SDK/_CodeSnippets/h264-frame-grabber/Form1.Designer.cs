@@ -69,7 +69,7 @@
             label1.Name = "label1";
             label1.Size = new System.Drawing.Size(191, 25);
             label1.TabIndex = 3;
-            label1.Text = "File name or HTTP URL";
+            label1.Text = "File name";
             // 
             // edFilename
             // 

@@ -12,6 +12,7 @@ using VisioForge.Core.Types.Events;
 using VisioForge.Core.Types.X.AudioRenderers;
 using VisioForge.Core.Types.X.Output;
 using VisioForge.Core.Types.X.Sources;
+using VisioForge.Core.UI.WPF;
 
 namespace Simple_Player_Demo_D3D11_X
 {
@@ -242,9 +243,15 @@ namespace Simple_Player_Demo_D3D11_X
                 await _player.PlayAsync();
 
                 var provider = VideoView1.GetSurfaceProvider();
-                Log(provider == null
-                    ? "Note: SurfaceProvider is null — D3D11Composable not active."
-                    : $"D3D11Composable active. Surface {provider.SurfaceWidth}x{provider.SurfaceHeight}");
+                if (provider == null)
+                {
+                    Log("Note: SurfaceProvider is null — D3D11Composable not active.");
+                }
+                else
+                {
+                    // The surface has no size until a frame has been uploaded to it.
+                    provider.FrameReady += SurfaceProvider_FrameReady;
+                }
 
                 _duration = TimeSpan.Zero;
                 _timer.Start();
@@ -258,6 +265,13 @@ namespace Simple_Player_Demo_D3D11_X
                 _starting = false;
                 btStart.IsEnabled = true;
             }
+        }
+
+        private void SurfaceProvider_FrameReady(object sender, VideoSurfaceFrameEventArgs e)
+        {
+            // One frame is enough to log the size. The event comes on the streaming thread.
+            ((IVideoSurfaceProvider)sender).FrameReady -= SurfaceProvider_FrameReady;
+            Dispatcher.BeginInvoke((Action)(() => Log($"D3D11Composable active. Surface {e.Width}x{e.Height}")));
         }
 
         private async void btStop_Click(object sender, RoutedEventArgs e)

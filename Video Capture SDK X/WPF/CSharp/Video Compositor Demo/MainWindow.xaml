@@ -274,7 +274,7 @@
 
                         <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,5,0,0">
                             <Label Content="Log Level:" VerticalAlignment="Center"/>
-                            <ComboBox x:Name="cbLogLevel" SelectedIndex="1" Width="80" Margin="5,0">
+                            <ComboBox x:Name="cbLogLevel" SelectedIndex="2" Width="80" Margin="5,0">
                                 <ComboBoxItem Content="Error"/>
                                 <ComboBoxItem Content="Warning"/>
                                 <ComboBoxItem Content="Info"/>

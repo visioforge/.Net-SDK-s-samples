@@ -60,6 +60,7 @@
             this.edWidth = new System.Windows.Forms.TextBox();
             this.label2 = new System.Windows.Forms.Label();
             this.cbResize = new System.Windows.Forms.CheckBox();
+            this.lbResizeHint = new System.Windows.Forms.Label();
             this.tabPage3 = new System.Windows.Forms.TabPage();
             this.cbLicensing = new System.Windows.Forms.CheckBox();
             this.mmLog = new System.Windows.Forms.TextBox();
@@ -216,6 +217,7 @@
             this.tabPage1.Controls.Add(this.edWidth);
             this.tabPage1.Controls.Add(this.label2);
             this.tabPage1.Controls.Add(this.cbResize);
+            this.tabPage1.Controls.Add(this.lbResizeHint);
             this.tabPage1.Location = new System.Drawing.Point(4, 29);
             this.tabPage1.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             this.tabPage1.Name = "tabPage1";
@@ -314,7 +316,7 @@
             "20",
             "25",
             "30"});
-            this.cbFrameRate.Location = new System.Drawing.Point(134, 68);
+            this.cbFrameRate.Location = new System.Drawing.Point(134, 88);
             this.cbFrameRate.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             this.cbFrameRate.Name = "cbFrameRate";
             this.cbFrameRate.Size = new System.Drawing.Size(70, 28);
@@ -323,7 +325,7 @@
             // label3
             // 
             this.label3.AutoSize = true;
-            this.label3.Location = new System.Drawing.Point(20, 74);
+            this.label3.Location = new System.Drawing.Point(20, 94);
             this.label3.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.label3.Name = "label3";
             this.label3.Size = new System.Drawing.Size(91, 20);
@@ -368,6 +370,16 @@
             this.cbResize.TabIndex = 46;
             this.cbResize.Text = "Resize";
             this.cbResize.UseVisualStyleBackColor = true;
+            // 
+            // lbResizeHint
+            // 
+            this.lbResizeHint.AutoSize = true;
+            this.lbResizeHint.Location = new System.Drawing.Point(20, 56);
+            this.lbResizeHint.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            this.lbResizeHint.Name = "lbResizeHint";
+            this.lbResizeHint.Size = new System.Drawing.Size(380, 20);
+            this.lbResizeHint.TabIndex = 60;
+            this.lbResizeHint.Text = "Set before adding files, clear the list to change it";
             // 
             // tabPage3
             // 
@@ -509,6 +521,7 @@
         private System.Windows.Forms.TextBox edWidth;
         private System.Windows.Forms.Label label2;
         private System.Windows.Forms.CheckBox cbResize;
+        private System.Windows.Forms.Label lbResizeHint;
         private System.Windows.Forms.Label label1;
         private System.Windows.Forms.OpenFileDialog OpenDialog1;
         private System.Windows.Forms.SaveFileDialog SaveDialog1;

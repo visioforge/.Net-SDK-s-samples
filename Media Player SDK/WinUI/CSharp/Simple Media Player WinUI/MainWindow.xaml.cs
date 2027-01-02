@@ -9,7 +9,6 @@ using System.IO;
 using VisioForge.Core.MediaPlayer;
 using VisioForge.Core.Types.MediaPlayer;
 using VisioForge.Core.UI.WinUI;
-using Windows.ApplicationModel;
 using Windows.Storage.Pickers;
 using Windows.UI;
 
@@ -87,7 +86,7 @@ namespace Simple_Media_Player_WinUI
             IntPtr windowHandle = WinRT.Interop.WindowNative.GetWindowHandle(this);
             WindowId windowId = Win32Interop.GetWindowIdFromWindow(windowHandle);
             var appWindow = AppWindow.GetFromWindowId(windowId);
-            appWindow.SetIcon(Path.Combine(Package.Current.InstalledLocation.Path, "Assets", "visioforge_main_icon.ico"));
+            appWindow.SetIcon(Path.Combine(AppContext.BaseDirectory, "Assets", "visioforge_main_icon.ico"));
         }
 
         /// <summary>

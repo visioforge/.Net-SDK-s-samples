@@ -1,5 +1,6 @@
 using System;
 using System.ComponentModel;
+using System.Threading.Tasks;
 using System.Windows;
 using Microsoft.Win32;
 using SkiaSharp;
@@ -72,8 +73,30 @@ namespace scrolling_text
                     return;
                 }
 
+                // Stop is unavailable until the start ends
+                btStart.IsEnabled = false;
+                btStop.IsEnabled = false;
+
                 // Create MediaBlocks pipeline
-                _pipeline = new MediaBlocksPipeline();
+                var pipeline = new MediaBlocksPipeline();
+                _pipeline = pipeline;
+
+                // A failed start raises several errors, the first one names the cause
+                var errorShown = false;
+                pipeline.OnError += (sender2, args) => Dispatcher.BeginInvoke(new Action(async () =>
+                {
+                    if (!errorShown)
+                    {
+                        errorShown = true;
+                        MessageBox.Show(this, args.Message, "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                    }
+
+                    // A fatal error stops playback
+                    if (args.IsFatal)
+                    {
+                        await StopPipelineAsync(pipeline);
+                    }
+                }));
 
                 // Create file source
                 var fileSourceSettings = await UniversalSourceSettings.CreateAsync(edFilename.Text);
@@ -125,30 +148,78 @@ namespace scrolling_text
                 _overlayManager.Video_Overlay_Add(_scrollingText);
 
                 // Create video renderer
-                var videoRenderer = new VideoRendererBlock(_pipeline, videoView1);
+                var videoRenderer = new VideoRendererBlock(pipeline, videoView1);
 
                 // Connect: source -> overlay manager -> renderer
-                _pipeline.Connect(fileSource.VideoOutput, _overlayManager.Input);
-                _pipeline.Connect(_overlayManager.Output, videoRenderer.Input);
+                pipeline.Connect(fileSource.VideoOutput, _overlayManager.Input);
+                pipeline.Connect(_overlayManager.Output, videoRenderer.Input);
 
-                // Add audio output if available
+                // Add audio output if available. A URL has no media info: try its first audio stream.
                 var info = fileSourceSettings.GetInfo();
-                if (info.AudioStreams.Count > 0)
+                if (info == null || info.AudioStreams.Count > 0)
                 {
                     if (audioOutputs.Length > 0)
                     {
                         var audioRenderer = new AudioRendererBlock(audioOutputs[0]);
-                        _pipeline.Connect(fileSource.AudioOutput, audioRenderer.Input);
+                        pipeline.Connect(fileSource.AudioOutput, audioRenderer.Input);
                     }
                 }
 
                 // Start playback
-                await _pipeline.StartAsync();
+                if (!await pipeline.StartAsync())
+                {
+                    if (!errorShown)
+                    {
+                        errorShown = true;
+                        MessageBox.Show(this, "Failed to start the pipeline.", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                    }
+
+                    await StopPipelineAsync(pipeline);
+                    return;
+                }
             }
             catch (Exception ex)
             {
-                Debug.WriteLine(ex);
+                MessageBox.Show($"Error starting playback: {ex.Message}", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                await StopPipelineAsync();
             }
+            finally
+            {
+                btStart.IsEnabled = true;
+                btStop.IsEnabled = true;
+            }
+        }
+
+        /// <summary>
+        /// Stops and disposes the current pipeline.
+        /// </summary>
+        private async Task StopPipelineAsync(MediaBlocksPipeline pipeline = null)
+        {
+            if (pipeline == null)
+            {
+                pipeline = _pipeline;
+            }
+
+            if (pipeline != null)
+            {
+                try
+                {
+                    await pipeline.StopAsync();
+                    await pipeline.DisposeAsync();
+                }
+                catch (Exception ex)
+                {
+                    Debug.WriteLine(ex);
+                }
+            }
+
+            if (_pipeline == pipeline)
+            {
+                _pipeline = null;
+            }
+
+            btStart.IsEnabled = true;
+            btStop.IsEnabled = true;
         }
 
         /// <summary>
@@ -156,21 +227,7 @@ namespace scrolling_text
         /// </summary>
         private async void btStop_Click(object sender, RoutedEventArgs e)
         {
-            try
-            {
-                if (_pipeline == null)
-                {
-                    return;
-                }
-
-                await _pipeline.StopAsync();
-                await _pipeline.DisposeAsync();
-                _pipeline = null;
-            }
-            catch (Exception ex)
-            {
-                Debug.WriteLine(ex);
-            }
+            await StopPipelineAsync();
         }
 
         /// <summary>
@@ -197,13 +254,7 @@ namespace scrolling_text
 
             try
             {
-                btStop_Click(null, null);
-                if (_pipeline != null)
-                {
-                    await _pipeline.StopAsync();
-                    await _pipeline.DisposeAsync();
-                    _pipeline = null;
-                }
+                await StopPipelineAsync();
 
                 VisioForgeX.DestroySDK();
             }

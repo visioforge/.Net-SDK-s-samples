@@ -261,8 +261,12 @@ namespace Simple_Video_Capture
         /// <param name="e">The <see cref="RoutedEventArgs"/> instance containing the event data.</param>
         private void btSelectOutput_Click(object sender, RoutedEventArgs e)
         {
+            // Same order as the items of cbOutputFormat.
+            var extensions = new[] { ".avi", ".wmv", ".mp4", ".mp4", ".gif", ".ts", ".mov" };
+            var ext = extensions[cbOutputFormat.SelectedIndex];
+
             string filename;
-            if (SaveFileDialog(".jpg; *.bmp; *.gif;", "Images|*.jpg; *.bmp; *.gif;", out filename))
+            if (SaveFileDialog(ext, $"{cbOutputFormat.Text}|*{ext}", out filename))
             {
                 edOutput.Text = filename;
             }

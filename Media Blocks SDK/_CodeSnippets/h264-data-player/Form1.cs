@@ -71,6 +71,10 @@ namespace media_player
         /// </summary>
         private async void btStart_Click(object sender, EventArgs e)
         {
+            Stream stream = null;
+            HttpClient httpClient = null;
+            HttpResponseMessage response = null;
+
             try
             {
                 if (string.IsNullOrEmpty(edFilename.Text))
@@ -79,15 +83,60 @@ namespace media_player
                     return;
                 }
 
+                // A second Start stops the running session first
+                if (_pipeline != null)
+                {
+                    await StopPipelineAsync();
+                }
+
+                _stopFlag = false;
+                btStart.Enabled = false;
+                btStop.Enabled = false;
+
                 var filename = edFilename.Text;
                 var httpSource = filename.Contains("http://") || filename.Contains("https://");
 
+                // Open the input here so a missing file or a failed HTTP request is reported in the message box
+                if (httpSource)
+                {
+                    httpClient = new HttpClient();
+                    response = await httpClient.GetAsync(filename, HttpCompletionOption.ResponseHeadersRead);
+                    response.EnsureSuccessStatusCode();
+
+                    stream = await response.Content.ReadAsStreamAsync();
+                }
+                else
+                {
+                    stream = File.OpenRead(filename);
+                }
+
+                btStop.Enabled = true;
+
                 // Create MediaBlocks pipeline
-                _pipeline = new MediaBlocksPipeline();
-                _pipeline.OnStop += (sender2, args) =>
+                var pipeline = new MediaBlocksPipeline();
+                _pipeline = pipeline;
+                pipeline.OnStop += (sender2, args) =>
                 {
                     _stopFlag = true;
+                    BeginInvoke(new Action(() => btStart.Enabled = true));
                 };
+
+                // A failed start raises several errors, the first one names the cause
+                var errorShown = false;
+                pipeline.OnError += (sender2, args) => BeginInvoke(new Action(async () =>
+                {
+                    if (!errorShown)
+                    {
+                        errorShown = true;
+                        MessageBox.Show(this, args.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    }
+
+                    // A fatal error stops playback
+                    if (args.IsFatal)
+                    {
+                        await StopPipelineAsync(pipeline);
+                    }
+                }));
 
                 // Add source
                 var sourceSettings = new PushDataSourceSettings();
@@ -99,50 +148,58 @@ namespace media_player
                 sourceSettings.PadMediaType = MediaBlockPadMediaType.Video;
                 sourceSettings.BlockPushData = true;
 
-                _source = new PushSourceBlock(sourceSettings);
+                var source = new PushSourceBlock(sourceSettings);
+                _source = source;
 
                 // Add decoder and parser
                 _decoder = new H264DecoderBlock(new FFMPEGH264DecoderSettings());
                 _parse = new H264ParseBlock();
 
                 // Add video renderer
-                _renderer = new VideoRendererBlock(_pipeline, VideoView1) { IsSync = true };
+                _renderer = new VideoRendererBlock(pipeline, VideoView1) { IsSync = true };
 
                 // Connect blocks
-                _pipeline.Connect(_source, _parse);
-                _pipeline.Connect(_parse, _decoder);
-                _pipeline.Connect(_decoder, _renderer);
-
-                _stopFlag = false;
+                pipeline.Connect(_source, _parse);
+                pipeline.Connect(_parse, _decoder);
+                pipeline.Connect(_decoder, _renderer);
 
                 // Create pipeline and configure elements
-                await _pipeline.StartAsync(onlyPreload: true);
+                if (!await pipeline.StartAsync(onlyPreload: true))
+                {
+                    // A Stop pressed during the start makes the start fail without an error
+                    if (!errorShown && !_stopFlag)
+                    {
+                        errorShown = true;
+                        MessageBox.Show(this, "Failed to start the pipeline.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    }
+
+                    await StopPipelineAsync();
+
+                    stream?.Close();
+                    response?.Dispose();
+                    httpClient?.Dispose();
+                    return;
+                }
 
                 // Push data loop
-                _pushThread = new Thread(async () =>
+                _pushThread = new Thread(() =>
                 {
-                    Stream stream = null;
-                    HttpClient httpClient = null;
-                    HttpResponseMessage response = null;
-
-                    if (httpSource)
-                    {
-                        httpClient = new HttpClient();
-                        response = await httpClient.GetAsync(edFilename.Text, HttpCompletionOption.ResponseHeadersRead);
-                        response.EnsureSuccessStatusCode();
-
-                        stream = await response.Content.ReadAsStreamAsync();
-                    }
-                    else
-                    {
-                        stream = System.IO.File.OpenRead(edFilename.Text);
-                    }
-
                     var buffer = new byte[CHUNK_SIZE];
                     int len = 0;
-                    while ((len = stream.Read(buffer, 0, CHUNK_SIZE)) > 0 && !_stopFlag)
+
+                    try
                     {
-                        _source.PushData(buffer, len);
+                        while ((len = stream.Read(buffer, 0, CHUNK_SIZE)) > 0 && !_stopFlag)
+                        {
+                            source.PushData(buffer, len);
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        if (!_stopFlag)
+                        {
+                            BeginInvoke(new Action(() => MessageBox.Show(ex.Message)));
+                        }
                     }
 
                     stream.Close();
@@ -150,20 +207,79 @@ namespace media_player
                     response?.Dispose();
                     httpClient?.Dispose();
 
-                    _source.SendEOS();
-                });
+                    source.SendEOS();
+                })
+                {
+                    IsBackground = true
+                };
 
                 _pushThread.Start();
 
                 // Start playback
-                await _pipeline.ResumeAsync();
+                if (!await pipeline.ResumeAsync())
+                {
+                    // A Stop pressed during the start makes the start fail without an error
+                    if (!errorShown && !_stopFlag)
+                    {
+                        errorShown = true;
+                        MessageBox.Show(this, "Failed to start the pipeline.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    }
+
+                    // The push thread may be blocked in Read: closing the input unblocks it, the flag keeps its error quiet
+                    await StopPipelineAsync();
+
+                    stream?.Close();
+                    response?.Dispose();
+                    httpClient?.Dispose();
+                    return;
+                }
 
                 _tmPosition.Start();
             }
             catch (Exception ex)
             {
-                Debug.WriteLine(ex);
+                if (!_stopFlag)
+                {
+                    MessageBox.Show(ex.Message);
+                }
+
+                await StopPipelineAsync();
             }
+        }
+
+        /// <summary>
+        /// Stops and disposes the current pipeline.
+        /// </summary>
+        private async Task StopPipelineAsync(MediaBlocksPipeline pipeline = null)
+        {
+            if (pipeline == null)
+            {
+                pipeline = _pipeline;
+            }
+
+            _stopFlag = true;
+            _tmPosition.Stop();
+
+            if (pipeline != null)
+            {
+                try
+                {
+                    await pipeline.StopAsync();
+                    await pipeline.DisposeAsync();
+                }
+                catch (Exception ex)
+                {
+                    Debug.WriteLine(ex);
+                }
+            }
+
+            if (_pipeline == pipeline)
+            {
+                _pipeline = null;
+            }
+
+            btStart.Enabled = true;
+            btStop.Enabled = true;
         }
 
         /// <summary>
@@ -171,20 +287,7 @@ namespace media_player
         /// </summary>
         private async void btStop_Click(object sender, EventArgs e)
         {
-            try
-            {
-                _stopFlag = true;
-
-                _tmPosition.Stop();
-
-                await _pipeline.StopAsync();
-
-                await _pipeline.DisposeAsync();
-            }
-            catch (Exception ex)
-            {
-                Debug.WriteLine(ex);
-            }
+            await StopPipelineAsync();
         }
 
         /// <summary>
@@ -210,12 +313,14 @@ namespace media_player
         /// <summary>
         /// Form 1 form closing.
         /// </summary>
-        private async void Form1_FormClosing(object sender, FormClosingEventArgs e)
+        private void Form1_FormClosing(object sender, FormClosingEventArgs e)
         {
+            _stopFlag = true;
+            _tmPosition.Stop();
+
             if (_pipeline != null)
             {
-                await _pipeline.StopAsync();
-                await _pipeline.DisposeAsync();
+                _pipeline.Dispose();
                 _pipeline = null;
             }
 

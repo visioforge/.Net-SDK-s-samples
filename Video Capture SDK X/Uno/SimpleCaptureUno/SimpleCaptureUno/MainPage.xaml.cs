@@ -36,7 +36,7 @@ using AndroidX.Core.Content;
 using AndroidX.Core.App;
 #endif
 
-#if NET_WINDOWS
+#if WINDOWS
 using Windows.Media.Capture;
 #endif
 
@@ -59,6 +59,14 @@ public sealed partial class MainPage : Page
     private int _speakerSelectedIndex = 0;
 
     private SolidColorBrush? _defaultButtonBackground;
+
+    private bool _errorShown;
+
+    private bool _fatalError;
+
+    private bool _errorOpen;
+
+    private bool _startCancelled;
 
     /// <summary>
     /// Interaction logic for the Uno Platform Simple Capture demo's MainPage.
@@ -170,11 +178,11 @@ public sealed partial class MainPage : Page
     }
 #endif
 
-#if NET_WINDOWS
+#if WINDOWS
     /// <summary>
     /// Asynchronously ensures camera and microphone permissions on Windows.
     /// </summary>
-    /// <returns>True if permissions are initialized successfully; otherwise, false.</returns>
+    /// <returns>False when access is denied; true otherwise.</returns>
     private async Task<bool> EnsureWindowsPermissionsAsync()
     {
         try
@@ -189,9 +197,15 @@ public sealed partial class MainPage : Page
             mediaCapture.Dispose();
             return true;
         }
-        catch
+        catch (UnauthorizedAccessException)
         {
             return false;
+        }
+        catch (Exception ex)
+        {
+            // A missing microphone or a busy camera fails to initialize too, but access is not denied.
+            SysDebug.WriteLine($"Windows permission check failed: {ex.Message}");
+            return true;
         }
     }
 #endif
@@ -249,7 +263,7 @@ public sealed partial class MainPage : Page
             var permissionsOk = await EnsureApplePermissionsAsync();
 #elif __ANDROID__
             var permissionsOk = await EnsureAndroidPermissionsAsync();
-#elif NET_WINDOWS
+#elif WINDOWS
             var permissionsOk = await EnsureWindowsPermissionsAsync();
 #else
             var permissionsOk = true;
@@ -302,8 +316,9 @@ public sealed partial class MainPage : Page
             }
 
             // Start preview
-            btStartCapture.IsEnabled = true;
+            EnableButtons(false);
             await StartPreview();
+            EnableButtons(true);
 #else
             ShowStatus(_cameras.Length > 0 ? "Ready" : "No camera found", _cameras.Length > 0 ? "#00FF00" : "#FF0000");
 #endif
@@ -312,6 +327,7 @@ public sealed partial class MainPage : Page
         {
             SysDebug.WriteLine($"Error during initialization: {ex.Message}");
             ShowStatus("Init failed", "#FF0000");
+            EnableButtons(true);
         }
     }
 
@@ -324,6 +340,60 @@ public sealed partial class MainPage : Page
     private void Core_OnError(object? sender, VisioForge.Core.Types.Events.ErrorsEventArgs e)
     {
         SysDebug.WriteLine(e.Message);
+
+        DispatcherQueue.TryEnqueue(async () =>
+        {
+            // Show the first error of a run and its first fatal error
+            var firstFatal = e.IsFatal && !_fatalError;
+            if (!_errorShown || firstFatal)
+            {
+                ShowError(e.Message);
+            }
+
+            // A fatal error stops the capture, so a recording is finalized
+            if (firstFatal)
+            {
+                _fatalError = true;
+                EnableButtons(false);
+                await StopAllAsync();
+                EnableButtons(true);
+            }
+        });
+    }
+
+    /// <summary>
+    /// Disables the buttons while an operation runs. CAPTURE needs a running preview.
+    /// </summary>
+    private void EnableButtons(bool enabled)
+    {
+        btCamera.IsEnabled = enabled;
+        btStartPreview.IsEnabled = enabled;
+        btStartCapture.IsEnabled = enabled && _core?.State == PlaybackState.Play;
+    }
+
+    /// <summary>
+    /// Shows an error message box, or the error line when a box is already open.
+    /// </summary>
+    private async void ShowError(string message)
+    {
+        _errorShown = true;
+        if (_errorOpen)
+        {
+            // Only one box can be open
+            lblError.Text = message;
+            lblError.Visibility = Visibility.Visible;
+            return;
+        }
+
+        _errorOpen = true;
+        await new ContentDialog
+        {
+            Title = "Error",
+            Content = message,
+            CloseButtonText = "OK",
+            XamlRoot = XamlRoot
+        }.ShowAsync();
+        _errorOpen = false;
     }
 
     /// <summary>
@@ -337,7 +407,24 @@ public sealed partial class MainPage : Page
             return;
         }
 
-        await _core.StopAsync();
+        // Finish a running recording first
+        var recording = (string)btStartCapture.Content == "STOP";
+        var filename = recording ? await StopCaptureAsync() : null;
+
+        if (_core != null)
+        {
+            await _core.StopAsync();
+        }
+
+        btStartPreview.Content = "PREVIEW";
+        if (recording)
+        {
+            await SaveRecordingAsync(filename);
+        }
+        else
+        {
+            ShowStatus("Stopped");
+        }
     }
 
 #if __IOS__
@@ -373,12 +460,12 @@ public sealed partial class MainPage : Page
 #endif
 
     /// <summary>
-    /// Asynchronously stops the active recording and updates the UI status.
+    /// Asynchronously stops the active recording.
     /// </summary>
-    /// <returns>A task representing the asynchronous operation.</returns>
-    private async Task StopCaptureAsync()
+    /// <returns>The path of the finished file, or null when the recording was not finished.</returns>
+    private async Task<string?> StopCaptureAsync()
     {
-        if (_core == null) return;
+        if (_core == null) return null;
 
         SysDebug.WriteLine("Stop capture");
         
@@ -386,25 +473,36 @@ public sealed partial class MainPage : Page
         var output = _core.Outputs_Get(0);
         filename = output?.GetFilename();
         
-        await _core.StopCaptureAsync(0);
         btStartCapture.Background = _defaultButtonBackground;
         btStartCapture.Content = "CAPTURE";
 
-        // save video to photo library or show file path
-#if __ANDROID__ || __IOS__
-        if (!string.IsNullOrEmpty(filename))
+        return await _core.StopCaptureAsync(0) ? filename : null;
+    }
+
+    /// <summary>
+    /// Saves the finished recording to the photo library on mobile platforms and shows its path.
+    /// </summary>
+    /// <param name="filename">The path of the finished file, or null when the recording was not finished.</param>
+    /// <returns>A task representing the asynchronous operation.</returns>
+    private async Task SaveRecordingAsync(string? filename)
+    {
+        if (filename == null)
         {
-            try
-            {
-                await PhotoGalleryHelper.AddVideoToGalleryAsync(filename);
-            }
-            catch (Exception ex)
-            {
-                // The recording is already safe on disk; report the failed gallery copy instead of a crash.
-                SysDebug.WriteLine($"Error saving video: {ex}");
-                ShowStatus("Failed to save video to the gallery", "#FF0000");
-                return;
-            }
+            ShowStatus("The recording was not finished", "#FF0000");
+            return;
+        }
+
+#if __ANDROID__ || __IOS__
+        try
+        {
+            await PhotoGalleryHelper.AddVideoToGalleryAsync(filename);
+        }
+        catch (Exception ex)
+        {
+            // The recording is already safe on disk; report the failed gallery copy instead of a crash.
+            SysDebug.WriteLine($"Error saving video: {ex}");
+            ShowStatus("Failed to save video to the gallery", "#FF0000");
+            return;
         }
 #endif
         ShowStatus($"Saved: {filename}");
@@ -433,8 +531,10 @@ public sealed partial class MainPage : Page
         btCamera.Content = _cameras[_cameraSelectedIndex].DisplayName;
 
 #if __ANDROID__ || __IOS__
+        EnableButtons(false);
         await StopAllAsync();
         await StartPreview();
+        EnableButtons(true);
 #endif
     }
 
@@ -564,9 +664,25 @@ public sealed partial class MainPage : Page
         _core.Outputs_Add(new MP4Output(GenerateFilename(), H264EncoderBlock.GetDefaultSettings(), new MP3EncoderSettings()), false);
 
         // start
-        await _core.StartAsync();
+        _errorShown = false;
+        _fatalError = false;
+        _startCancelled = false;
+        lblError.Visibility = Visibility.Collapsed;
 
+        // The button stays on during the start and cancels it
         btStartPreview.Content = "STOP";
+        btStartPreview.IsEnabled = true;
+        if (!await _core.StartAsync() || _fatalError)
+        {
+            await StopAllAsync();
+            if (!_errorShown && !_startCancelled)
+            {
+                ShowError("Unable to start the preview");
+            }
+
+            return;
+        }
+
         ShowStatus("Preview");
     }
 
@@ -634,33 +750,19 @@ public sealed partial class MainPage : Page
             return;
         }
 
-        switch (_core.State)
+        EnableButtons(false);
+
+        if ((string)btStartPreview.Content == "STOP")
         {
-            case PlaybackState.Play:
-                {
-                    await StopAllAsync();
-
-                    btStartPreview.Content = "PREVIEW";
-                    btStartCapture.IsEnabled = false;
-                    ShowStatus("Stopped");
-                }
-
-                break;
-            case PlaybackState.Free:
-                {
-                    if (_core.State == PlaybackState.Play || _core.State == PlaybackState.Pause)
-                    {
-                        return;
-                    }
-
-                    await StartPreview();
-                    btStartCapture.IsEnabled = true;
-                }
-
-                break;
-            default:
-                break;
+            _startCancelled = true;
+            await StopAllAsync();
         }
+        else
+        {
+            await StartPreview();
+        }
+
+        EnableButtons(true);
     }
 
     /// <summary>
@@ -676,18 +778,32 @@ public sealed partial class MainPage : Page
             return;
         }
 
+        EnableButtons(false);
+
         var currentBrush = btStartCapture.Background as SolidColorBrush;
         if (currentBrush == null || currentBrush.Color != Microsoft.UI.Colors.Red)
         {
             SysDebug.WriteLine("Start capture");
-            await _core.StartCaptureAsync(0, GenerateFilename());
-            btStartCapture.Background = new SolidColorBrush(Microsoft.UI.Colors.Red);
-            btStartCapture.Content = "STOP";
-            ShowStatus("Recording", "#FF0000");
+            _errorShown = false;
+            if (!await _core.StartCaptureAsync(0, GenerateFilename()))
+            {
+                if (!_errorShown)
+                {
+                    ShowError("Unable to start the capture");
+                }
+            }
+            else if (!_fatalError)
+            {
+                btStartCapture.Background = new SolidColorBrush(Microsoft.UI.Colors.Red);
+                btStartCapture.Content = "STOP";
+                ShowStatus("Recording", "#FF0000");
+            }
         }
         else
         {
-            await StopCaptureAsync();
+            await SaveRecordingAsync(await StopCaptureAsync());
         }
+
+        EnableButtons(true);
     }
 }

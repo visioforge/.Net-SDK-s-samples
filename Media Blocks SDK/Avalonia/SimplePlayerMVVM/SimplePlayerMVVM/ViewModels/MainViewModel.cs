@@ -406,6 +406,9 @@ namespace Simple_Player_MVVM.ViewModels
             SeekingValue = 0;
             SeekingMaximum = 1;
             _isTimerUpdate = false;
+
+            Position = "00:00:00";
+            Duration = "00:00:00";
         }
 
         private async void tmPosition_Elapsed(object sender, System.Timers.ElapsedEventArgs e)

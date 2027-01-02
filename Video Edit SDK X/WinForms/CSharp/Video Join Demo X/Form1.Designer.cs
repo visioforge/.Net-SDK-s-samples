@@ -340,7 +340,7 @@
             this.label1.Name = "label1";
             this.label1.Size = new System.Drawing.Size(349, 20);
             this.label1.TabIndex = 171;
-            this.label1.Text = "Set video size and frame rate before adding files";
+            this.label1.Text = "Set video size and frame rate before adding files, clear the list to change size";
             // 
             // VideoView1
             // 

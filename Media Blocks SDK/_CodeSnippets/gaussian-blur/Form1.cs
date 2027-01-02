@@ -28,6 +28,7 @@ namespace GaussianBlurDemo
         private VideoRendererBlock _videoRenderer;
         private AudioRendererBlock _audioRenderer;
         private Timer _positionTimer;
+        private string _filename; // The file that is playing
         private int _blurMode = 0; // 0=Standard, 1=HQ, 2=Simple
         private float _blurRadius = 1.0f;
         private float _videoWidth = 1920.0f;
@@ -302,6 +303,14 @@ namespace GaussianBlurDemo
         /// </summary>
         private async void btnStart_Click(object sender, EventArgs e)
         {
+            await StartAsync();
+        }
+
+        /// <summary>
+        /// Start async.
+        /// </summary>
+        private async Task StartAsync()
+        {
             try
             {
                 if (string.IsNullOrEmpty(edFilename.Text))
@@ -318,7 +327,10 @@ namespace GaussianBlurDemo
 
                 mmError.Clear();
 
+                // The previous engine is still there when the file played to its end
+                await DestroyEngineAsync();
                 CreateEngine();
+                _filename = edFilename.Text;
 
                 try
                 {
@@ -405,7 +417,7 @@ namespace GaussianBlurDemo
             var fragmentShader = File.ReadAllText("gaussian_blur_combined.glsl");
 
             var shaderSettings = new GLShaderSettings(vertexShader, fragmentShader);
-            shaderSettings.Uniforms["blur_strength"] = _blurRadius / 10.0f;
+            shaderSettings.Uniforms["blur_radius"] = _blurRadius;
             shaderSettings.Uniforms["tex_width"] = _videoWidth;
             shaderSettings.Uniforms["tex_height"] = _videoHeight;
 
@@ -474,23 +486,14 @@ namespace GaussianBlurDemo
             if (_blurShaderH == null)
                 return;
 
-            if (_blurMode == 2) // Simple blur
-            {
-                // Update single-pass blur
-                _blurShaderH.Settings.Uniforms["blur_strength"] = _blurRadius / 10.0f;
-                _blurShaderH.Update();
-            }
-            else
-            {
-                // Update two-pass blur
-                _blurShaderH.Settings.Uniforms["blur_radius"] = _blurRadius;
-                _blurShaderH.Update();
+            _blurShaderH.Settings.Uniforms["blur_radius"] = _blurRadius;
+            _blurShaderH.Update();
 
-                if (_blurShaderV != null)
-                {
-                    _blurShaderV.Settings.Uniforms["blur_radius"] = _blurRadius;
-                    _blurShaderV.Update();
-                }
+            // The single-pass blur has no vertical shader
+            if (_blurShaderV != null)
+            {
+                _blurShaderV.Settings.Uniforms["blur_radius"] = _blurRadius;
+                _blurShaderV.Update();
             }
         }
 
@@ -501,23 +504,32 @@ namespace GaussianBlurDemo
         {
             try
             {
-                bool wasRunning = _pipeline != null && _pipeline.State == PlaybackState.Play;
-
-                if (wasRunning)
+                if (_pipeline == null || _pipeline.State != PlaybackState.Play)
                 {
-                    btnStop_Click(null, null);
+                    _blurMode = cbBlurMode.SelectedIndex;
+                    return;
                 }
 
+                // The modes use different shader chains, so rebuild the pipeline and go on from the same position
+                cbBlurMode.Enabled = false;
+                var position = edFilename.Text == _filename ? await _pipeline.Position_GetAsync() : TimeSpan.Zero;
+                await StopAsync();
                 _blurMode = cbBlurMode.SelectedIndex;
+                await StartAsync();
 
-                if (wasRunning && !string.IsNullOrEmpty(edFilename.Text))
+                // Another file, selected in the meantime, starts from the beginning
+                if (position != TimeSpan.Zero)
                 {
-                    btnStart_Click(null, null);
+                    await _pipeline.Position_SetAsync(position);
                 }
             }
             catch (Exception ex)
             {
                 Debug.WriteLine(ex);
+            }
+            finally
+            {
+                cbBlurMode.Enabled = true;
             }
         }
 
@@ -525,6 +537,14 @@ namespace GaussianBlurDemo
         /// Handles the btn stop click event.
         /// </summary>
         private async void btnStop_Click(object sender, EventArgs e)
+        {
+            await StopAsync();
+        }
+
+        /// <summary>
+        /// Stop async.
+        /// </summary>
+        private async Task StopAsync()
         {
             try
             {

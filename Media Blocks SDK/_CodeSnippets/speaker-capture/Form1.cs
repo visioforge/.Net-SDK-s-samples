@@ -34,20 +34,43 @@ using System.Diagnostics;
         }
 
         /// <summary>
+        /// Stops and disposes the current pipeline.
+        /// </summary>
+        private async Task StopPipelineAsync(MediaBlocksPipeline pipeline = null)
+        {
+            if (pipeline == null)
+            {
+                pipeline = _pipeline;
+            }
+
+            if (pipeline == null)
+            {
+                return;
+            }
+
+            try
+            {
+                await pipeline.StopAsync();
+                await pipeline.DisposeAsync();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(this, ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                Debug.WriteLine(ex);
+            }
+
+            if (_pipeline == pipeline)
+            {
+                _pipeline = null;
+            }
+        }
+
+        /// <summary>
         /// Handles the bt stop click event.
         /// </summary>
         private async void btStop_Click(object sender, EventArgs e)
         {
-            try
-            {
-                await _pipeline.StopAsync();
-
-                await _pipeline.DisposeAsync();
-            }
-            catch (Exception ex)
-            {
-                Debug.WriteLine(ex);
-            }
+            await StopPipelineAsync();
         }
 
         /// <summary>
@@ -75,6 +98,7 @@ using System.Diagnostics;
             }
             catch (Exception ex)
             {
+                MessageBox.Show(this, ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 Debug.WriteLine(ex);
             }
         }
@@ -84,12 +108,14 @@ using System.Diagnostics;
         /// </summary>
         private async void Form1_FormClosing(object sender, FormClosingEventArgs e)
         {
-            if (_pipeline != null)
+            if (_pipeline == null)
             {
-                await _pipeline.StopAsync();
-                await _pipeline.DisposeAsync();
-                _pipeline = null;
+                return;
             }
+
+            e.Cancel = true;
+            await StopPipelineAsync();
+            Close();
 
             VisioForgeX.DestroySDK();
         }
@@ -101,7 +127,25 @@ using System.Diagnostics;
         {
             try
             {
-                _pipeline = new MediaBlocksPipeline();
+                var pipeline = new MediaBlocksPipeline();
+                _pipeline = pipeline;
+
+                // A failed start raises several errors, the first one names the cause
+                var errorShown = false;
+                pipeline.OnError += (sender2, args) => BeginInvoke(new Action(async () =>
+                {
+                    if (!errorShown)
+                    {
+                        errorShown = true;
+                        MessageBox.Show(this, args.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    }
+
+                    // A fatal error stops the pipeline, so a recording is finalized
+                    if (args.IsFatal)
+                    {
+                        await StopPipelineAsync(pipeline);
+                    }
+                }));
 
                 // audio input
                 var deviceItem = (await DeviceEnumerator.Shared.AudioOutputsAsync(AudioOutputDeviceAPI.WASAPI2)).FirstOrDefault(device => device.Name == cbAudioLoopbackSource.Text);
@@ -117,12 +161,22 @@ using System.Diagnostics;
                 var output = new M4AOutputBlock(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyVideos), "output.m4a"));
 
                 // connect
-                _pipeline.Connect(audioSource, output);
+                pipeline.Connect(audioSource, output);
 
-                await _pipeline.StartAsync();
+                if (!await pipeline.StartAsync())
+                {
+                    if (!errorShown)
+                    {
+                        MessageBox.Show(this, "Failed to start the pipeline.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    }
+
+                    await StopPipelineAsync(pipeline);
+                    return;
+                }
             }
             catch (Exception ex)
             {
+                MessageBox.Show(this, ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 Debug.WriteLine(ex);
             }
         }

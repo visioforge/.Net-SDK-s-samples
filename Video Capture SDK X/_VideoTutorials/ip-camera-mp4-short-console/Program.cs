@@ -1,3 +1,9 @@
+if (args.Length == 0)
+{
+    Console.WriteLine("Usage: " +
+        "ip-camera-mp4-short-console <rtsp-url>");
+    return;
+}
 await VisioForgeX.InitSDKAsync();
 await using var cam = new VideoCaptureCoreX();
 cam.OnError += (_, e) =>

@@ -5,6 +5,12 @@ using VisioForge.Core.Types.X.VideoEdit;
 using VisioForge.Core.Types.X.VideoEncoders;
 using VisioForge.Core.VideoEditX;
 
+if (args.Length < 2)
+{
+    Console.WriteLine("Usage: " +
+        "images-to-video-short-console <image-folder> <output.mp4>");
+    return;
+}
 // The folder of images, and the video to write.
 var pics = Directory.GetFiles(args[0], "*.jpg").Order().ToArray();
 

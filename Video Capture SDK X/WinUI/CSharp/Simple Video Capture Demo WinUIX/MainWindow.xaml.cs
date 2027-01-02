@@ -19,7 +19,6 @@ using VisioForge.Core.Types.VideoCapture;
 using VisioForge.Core.Types.X.VideoEffects;
 using VisioForge.Core.Types;
 using Windows.Storage.Pickers;
-using Windows.ApplicationModel;
 using Microsoft.UI.Windowing;
 using VisioForge.Core.UI.WinUI;
 using VisioForge.Core.VideoCaptureX;
@@ -95,9 +94,14 @@ public sealed partial class MainWindow : Window
     /// <param name="e">The <see cref="RoutedEventArgs"/> instance containing the event data.</param>
     private async void btStop_Click(object sender, RoutedEventArgs e)
     {
+        // Enabled again by the next Start.
+        btStop.IsEnabled = false;
+
         tmRecording.Stop();
 
         await VideoCapture1.StopAsync();
+
+        btStart.IsEnabled = true;
     }
 
     /// <summary>
@@ -270,6 +274,12 @@ public sealed partial class MainWindow : Window
     /// <param name="e">The <see cref="RoutedEventArgs"/> instance containing the event data.</param>
     private async void btStart_Click(object sender, RoutedEventArgs e)
     {
+        // Enabled again by Stop: a second Start would clear the outputs that are recording.
+        btStart.IsEnabled = false;
+
+        // Stop waits until the engine has started.
+        btStop.IsEnabled = false;
+
         mmLog.Text = string.Empty;
 
         VideoCapture1.Debug_Mode = cbDebugMode.IsChecked == true;
@@ -349,6 +359,9 @@ public sealed partial class MainWindow : Window
 
         VideoCapture1.Snapshot_Grabber_Enabled = true;
 
+        // Outputs autostart, so Preview must not keep the ones a previous Capture added.
+        VideoCapture1.Outputs_Clear();
+
         if (rbCapture.IsChecked == true)
         {
             // add MP4 output with default parameters
@@ -356,7 +369,14 @@ public sealed partial class MainWindow : Window
             VideoCapture1.Outputs_Add(mp4output, autostart: true);
         }
 
-        await VideoCapture1.StartAsync();
+        var started = await VideoCapture1.StartAsync();
+        btStop.IsEnabled = true;
+        if (!started)
+        {
+            tcMain.SelectedIndex = 2;
+            btStart.IsEnabled = true;
+            return;
+        }
 
         tcMain.SelectedIndex = 2;
         tmRecording.Start();
@@ -475,7 +495,7 @@ public sealed partial class MainWindow : Window
             IntPtr windowHandle = WinRT.Interop.WindowNative.GetWindowHandle(this);
             WindowId windowId = Win32Interop.GetWindowIdFromWindow(windowHandle);
             var appWindow = AppWindow.GetFromWindowId(windowId);
-            appWindow.SetIcon(Path.Combine(Package.Current.InstalledLocation.Path, "Assets", "visioforge_main_icon.ico"));
+            appWindow.SetIcon(Path.Combine(AppContext.BaseDirectory, "Assets", "visioforge_main_icon.ico"));
         }
         catch (Exception ex)
         {

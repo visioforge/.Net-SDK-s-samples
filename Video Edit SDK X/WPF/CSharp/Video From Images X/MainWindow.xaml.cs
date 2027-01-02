@@ -59,6 +59,17 @@ namespace Video_From_Images_X
         }
 
         /// <summary>
+        /// Enables or disables the resize controls. The size can be changed only while the file list is empty.
+        /// </summary>
+        /// <param name="enabled">True to enable the controls.</param>
+        private void EnableResize(bool enabled)
+        {
+            cbResize.IsEnabled = enabled;
+            edWidth.IsEnabled = enabled;
+            edHeight.IsEnabled = enabled;
+        }
+
+        /// <summary>
         /// Handles the Click event of the btAddInputFile control.
         /// Opens a file dialog to select multiple image files to add to the video project.
         /// </summary>
@@ -72,9 +83,17 @@ namespace Video_From_Images_X
 
             if (dlg.ShowDialog() == true)
             {
-                if (cbResize.IsChecked == true && !string.IsNullOrEmpty(edWidth.Text) && !string.IsNullOrEmpty(edHeight.Text))
+                if (lbFiles.Items.Count == 0)
                 {
-                    VideoEdit1.Output_VideoSize = new VisioForge.Core.Types.Size(Convert.ToInt32(edWidth.Text), Convert.ToInt32(edHeight.Text));
+                    // The output size has to be set before the first file is added. 0x0 takes the size of the first image.
+                    if (cbResize.IsChecked == true && !string.IsNullOrEmpty(edWidth.Text) && !string.IsNullOrEmpty(edHeight.Text))
+                    {
+                        VideoEdit1.Output_VideoSize = new VisioForge.Core.Types.Size(Convert.ToInt32(edWidth.Text), Convert.ToInt32(edHeight.Text));
+                    }
+                    else
+                    {
+                        VideoEdit1.Output_VideoSize = new VisioForge.Core.Types.Size(0, 0);
+                    }
                 }
 
                 var frameRate = Convert.ToInt32(((System.Windows.Controls.ComboBoxItem)cbFrameRate.SelectedItem).Content.ToString(), CultureInfo.InvariantCulture);
@@ -93,6 +112,8 @@ namespace Video_From_Images_X
                     lbFiles.Items.Add(s);
                     VideoEdit1.Input_AddImageFile(s, TimeSpan.FromMilliseconds(2000));
                 }
+
+                EnableResize(lbFiles.Items.Count == 0);
             }
         }
 
@@ -102,6 +123,7 @@ namespace Video_From_Images_X
         private void btClearList_Click(object sender, RoutedEventArgs e)
         {
             lbFiles.Items.Clear();
+            EnableResize(true);
             VideoEdit1.Input_Clear_List();
         }
 
@@ -211,6 +233,7 @@ namespace Video_From_Images_X
 
             VideoEdit1.Input_Clear_List();
             lbFiles.Items.Clear();
+            EnableResize(true);
         }
 
         /// <summary>
@@ -230,6 +253,7 @@ namespace Video_From_Images_X
             {
                 ProgressBar1.Value = 0;
                 lbFiles.Items.Clear();
+                EnableResize(true);
 
                 if (e.Successful)
                 {

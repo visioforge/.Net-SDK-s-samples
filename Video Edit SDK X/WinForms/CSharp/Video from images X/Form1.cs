@@ -68,6 +68,17 @@ namespace Video_From_Images
         }
 
         /// <summary>
+        /// Enables or disables the resize controls. The size can be changed only while the file list is empty.
+        /// </summary>
+        /// <param name="enabled">True to enable the controls.</param>
+        private void EnableResize(bool enabled)
+        {
+            cbResize.Enabled = enabled;
+            edWidth.Enabled = enabled;
+            edHeight.Enabled = enabled;
+        }
+
+        /// <summary>
         /// Handles the Click event of the btAddInputFile control.
         /// Opens a file dialog to select multiple image files to add to the video project.
         /// </summary>
@@ -77,9 +88,19 @@ namespace Video_From_Images
         {
             if (OpenDialog1.ShowDialog() == DialogResult.OK)
             {
-                if (cbResize.Checked)
+                if (lbFiles.Items.Count == 0)
                 {
-                    VideoEdit1.Output_VideoSize = new VisioForge.Core.Types.Size(Convert.ToInt32(edWidth.Text), Convert.ToInt32(edHeight.Text));
+                    // The output size has to be set before the first file is added. 0x0 takes the size of the first image.
+                    if (cbResize.Checked)
+                    {
+                        VideoEdit1.Output_VideoSize = new VisioForge.Core.Types.Size(Convert.ToInt32(edWidth.Text), Convert.ToInt32(edHeight.Text));
+                    }
+                    else
+                    {
+                        VideoEdit1.Output_VideoSize = new VisioForge.Core.Types.Size(0, 0);
+                    }
+
+                    EnableResize(false);
                 }
 
                 var frameRate = Convert.ToInt32(cbFrameRate.Text, CultureInfo.InvariantCulture);
@@ -109,6 +130,7 @@ namespace Video_From_Images
         private void btClearList_Click(object sender, EventArgs e)
         {
             lbFiles.Items.Clear();
+            EnableResize(true);
             VideoEdit1.Input_Clear_List();
         }
 
@@ -238,6 +260,7 @@ namespace Video_From_Images
 
             VideoEdit1.Input_Clear_List();
             lbFiles.Items.Clear();
+            EnableResize(true);
         }
 
         /// <summary>
@@ -257,6 +280,7 @@ namespace Video_From_Images
             {
                 ProgressBar1.Value = 0;
                 lbFiles.Items.Clear();
+                EnableResize(true);
 
                   if (e.Successful)
             {

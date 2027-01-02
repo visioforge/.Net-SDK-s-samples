@@ -21,7 +21,7 @@
 			<TextBlock Text="Frame rate" Margin="35,0,5,0" VerticalAlignment="Center" />
 			<ComboBox Margin="5,0,5,0" SelectedIndex="0" Width="75" x:Name="cbFrameRate" />
 		</StackPanel>
-		<TextBlock Grid.Column="0" Margin="20,200,0,0" Text="Set video size and frame rate before adding files" />
+		<TextBlock Grid.Column="0" Margin="20,200,0,0" Text="Set video size and frame rate before adding files, clear the list to change size" />
 
 		<TextBlock Grid.Column="0" Margin="20,230,0,0" Text="Output format" />
 		<ComboBox Margin="20,250,0,0" Width="600" SelectedIndex="0" x:Name="cbOutputFormat" />

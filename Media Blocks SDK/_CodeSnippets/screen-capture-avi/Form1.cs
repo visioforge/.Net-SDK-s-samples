@@ -14,6 +14,7 @@ using VisioForge.Core.MediaBlocks;
 using VisioForge.Core.Types;
 using VisioForge.Core.Types.X.AudioRenderers;
 using VisioForge.Core.Types.X.Sources;
+using System.Threading.Tasks;
 using System.Diagnostics;
 
 namespace screen_capture_avi
@@ -65,13 +66,31 @@ namespace screen_capture_avi
             try
             {
                 // create MediaBlocks pipeline
-                _pipeline = new MediaBlocksPipeline();
+                var pipeline = new MediaBlocksPipeline();
+                _pipeline = pipeline;
+
+                // A failed start raises several errors, the first one names the cause
+                var errorShown = false;
+                pipeline.OnError += (sender2, args) => BeginInvoke(new Action(async () =>
+                {
+                    if (!errorShown)
+                    {
+                        errorShown = true;
+                        MessageBox.Show(this, args.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    }
+
+                    // A fatal error stops the pipeline, so a recording is finalized
+                    if (args.IsFatal)
+                    {
+                        await StopPipelineAsync(pipeline);
+                    }
+                }));
 
                 // add screen source
                 var screenSource = new ScreenSourceBlock(CreateScreenCaptureSource());
 
                 // add video renderer
-                var videoRenderer = new VideoRendererBlock(_pipeline, videoView: VideoView1);
+                var videoRenderer = new VideoRendererBlock(pipeline, videoView: VideoView1);
 
                 // configure AVI output
                 var output = new AVIOutputBlock(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyVideos), "output.avi"));
@@ -80,18 +99,58 @@ namespace screen_capture_avi
                 var videoTee = new TeeBlock(2, MediaBlockPadMediaType.Video);
 
                 // connect everything
-                _pipeline.Connect(screenSource, videoTee);
+                pipeline.Connect(screenSource, videoTee);
 
-                _pipeline.Connect(videoTee, videoRenderer);
+                pipeline.Connect(videoTee, videoRenderer);
 
-                _pipeline.Connect(videoTee, output);
+                pipeline.Connect(videoTee, output);
 
                 // start
-                await _pipeline.StartAsync();
+                if (!await pipeline.StartAsync())
+                {
+                    if (!errorShown)
+                    {
+                        MessageBox.Show(this, "Failed to start the pipeline.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    }
+
+                    await StopPipelineAsync(pipeline);
+                    return;
+                }
             }
             catch (Exception ex)
             {
                 Debug.WriteLine(ex);
+            }
+        }
+
+        /// <summary>
+        /// Stops and disposes the current pipeline.
+        /// </summary>
+        private async Task StopPipelineAsync(MediaBlocksPipeline pipeline = null)
+        {
+            if (pipeline == null)
+            {
+                pipeline = _pipeline;
+            }
+
+            if (pipeline == null)
+            {
+                return;
+            }
+
+            try
+            {
+                await pipeline.StopAsync();
+                await pipeline.DisposeAsync();
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine(ex);
+            }
+
+            if (_pipeline == pipeline)
+            {
+                _pipeline = null;
             }
         }
 
@@ -100,16 +159,7 @@ namespace screen_capture_avi
         /// </summary>
         private async void btStop_Click(object sender, EventArgs e)
         {
-            try
-            {
-                await _pipeline.StopAsync();
-
-                await _pipeline.DisposeAsync();
-            }
-            catch (Exception ex)
-            {
-                Debug.WriteLine(ex);
-            }
+            await StopPipelineAsync();
         }
 
         /// <summary>
@@ -117,12 +167,14 @@ namespace screen_capture_avi
         /// </summary>
         private async void Form1_FormClosing(object sender, FormClosingEventArgs e)
         {
-            if (_pipeline != null)
+            if (_pipeline == null)
             {
-                await _pipeline.StopAsync();
-                await _pipeline.DisposeAsync();
-                _pipeline = null;
+                return;
             }
+
+            e.Cancel = true;
+            await StopPipelineAsync();
+            Close();
 
             VisioForgeX.DestroySDK();
         }

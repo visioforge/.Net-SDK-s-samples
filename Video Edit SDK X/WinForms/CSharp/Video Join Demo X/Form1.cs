@@ -57,6 +57,17 @@
         }
 
         /// <summary>
+        /// Enables or disables the resize controls. The size can be changed only while the file list is empty.
+        /// </summary>
+        /// <param name="enabled">True to enable the controls.</param>
+        private void EnableResize(bool enabled)
+        {
+            cbResize.Enabled = enabled;
+            edWidth.Enabled = enabled;
+            edHeight.Enabled = enabled;
+        }
+
+        /// <summary>
         /// Handles the Click event of the btAddInputFile control.
         /// Opens a file dialog to select and add multimedia files to the join list.
         /// </summary>
@@ -68,9 +79,19 @@
             {
                 string filename = OpenDialog1.FileName;
 
-                if (cbResize.Checked)
+                if (lbFiles.Items.Count == 0)
                 {
-                    VideoEdit1.Output_VideoSize = new VisioForge.Core.Types.Size(Convert.ToInt32(edWidth.Text), Convert.ToInt32(edHeight.Text));
+                    // The output size has to be set before the first file is added. 0x0 takes the size of the first video or image.
+                    if (cbResize.Checked)
+                    {
+                        VideoEdit1.Output_VideoSize = new VisioForge.Core.Types.Size(Convert.ToInt32(edWidth.Text), Convert.ToInt32(edHeight.Text));
+                    }
+                    else
+                    {
+                        VideoEdit1.Output_VideoSize = new VisioForge.Core.Types.Size(0, 0);
+                    }
+
+                    EnableResize(false);
                 }
 
                 var frameRate = Convert.ToInt32(cbFrameRate.Text, CultureInfo.InvariantCulture);
@@ -119,6 +140,7 @@
         private void btClearList_Click(object sender, EventArgs e)
         {
             lbFiles.Items.Clear();
+            EnableResize(true);
             VideoEdit1.Input_Clear_List();
         }
 
@@ -232,6 +254,7 @@
             VideoEdit1.Stop();
 
             lbFiles.Items.Clear();
+            EnableResize(true);
             VideoEdit1.Input_Clear_List();
             ProgressBar1.Value = 0;
         }
@@ -264,6 +287,7 @@
                                    {
                                        ProgressBar1.Value = 0;
                                        lbFiles.Items.Clear();
+                                       EnableResize(true);
 
                                          if (e.Successful)
             {

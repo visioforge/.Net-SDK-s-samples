@@ -568,7 +568,7 @@ namespace SimpleVideoCaptureAMB
 
                 await _pipeline.StartAsync();
 
-                tcMain.SelectedIndex = 3;
+                tcMain.SelectedIndex = 2;
                 tmRecording.Start();
             }
             catch (Exception ex)

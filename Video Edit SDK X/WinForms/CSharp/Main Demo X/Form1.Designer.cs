@@ -62,6 +62,7 @@ namespace VideoEdit_CS_Demo
             this.edWidth = new System.Windows.Forms.TextBox();
             this.label2 = new System.Windows.Forms.Label();
             this.cbResize = new System.Windows.Forms.CheckBox();
+            this.lbResizeHint = new System.Windows.Forms.Label();
             this.tabPage31 = new System.Windows.Forms.TabPage();
             this.tabControl17 = new System.Windows.Forms.TabControl();
             this.tabPage68 = new System.Windows.Forms.TabPage();
@@ -349,6 +350,7 @@ namespace VideoEdit_CS_Demo
             this.tabPage48.Controls.Add(this.edWidth);
             this.tabPage48.Controls.Add(this.label2);
             this.tabPage48.Controls.Add(this.cbResize);
+            this.tabPage48.Controls.Add(this.lbResizeHint);
             this.tabPage48.Location = new System.Drawing.Point(4, 29);
             this.tabPage48.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             this.tabPage48.Name = "tabPage48";
@@ -539,6 +541,16 @@ namespace VideoEdit_CS_Demo
             this.cbResize.TabIndex = 158;
             this.cbResize.Text = "Resize";
             this.cbResize.UseVisualStyleBackColor = true;
+            // 
+            // lbResizeHint
+            // 
+            this.lbResizeHint.AutoSize = true;
+            this.lbResizeHint.Location = new System.Drawing.Point(16, 49);
+            this.lbResizeHint.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            this.lbResizeHint.Name = "lbResizeHint";
+            this.lbResizeHint.Size = new System.Drawing.Size(380, 20);
+            this.lbResizeHint.TabIndex = 173;
+            this.lbResizeHint.Text = "Set before adding files, clear the list to change it";
             // 
             // tabPage31
             // 
@@ -1907,6 +1919,7 @@ namespace VideoEdit_CS_Demo
         private System.Windows.Forms.TextBox edWidth;
         private System.Windows.Forms.Label label2;
         private System.Windows.Forms.CheckBox cbResize;
+        private System.Windows.Forms.Label lbResizeHint;
         private System.Windows.Forms.Button btSelectOutput;
         private System.Windows.Forms.TextBox edOutput;
         private System.Windows.Forms.Label label15;
